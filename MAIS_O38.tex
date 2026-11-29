@@ -1,0 +1,449 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs}
+\usepackage{bm}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\pagestyle{plain}
+\numberwithin{equation}{section}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\crefname{theorem}{Theorem}{Theorems}
+\crefname{proposition}{Proposition}{Propositions}
+\crefname{lemma}{Lemma}{Lemmas}
+\crefname{corollary}{Corollary}{Corollaries}
+\crefname{section}{Section}{Sections}
+\crefname{appendix}{Appendix}{Appendices}
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{2em}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\supp}{\operatorname{supp}}
+\hypersetup{pdftitle={Polynomial samples for dictionary identifiability with growing sparsity},pdfsubject={Universal identifiability of sparse dictionary factorizations}}
+\title{Polynomial sample suffices for dictionary identifiability with growing sparsity}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+\vspace{-2em}
+\begin{abstract}
+We study exact identification of a dictionary and its sparse codes from a fixed finite list of observations. For every $1\le k<m$, we construct codes chosen before both the dictionary and the ambient dimension that identify every $m$-column real dictionary whose sets of at most $2k$ existing columns are linearly independent. The conclusion holds against arbitrary $m$-column rival dictionaries with the same sparsity cap, and determines both factors up to one permutation and invertible diagonal scaling. The construction uses $m$ samples when $k=1$ and $km^2+m\le m^3$ samples when $2\le k<m$. In particular, the bound remains polynomial when the sparsity grows, and includes the critical dimension $n=2k$. The main step shows that $km+1$ moment-curve samples with algebraically independent parameters force a rival support subspace to coincide with the true one. A local projection and column normalization make this bound independent of the ambient dimension. Combining this step with an existing support-subspace rigidity theorem proves the result. We also give the exact boundary classification for one-sparse codes, a single atom, and sparsity caps at least the number of atoms.
+
+{\bf Note.}The main result was obtained using GPT-6 and Pharos, an automated mathematical reasoning system built on Rethlas \cite{Ju26}, prompted by Zhangsong Li without any mathematical input. We thank Bin Dong, Guoxiong Gao, Jiedong Jiang, Shurui Liu, Zeming Sun, and Bin Wu for developing and refining Pharos, and Jihao Liu, Bohan Fang, Jingjun Han, Guchuan Li, Ruochuan Liu, Yujie Luo, Zhenfu Wang, and Yijun Yuan for their feedback and suggestions on the system. The provenance of the argument and the role of the present revision are described in \cref{app:provenance}.
+\end{abstract}
+
+\section{Model and main result}\label{sec:introduction}
+
+\subsection{Sparse factorizations and uniqueness}
+
+Let $A=(a_1,\ldots,a_m)\in\mathbb R^{n\times m}$ be a dictionary and let
+$X=(x_1,\ldots,x_N)\in\mathbb R^{m\times N}$ be a code matrix. The observations are
+\begin{equation}\label{eq:model}
+ Y=AX,\qquad |\supp(x_i)|\le k\quad (i\in[N]),
+\end{equation}
+where $[q]=\{1,\ldots,q\}$ and $\supp(x)=\{j:x_j\ne0\}$.
+Throughout, $k$-sparse means having at most $k$ nonzero coordinates. All matrices, coefficients and spans are real, and the samples are an indexed list. No normalization or sign restriction is imposed on the atoms or codes.
+
+For a set $S$ of column indices, write $A_S$ for the corresponding submatrix. We assume the following form of the spark condition:
+\begin{equation}\label{eq:spark}
+ \text{every set of at most $\min\{2k,m\}$ columns of $A$ is linearly independent.}
+\end{equation}
+Equivalently, the only $2k$-sparse vector in $\ker A$ is zero. Thus $A$ is injective on the set of $k$-sparse vectors. If $2k\ge m$, condition \eqref{eq:spark} simply means that $A$ has full column rank. It can hold only when $n\ge\min\{2k,m\}$.
+
+We say that $(A,X)$ is \emph{identifiable at sparsity $k$} if every factorization
+\begin{equation}\label{eq:rival}
+ AX=BZ,\qquad B\in\mathbb R^{n\times m},\qquad
+ Z=(z_1,\ldots,z_N),\qquad |\supp(z_i)|\le k,
+\end{equation}
+has the form
+\begin{equation}\label{eq:equivalence}
+ B=APD,\qquad Z=D^{-1}P^{-1}X,
+\end{equation}
+for one permutation matrix $P$ and one invertible diagonal matrix $D$.
+These are the unavoidable relabeling and scaling ambiguities, with the same $P,D$ required for all samples. The rival dictionary $B$ is otherwise arbitrary; in particular, it need not satisfy a rank or spark condition.
+
+The question is whether one can choose $X$ using only $m$ and $k$, with a number of columns polynomial in $m$ even when $k$ grows, so that identifiability holds for every dictionary satisfying \eqref{eq:spark}.
+
+\subsection{A universal polynomial sample bound}
+
+We use $m$ cyclic supports. Index the coordinate vectors by $[m]$ and read the subscripts in the following construction modulo $m$, so that $e_{m+1}=e_1$. If $k=1$, set $X_{m,1}=I_m$. If $2\le k<m$, set
+\begin{equation}\label{eq:parameters}
+ t=km+1
+\end{equation}
+and fix real numbers $u_1,\ldots,u_t$ algebraically independent over $\mathbb Q$. This means that no nonzero polynomial with rational coefficients vanishes at the tuple. Let $X_{m,k}$ have columns
+\begin{equation}\label{eq:codes}
+ x_{j,h}=\sum_{q=0}^{k-1}u_h^q e_{j+q},
+ \qquad j\in[m],\quad h\in[t],
+\end{equation}
+ordered first by $j$ and then by $h$. The same tuple is used on every support. Such tuples exist: the zero set of each nonzero rational polynomial has Lebesgue measure zero, and there are only countably many such polynomials; see \cite[Proposition~0 in the preprint]{Mit20} for the zero-set theorem.
+
+\begin{theorem}\label{thm:main}
+Let $1\le k<m$, and fix $X_{m,k}$ as above. For every integer
+$n\ge\min\{2k,m\}$ and every $A\in\mathbb R^{n\times m}$ satisfying
+\eqref{eq:spark}, the pair $(A,X_{m,k})$ is identifiable at sparsity $k$.
+The code columns are exactly $k$-sparse and pairwise distinct, and their observations under $A$ are pairwise distinct. The number of samples is
+\begin{equation}\label{eq:sample-count}
+ N=\begin{cases}
+ m,&k=1,\\
+ km^2+m,&2\le k<m,
+ \end{cases}
+ \qquad N\le m^3.
+\end{equation}
+The code list is fixed before both $n$ and $A$; the conclusion is simultaneous over all permitted dictionaries and all rivals in \eqref{eq:rival}.
+\end{theorem}
+
+In particular, the theorem covers $n=2k$ and implies almost-everywhere identifiability without excluding any dictionary satisfying the spark condition. It also covers the full-column-rank range $m<2k$. For example, $m=10$ and $k=3$ require $t=31$ parameters and $N=310$ observations.
+
+\begin{corollary}\label[corollary]{cor:growing}
+For every integer sequence $1\le k(m)<m$, the construction uses at most $m^3$ samples. In the eventual range $k<m$,
+\begin{equation}\label{eq:growth-rates}
+ \begin{aligned}
+ k=\lceil\log m\rceil&:\quad N=O(m^2\log m),\\
+ k=\lceil m^\alpha\rceil,\quad 0<\alpha<1&:\quad N=O(m^{2+\alpha}).
+ \end{aligned}
+\end{equation}
+Both conclusions hold at $n=2k$.
+\end{corollary}
+
+These bounds follow immediately from \eqref{eq:sample-count}. The theorem concerns exact identifiability over the real numbers. It does not supply a recovery algorithm, a finite-precision construction of the parameters, or a quantitative noise bound. The boundary cases are treated in \cref{sec:boundary}.
+
+\subsection{Related work}
+Aharon, Elad and Bruckstein~\cite[Theorem~3]{AEB06} established
+uniqueness under spark, richness and nondegeneracy assumptions on the
+factorization. Their reconstruction argument identifies support subspaces
+and then recovers atoms by intersections. They also observed that
+$2m(k+1)$ suitably grouped observations could suffice for that procedure
+\cite[p.~59]{AEB06}. Hillar and Sommer~\cite[Theorem~1]{HS15} constructed
+$k\binom{m}{k}^2$ fixed samples that work for every spark dictionary,
+without assumptions on the rival factorization. Their Theorem~2 gives $(k+1)\binom{m}{k}$ random samples for each fixed dictionary; Theorem~3 shows that almost every such sample design identifies almost every dictionary.
+
+The closest construction is due to Garfinkle and
+Hillar~\cite[Corollary~1]{GH19}. They use regular support families whose
+stars have singleton intersections. Their cyclic-interval example places
+Vandermonde samples on $m$ supports and requires
+$m[(k-1)\binom{m}{k}+1]$ observations. We use this support family and
+cite their structural recovery lemma directly. The change is in the
+passage from individual sparse representations to equalities of support
+subspaces: a local projection and normalization reduce the relevant
+transcendence degree to at most $km$, so $km+1$ algebraically independent
+parameters suffice on each support. This yields $m(km+1)\le m^3$
+observations for $2\le k<m$, including polynomial bounds for logarithmic
+and sublinear power growth of $k$. This count need not improve the earlier
+count in every parameter regime. More generally, finite identification
+bounds governed by parameter dimension have a precedent in Sontag's
+real-analytic distinguishing-set theorem~\cite[Section~3, Theorem~1]{Son96}.
+
+Polynomial recovery bounds are also known under other assumptions.
+Spielman, Wang and Wright~\cite{SWW12} study square dictionaries with
+random sparse coefficients and compare factorizations through maximum
+row sparsity. Cohen and Gillis~\cite{CG19} give deterministic bounds for
+complete dictionaries when samples are suitably spread among subspaces spanned by all but one dictionary atom. Awasthi and Vijayaraghavan~\cite{AV18} and Novikov and
+White~\cite{NW23} obtain recovery guarantees under quantitative
+dictionary conditions and random coefficient assumptions, including
+nearly linear sparsity. Sun and Huang~\cite{SH25} prove identifiability
+for global minimizers of an $\ell_1$ and volume criterion under scattering
+conditions. The present result concerns a fixed sample design, every
+spark dictionary, and every rival with the same column-sparsity cap.
+
+\subsection{Proof strategy}
+
+For a true support $S$ of size $k$, its observations lie on the curve
+$A_S(1,u,\ldots,u^{k-1})^{\mathsf T}$ inside the $k$-dimensional space
+$\operatorname{span}A_S$. The main task is to show that a rival dictionary representing all sampled points must reproduce this entire subspace with $k$ columns. Counting the possible rival supports leads to a binomial sample bound. We instead bound the number of algebraically independent parameters that the rival can accommodate.
+
+Suppose no rival support spans the true subspace. We project locally to $k+1$ dimensions while preserving this failure for every rival support. After an invertible change of coordinates, the true curve is
+$(1,u,\ldots,u^{k-1},0)^{\mathsf T}$. Rescaling each nonzero rival column to have one coordinate equal to $1$ leaves at most $km$ entries that generate a field $K$. Among $km+1$ algebraically independent sampling parameters, at least one is transcendental over $K$. A sparse representation of that sample would give a nonzero polynomial over $K$ vanishing at the parameter, a contradiction.
+
+Applying this argument on every cyclic support yields the subspace equalities required by Garfinkle--Hillar's structural lemma. That lemma determines the dictionary, and \eqref{eq:spark} then determines each code. The projection is used only within the local sampling argument, so no dictionary identity has to be lifted from a lower-dimensional space.
+
+\section{Algebraic sampling of a support subspace}
+\label{sec:sampling}
+
+For $u\in\mathbb R$, write $v_k(u)=(1,u,\ldots,u^{k-1})^{\mathsf T}$.
+For a subfield $K\subseteq\mathbb R$, its transcendence degree $\operatorname{trdeg}_{\mathbb Q}K$ is the maximum size of an algebraically independent subset over $\mathbb Q$. We use two standard facts: a field generated by
+$q$ elements over $\mathbb Q$ has transcendence degree at most $q$, and
+algebraic extension does not change transcendence degree
+\cite[Lemmas~9.26.3 and~9.26.5, Tags~030F and~030H]{Stacks}.
+Consequently, if $u_1,\ldots,u_t$ are algebraically independent over
+$\mathbb Q$ and $\operatorname{trdeg}_{\mathbb Q}K<t$, then at least one
+$u_h$ is transcendental over $K$.  Indeed, otherwise
+$K(u_1,\ldots,u_t)/K$ would be algebraic, contrary to these facts.
+This conclusion remains valid when $K$ depends on the entire tuple.
+
+\begin{lemma}[Forcing a support subspace]
+\label[lemma]{lem:sampling}
+Let $1\le k\le\min\{n,m\}$ and $t>km$, and fix real numbers
+$u_1,\ldots,u_t$ algebraically independent over $\mathbb Q$.
+Let $C\in\mathbb R^{n\times k}$ have rank $k$, and let
+$B\in\mathbb R^{n\times m}$ be arbitrary.
+If every $Cv_k(u_h)$ is a linear combination of at most $k$ columns of $B$,
+then some $T\subseteq[m]$ satisfies
+\[
+ |T|=\operatorname{rank}B_T=k,
+ \qquad \operatorname{span}B_T=\operatorname{span}C.
+\]
+The matrices and the representing supports and coefficients may depend on
+all the sampling parameters.
+\end{lemma}
+
+\begin{proof}
+Put $V=\operatorname{span}C$ and
+$W_T=\operatorname{span}B_T$ for $T\subseteq[m]$ with $|T|\le k$.
+Suppose that $V\not\subseteq W_T$ for every such $T$.
+Choose $a_T\in V\setminus W_T$.
+There is a linear map $L:\mathbb R^n\to\mathbb R^{k+1}$ that is injective
+on $V$ and on every $W_T+\mathbb Ra_T$.
+To see this, all these subspaces have dimension at most $k+1$; for each
+one, failure of injectivity is the zero set of a nonzero polynomial in the
+entries of $L$, obtained from the Gram determinant of the image of a basis.
+The zero-set theorem for nonzero real polynomials
+\cite[Proposition~0 in the preprint]{Mit20} therefore permits the finitely many conditions
+to be satisfied simultaneously.  In particular,
+\[
+ \dim LV=k,\qquad LV\not\subseteq LW_T\quad (|T|\le k).
+\]
+
+An invertible change of coordinates in $\mathbb R^{k+1}$ now sends $LC$ to
+$E=\begin{pmatrix}I_k\\0\end{pmatrix}$.
+Apply the same change of coordinates to $LB$, and rescale each nonzero
+column so that one of its nonzero coordinates becomes $1$.
+Let $\widetilde B\in\mathbb R^{(k+1)\times m}$ be the resulting matrix, retaining
+any zero columns.  Neither operation changes the relevant span relations.
+Thus
+\begin{equation}
+ \operatorname{span}E\not\subseteq\operatorname{span}\widetilde B_T
+ \quad (|T|\le k),
+ \label{eq:no-containment}
+\end{equation}
+and each $Ev_k(u_h)$ has a $k$-sparse representation in $\widetilde B$.
+Each nonzero column of $\widetilde B$ has a coordinate equal to $1$ and at most $k$
+remaining coordinates.  Hence the field $K=\mathbb Q(\widetilde B)$ satisfies
+$\operatorname{trdeg}_{\mathbb Q}K\le km<t$.
+Choose $h$ for which $u_h$ is transcendental over $K$, and a support
+$T$, $|T|\le k$, such that
+$Ev_k(u_h)\in\operatorname{span}\widetilde B_T$.
+
+By \eqref{eq:no-containment}, linear algebra over $K$ gives a row vector
+$\ell\in K^{1\times(k+1)}$ with
+$\ell\widetilde B_T=0$ and $\ell E\ne0$.
+(The ranks of matrices with entries in $K$ are unchanged on extending
+scalars to $\mathbb R$.)  Therefore
+\[
+ p(z)=\ell Ev_k(z)\in K[z]
+\]
+is a nonzero polynomial satisfying $p(u_h)=0$, a contradiction.
+Some $T$ must consequently satisfy $V\subseteq W_T$.
+The inequalities $k=\dim V\le\dim W_T\le|T|\le k$ give the conclusion.
+\end{proof}
+
+\begin{remark}
+The sampling threshold is independent of the ambient dimension.
+The projection and normalization are used only within the proof and may
+be chosen separately for each true support.  They do not alter the
+predetermined samples or impose any condition on a rival dictionary.
+\end{remark}
+\section{Recovery of the dictionary and codes}\label{sec:recovery}
+
+\subsection{Recovery from support subspaces}
+
+We use the following noiseless, equal-size case of the structural lemma of
+Garfinkle and Hillar.  Recall that a family $\mathcal H$ of $k$-element subsets
+of $[m]$ is $r$-regular if every index belongs to exactly $r$ members, and has
+the \emph{singleton intersection property} if
+\[
+ \bigcap_{\substack{S\in\mathcal H\\i\in S}}S=\{i\}
+ \qquad (i\in[m]).
+\]
+
+\begin{lemma}[Garfinkle--Hillar, {\cite[Lemma~1]{GH19}}]
+\label[lemma]{lem:structural-input}
+Let $\mathcal H$ be an $r$-regular family of $k$-element subsets of $[m]$,
+where $r\geq1$, with the singleton intersection property.  Suppose that
+$A\in\mathbb R^{n\times m}$ satisfies \eqref{eq:spark} and
+$B\in\mathbb R^{n\times m}$ is arbitrary.  If for every $S\in\mathcal H$
+there is $T_S\subseteq[m]$ with $|T_S|\leq k$ such that
+\[
+ \operatorname{span}A_S\subseteq\operatorname{span}B_{T_S},
+\]
+then $B=APD$ for a permutation matrix $P$ and an invertible diagonal matrix $D$.
+\end{lemma}
+
+Here the covering assumption forces $|T_S|=\operatorname{rank}B_{T_S}=k$
+and equality of the two subspaces.  This is the zero-error case of the cited result with the same number of columns in both dictionaries. Its restricted injectivity hypothesis holds because every union of two members of $\mathcal H$ has at most $2k$ indices.  
+
+The cyclic supports
+\[
+ S_j=\{j,j+1,\ldots,j+k-1\},\qquad j\in[m],
+\]
+with subscripts read modulo $m$ as in \eqref{eq:codes}, form a $k$-regular family of $m$ distinct $k$-element sets with the singleton
+intersection property for every $1\leq k<m$; see the example following
+\cite[Corollary~1]{GH19}.
+
+
+\subsection{Proof of the main theorem}
+
+\begin{proof}[Proof of \cref{thm:main}]
+
+Write $X=X_{m,k}$ and fix a factorization $AX=BZ$ in which every column of $Z$ is $k$-sparse.
+For $k\geq2$, \cref{lem:sampling}, with $t=km+1$, applies separately to each $C=A_{S_j}$, with its columns ordered as $(j,j+1,\ldots,j+k-1)$, and gives a $k$-element set $T_j$
+such that
+\[
+ \operatorname{span}A_{S_j}=\operatorname{span}B_{T_j}.
+\]
+For $k=1$, take $X=I_m$; each nonzero sample $Ae_j$ directly gives the
+corresponding one-dimensional span equality.  In both cases the structural
+lemma yields $B=APD$.  Each column of $X-PDZ$ is supported on at most $2k$
+coordinates and lies in $\ker A$, so the spark condition gives
+\[
+ Z=D^{-1}P^{-1}X.
+\]
+
+For $k\geq2$, algebraic independence makes the parameters nonzero and
+pairwise distinct.  Thus every constructed code has support exactly $S_j$;
+different supports give different codes, and on a fixed support the
+coefficient at $j+1$ distinguishes the parameters.  Sparse injectivity of
+$A$ then makes their observations distinct.  Finally,
+\[
+ N=m(km+1)\leq(m-1)m^2+m\leq m^3.
+\]
+The $k=1$ construction uses $N=m$ samples.
+
+\end{proof}
+
+\section{Boundary cases}\label{sec:boundary}
+
+The strict inequality $k<m$ in \cref{thm:main} is necessary when there is more than one atom. The one-sparse and single-atom cases also admit exact minimality statements.
+
+\begin{proposition}\label[proposition]{prop:boundary}
+Let $m,k,n$ be positive integers, let $A\in\mathbb R^{n\times m}$ satisfy
+\eqref{eq:spark}, and let $X$ be any finite list of $k$-sparse codes.
+\begin{enumerate}
+\item If $k=1$ and $m\ge2$, then $(A,X)$ is identifiable if and only if every coordinate belongs to the support of some code column. The minimum number of samples is $m$.
+\item If $m=1$, then $(A,X)$ is identifiable if and only if $X$ has a nonzero column. One sample suffices.
+\item If $k\ge m\ge2$, then $(A,X)$ is not identifiable. One nonequivalent rival dictionary can represent all codes in $\mathbb R^m$ simultaneously with the same sparsity cap.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For the first assertion, suppose each coordinate is used and select a sample
+$\alpha_i e_i$ with $\alpha_i\ne0$ for every $i\in[m]$. Its one-sparse representation in a rival dictionary requires a nonzero rival column proportional to $a_i$. Since any two distinct columns of $A$ are linearly independent, these $m$ samples use distinct rival columns. They therefore give a permutation and nonzero scalings with $B=APD$. For every remaining paired sample $x,z$, the vector $x-PDz$ is at most two-sparse and belongs to $\ker A$, so \eqref{eq:spark} gives $x=PDz$. Conversely, if coordinate $i$ never occurs, replacing $a_i$ by zero and keeping $Z=X$ gives a nonequivalent factorization. At least $m$ one-sparse samples are needed to cover all coordinates, and $X=I_m$ attains the bound.
+
+If $m=1$, write $A=a\ne0$ and $B=b$. A nonzero sample gives
+$bz=ax\ne0$, hence $b=\delta a$ for some $\delta\ne0$. Every sample equation then forces $z=\delta^{-1}x$. If all codes are zero, $B=0$ and $Z=0$ give a nonequivalent factorization. This also treats the empty list.
+
+Finally, suppose $k\ge m\ge2$. Condition \eqref{eq:spark} makes $A$ injective. Set
+\[
+ Q=I_m+e_1e_2^{\mathsf T},\qquad
+ Q^{-1}=I_m-e_1e_2^{\mathsf T},\qquad B=AQ.
+\]
+For every $x\in\mathbb R^m$, the code $z=Q^{-1}x$ satisfies $Bz=Ax$ and is at most $m$-sparse, hence at most $k$-sparse. If $B=APD$, injectivity would imply $Q=PD$, which is impossible because the second column of $Q$ has two nonzero entries. The same rival works for all codes.
+\end{proof}
+
+\section{Discussion}\label{sec:discussion}
+
+The sample bound in \cref{thm:main} follows from the number of parameters needed to describe a normalized local rival dictionary. The support family and the structural passage from support subspaces to atoms come from \cite{GH19}. The sampling lemma replaces the enumeration of rival supports by a transcendence-degree bound and remains valid when the rival dictionary is chosen after all observations are known.
+
+The same proof applies to any regular family $\mathcal H$ of $k$-element supports with the singleton intersection property: using the same $km+1$ moment-curve parameters on each support gives $|\mathcal H|(km+1)$ observations. Cyclic intervals provide the uniform choice $|\mathcal H|=m$ for every $k<m$. Smaller families can reduce the sample count in special parameter ranges, but determining the smallest universal sample size is a separate question.
+
+Two further issues concern effective and stable recovery. Algebraic independence gives an exact obstruction to a wrong support representation, without a quantitative lower bound on how close such a representation may come. A polynomial sample design with rational or algebraic coefficients of controlled description length is not provided by the present argument. Likewise, extending the present sample count to a uniform noise guarantee requires quantitative separation assumptions on the dictionary and the samples. These questions are not settled by exact uniqueness alone.
+
+\appendix
+\section{Provenance and use of generative AI}\label[appendix]{app:provenance}
+
+The source for this paper is the supplied MAIS-O38 project draft dated 29 November 2026. Its problem asks for polynomially many predetermined sparse codes that determine both factors against arbitrary sparse rivals, including growing sparsity and the dimension $n=2k$. The source materials already contained the cyclic moment-curve construction and a candidate proof using a common field, projection to dimension $2k$, incidence recovery, and lifting. The Pharos run audited and developed that supplied argument; the construction was not recorded as an independent invention of the run.
+
+According to the supplied record, the main Pharos session used \texttt{gpt-6-astra} at reasoning effort \texttt{ultra}, seven proof workers used \texttt{xhigh} or \texttt{max}, and the verifier used \texttt{max}. The interior result and the boundary classification passed the project's automated review, with a consolidated statement accepted about 22 minutes after project creation. This record describes automated mathematical review, not proof-assistant certification; it records no human mathematical review.
+
+The supplied argument gives $4km^2+m\le4m^3$ samples. During the present ChatGPT-assisted revision, the local sampling lemma was strengthened by projection to $k+1$ dimensions and normalization of rival columns, giving $km^2+m\le m^3$. This refinement also removes the separate global projection, the full-row-rank calculation for the code matrix, and the lifting argument. The support-subspace rigidity result and standard algebraic facts are now cited directly. Additional automated reviews checked the mathematical argument during the revision, and the manuscript was reorganized and checked for notation, references, and typesetting. No proof-assistant formalization is asserted.
+
+\begin{thebibliography}{SWW12}
+\bibitem[AEB06]{AEB06}
+M.~Aharon, M.~Elad and A.~M.~Bruckstein,
+\emph{On the uniqueness of overcomplete dictionaries, and a practical way to retrieve them},
+Linear Algebra Appl. \textbf{416} (2006), no.~1, 48--67.
+\href{https://doi.org/10.1016/j.laa.2005.06.035}{doi:10.1016/j.laa.2005.06.035}.
+
+\bibitem[AV18]{AV18}
+P.~Awasthi and A.~Vijayaraghavan,
+\emph{Towards learning sparsely used dictionaries with arbitrary supports},
+Proc. 59th IEEE Symp. Foundations of Computer Science (FOCS), 2018, 283--296.
+\href{https://doi.org/10.1109/FOCS.2018.00035}{doi:10.1109/FOCS.2018.00035}.
+Full version: \href{https://arxiv.org/abs/1804.08603}{arXiv:1804.08603v2}.
+
+\bibitem[CG19]{CG19}
+J.~E.~Cohen and N.~Gillis,
+\emph{Identifiability of complete dictionary learning},
+SIAM J. Math. Data Sci. \textbf{1} (2019), no.~3, 518--536.
+\href{https://doi.org/10.1137/18M1233339}{doi:10.1137/18M1233339}.
+
+\bibitem[GH19]{GH19}
+C.~J.~Garfinkle and C.~J.~Hillar,
+\emph{On the uniqueness and stability of dictionaries for sparse representation of noisy signals},
+IEEE Trans. Signal Process. \textbf{67} (2019), no.~23, 5884--5892.
+\href{https://doi.org/10.1109/TSP.2019.2935914}{doi:10.1109/TSP.2019.2935914}.
+
+\bibitem[HS15]{HS15}
+C.~J.~Hillar and F.~T.~Sommer,
+\emph{When can dictionary learning uniquely recover sparse data from subsamples?},
+IEEE Trans. Inform. Theory \textbf{61} (2015), no.~11, 6290--6297.
+\href{https://doi.org/10.1109/TIT.2015.2460238}{doi:10.1109/TIT.2015.2460238}.
+
+\bibitem[Ju+26]{Ju26}
+H.~Ju, G.~Gao, J.~Jiang, B.~Wu, Z.~Sun, S.~Liu, L.~Chen,
+Yutong Wang, Yuefeng Wang, Z.~Wang, W.~He, P.~Wu, L.~Xiao,
+R.~Liu, B.~Dai and B.~Dong,
+\emph{Automated conjecture resolution with formal verification},
+\href{https://arxiv.org/abs/2604.03789}{arXiv:2604.03789v2}, 2026.
+
+\bibitem[Mit20]{Mit20}
+B.~S.~Mityagin,
+\emph{The zero set of a real analytic function},
+Math. Notes \textbf{107} (2020), 529--530.
+\href{https://doi.org/10.1134/S0001434620030189}{doi:10.1134/S0001434620030189}.
+Preprint: \href{https://arxiv.org/abs/1512.07276}{arXiv:1512.07276}, 2015.
+
+\bibitem[NW23]{NW23}
+A.~Novikov and S.~White,
+\emph{Dictionary learning for the almost-linear sparsity regime},
+Proc. 34th Int. Conf. Algorithmic Learning Theory,
+Proc. Mach. Learn. Res. \textbf{201} (2023), 1516--1554.
+Extended version: \href{https://arxiv.org/abs/2210.10855}{arXiv:2210.10855v2}.
+
+\bibitem[SH25]{SH25}
+Y.~Sun and K.~Huang,
+\emph{Global identifiability of overcomplete dictionary learning via $L_1$ and volume minimization},
+Int. Conf. Learning Representations (ICLR), 2025.
+\href{https://proceedings.iclr.cc/paper_files/paper/2025/hash/84409c45a0defe347c895b004b1c675b-Abstract-Conference.html}{Conference paper}.
+
+\bibitem[Son96]{Son96}
+E.~D.~Sontag,
+\emph{Critical points for least-squares problems involving certain analytic functions, with applications to sigmoidal nets},
+Adv. Comput. Math. \textbf{5} (1996), nos.~2--3, 245--268.
+\href{https://sontaglab.org/FTPDIR/crit-sigmoid_reprint.pdf}{Author's reprint}.
+
+\bibitem[Sta26]{Stacks}
+The Stacks Project Authors,
+\emph{The Stacks Project}, Section~9.26, Transcendence,
+Lemmas~9.26.3 and~9.26.5, Tags~\href{https://stacks.math.columbia.edu/tag/030F}{030F}
+and~\href{https://stacks.math.columbia.edu/tag/030H}{030H}, 2026.
+
+\bibitem[SWW12]{SWW12}
+D.~A.~Spielman, H.~Wang and J.~Wright,
+\emph{Exact recovery of sparsely-used dictionaries},
+Proc. 25th Annual Conf. Learning Theory,
+JMLR Workshop Conf. Proc. \textbf{23} (2012), 37.1--37.18.
+\href{https://proceedings.mlr.press/v23/spielman12.html}{Conference paper}.
+\end{thebibliography}
+
+\end{document}
