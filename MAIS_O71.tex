@@ -1,0 +1,912 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs}
+\usepackage{bm}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\pagestyle{plain}
+\numberwithin{equation}{section}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\crefname{theorem}{Theorem}{Theorems}
+\crefname{proposition}{Proposition}{Propositions}
+\crefname{lemma}{Lemma}{Lemmas}
+\crefname{corollary}{Corollary}{Corollaries}
+\crefname{example}{Example}{Examples}
+\crefname{section}{Section}{Sections}
+\crefname{appendix}{Appendix}{Appendices}
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{2em}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\KL}{\operatorname{KL}}
+\hypersetup{pdftitle={Population loss volumes and empirical free energy for ReLU regression},pdfsubject={Small-loss volume asymptotics and an empirical free-energy counterexample}}
+\title{Population loss volumes and empirical free energy for ReLU regression}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+\vspace{-2em}
+\begin{abstract}
+We study the relation between small-loss prior volume and empirical free energy in shallow ReLU regression with uniform continuous inputs and Gaussian noise. On a compact semialgebraic parameter domain, every continuous strictly positive prior has a rational power--logarithm volume asymptotic precisely when the zero-loss set meets the support of ambient parameter measure. The exponent pair is independent of the prior, and the power is at least $1/2$. These exponents determine the corresponding population Laplace integral, but they need not give a bounded remainder for empirical free energy. We exhibit a ten-dimensional Cartesian box with an interior truth and volume pair $(11/6,1)$ for which the empirical free energy, after subtraction of the prescribed leading term, tends to minus infinity in joint probability. A triangular pulse formed by three ReLU units gives the volume exponent. Averaging its likelihood over a continuously moving location permits a wider pulse scale, and a relative-entropy bound controls the transverse perturbations. The resulting stochastic bound is one-sided; it does not assert an exact second-order expansion.
+
+{\bf Note.} The main result was obtained using GPT-6 and Pharos, an automated mathematical reasoning system built on Rethlas \cite{Ju26}, prompted by Zhangsong Li without any mathematical input. We thank Bin Dong, Guoxiong Gao, Jiedong Jiang, Shurui Liu, Zeming Sun, and Bin Wu for developing and refining Pharos, and Jihao Liu, Bohan Fang, Jingjun Han, Guchuan Li, Ruochuan Liu, Yujie Luo, Zhenfu Wang, and Yijun Yuan for their feedback and suggestions on the system. The source record and the role of the present revision are described in \cref{app:provenance}.
+\end{abstract}
+
+\section{Model and main results}\label{sec:introduction}
+
+\subsection{Regression model and quantities of interest}
+
+Fix integers $r,H\ge1$ and put $D=1+H(r+2)$. For
+$w=(c,(a_j,b_j,v_j)_{j=1}^H)\in\mathbb R^D$, with $a_j\in\mathbb R^r$, define
+\begin{equation}\label{eq:model}
+ f_w(x)=c+\sum_{j=1}^H v_j(a_j\cdot x+b_j)_+,
+ \qquad x\in[-1,1]^r,\qquad t_+=\max\{t,0\}.
+\end{equation}
+Let $W\subset\mathbb R^D$ be compact and semialgebraic with positive
+$D$-dimensional Lebesgue measure, and let $w_0\in W$. A semialgebraic set
+is a finite Boolean combination of polynomial equalities and inequalities.
+The prior is $\pi(dw)=\varphi(w)\,dw$, where
+$\varphi:W\to(0,\infty)$ is continuous and $\int_W\varphi(w)\,dw=1$.
+All parameter volumes use ambient $D$-dimensional measure, including when
+$W$ contains lower-dimensional pieces. Smooth positive priors are included.
+
+The observations follow the realizable model
+\begin{equation}\label{eq:observations}
+ X_i\overset{\mathrm{iid}}{\sim}\operatorname{Unif}([-1,1]^r),
+ \qquad Y_i=f_{w_0}(X_i)+\xi_i,
+ \qquad \xi_i\overset{\mathrm{iid}}{\sim}N(0,1),
+\end{equation}
+where the input and noise sequences are independent. Write
+\[
+ p_w(y\mid x)=(2\pi)^{-1/2}
+    \exp\{-\tfrac12(y-f_w(x))^2\},
+ \qquad q(y\mid x)=p_{w_0}(y\mid x).
+\]
+We use $\mathbb P_0$ for the joint law of the inputs and noise, and
+$\mathbb E_0$ for expectation under this law. Every probabilistic limit below
+is under $\mathbb P_0$. In particular, $O_{\mathbb P_0}(1)$ means boundedness
+in joint probability.
+
+For $\Delta_w=f_w-f_{w_0}$, the population Kullback--Leibler loss and its
+small-loss prior volume are
+\begin{equation}\label{eq:loss-volume}
+ \begin{aligned}
+ K(w)&=\mathbb E_0\log\frac{q(Y\mid X)}{p_w(Y\mid X)}
+      =\frac12\mathbb E_X\Delta_w(X)^2
+      =2^{-r-1}\int_{[-1,1]^r}\Delta_w(x)^2\,dx,\\
+ V_\varphi(\varepsilon)&=
+      \int_{W\cap\{K\le\varepsilon\}}\varphi(w)\,dw.
+ \end{aligned}
+\end{equation}
+The empirical free energy, the empirical negative log likelihood at the
+truth, and the integrated likelihood ratio are
+\begin{equation}\label{eq:free-energy}
+ \begin{aligned}
+ F_n&=-\log\int_W\prod_{i=1}^n p_w(Y_i\mid X_i)\,\pi(dw),
+ &S_n&=-\frac1n\sum_{i=1}^n\log q(Y_i\mid X_i),\\
+ Z_n&=e^{-(F_n-nS_n)}
+     =\int_W\exp\!\left\{\sum_{i=1}^n
+          [\xi_i\Delta_w(X_i)-\tfrac12\Delta_w(X_i)^2]\right\}\pi(dw).
+ \end{aligned}
+\end{equation}
+The last expression shows the distinction between population loss and the
+empirical likelihood integral. We ask whether a volume law
+\begin{equation}\label{eq:volume-form}
+ V_\varphi(\varepsilon)\sim c_\varphi\varepsilon^\lambda
+                 (\log(1/\varepsilon))^{m-1}
+ \qquad (\varepsilon\downarrow0)
+\end{equation}
+also gives the empirical expansion
+\begin{equation}\label{eq:proposed-expansion}
+ F_n=nS_n+\lambda\log n-(m-1)\log\log n+O_{\mathbb P_0}(1)
+\end{equation}
+with the same pair $(\lambda,m)$.
+
+\subsection{The volume law and its support condition}
+
+Let
+\[
+ \mathcal Z=W\cap\{K=0\},\qquad S=\supp(\ind_W\,dw).
+\]
+Thus $S$ consists of points whose every open ball meets $W$ in positive
+ambient measure. The support condition in the next theorem concerns the
+whole zero-loss set, rather than only the chosen representation $w_0$.
+
+\begin{theorem}\label{thm:volume}
+For the model, parameter domain and priors defined above, exactly one of
+the following alternatives holds.
+\begin{enumerate}
+\item If $\mathcal Z\cap S=\varnothing$, then
+$V_\varphi(\varepsilon)=0$ for all sufficiently small positive
+$\varepsilon$, for every continuous strictly positive normalized prior.
+\item If $\mathcal Z\cap S\ne\varnothing$, there are a unique
+$\lambda\in\mathbb Q$ with $\lambda\ge1/2$ and a unique integer $m\ge1$,
+independent of the continuous strictly positive normalized prior, such
+that \eqref{eq:volume-form} holds with $c_\varphi>0$ for every such prior.
+If $\lambda=1/2$, then $m=1$.
+\end{enumerate}
+The second alternative is equivalent to positive prior mass of every
+positive-threshold sublevel. It holds whenever $w_0\in S$, and hence
+whenever $W$ is the closure of its interior.
+\end{theorem}
+
+The support qualification is necessary even for a connected parameter
+domain of full dimension; \cref{prop:support-example} gives an example. In the
+positive case, the volume pair also determines the population integral
+$\int_W e^{-nK(w)}\pi(dw)$ by \cref{cor:deterministic-laplace}. The next theorem shows
+that it need not determine an empirical expansion with a bounded remainder.
+
+\subsection{An interior counterexample on a Cartesian box}
+
+Take $r=1$, $H=3$, $\delta=10^{-2}$ and $v^0=(1,-2,1)$. Consider the
+ordinary box in the original network coordinates
+\begin{equation}\label{eq:box}
+ W_\delta=\left\{w:\ |c|\le\delta,\quad |a_j-1|\le\delta,\quad
+ |b_j|\le\delta,\quad |v_j-v_j^0|\le\delta\quad(1\le j\le3)\right\}.
+\end{equation}
+Its center is
+$w_0=(0,(1,0,1),(1,0,-2),(1,0,1))$, so $f_{w_0}=0$ and the
+observations are independent standard normal outputs with independent
+uniform inputs on $[-1,1]$.
+
+\begin{theorem}\label{thm:counterexample}
+For the box \eqref{eq:box}, its center $w_0$, and every continuous strictly
+positive normalized prior, the small-loss volume satisfies
+\begin{equation}\label{eq:box-volume-law}
+ V_\varphi(\varepsilon)\sim c_\varphi\varepsilon^{11/6},
+ \qquad c_\varphi>0.
+\end{equation}
+Thus its unique volume pair is $(\lambda,m)=(11/6,1)$. There is a sequence
+$U_n=O_{\mathbb P_0}(1)$ and a deterministic $n_0$ such that, almost surely,
+\begin{equation}\label{eq:empirical-bound}
+ F_n-nS_n-\frac{11}{6}\log n
+ \le-\frac13\log\log n+U_n\qquad(n\ge n_0).
+\end{equation}
+Consequently,
+\begin{equation}\label{eq:empirical-divergence}
+ F_n-nS_n-\frac{11}{6}\log n\longrightarrow-\infty
+ \quad\text{in joint probability}.
+\end{equation}
+\end{theorem}
+
+The constant prior $\varphi=(2\delta)^{-10}$ is an explicit smooth
+positive instance. The truth is interior and the box is the closure of
+its interior, so the volume support condition is satisfied. The inequality
+\eqref{eq:empirical-bound} is one-sided: neither an exact second-order
+coefficient nor a matching lower bound is asserted. Since
+\eqref{eq:box-volume-law} uniquely fixes $m=1$, changing the logarithmic
+correction cannot make \eqref{eq:volume-form} and
+\eqref{eq:proposed-expansion} hold with a common pair.
+
+\subsection{Related work and proof outline}
+
+Lion and Rolin's fiber-volume theorem gives power--logarithm asymptotics
+for globally subanalytic families~\cite[Theorem~1 and the following remark,
+p.~756]{LR98}. Cluckers and Miller~\cite{CM11} establish stability under
+integration for constructible functions, a class that allows logarithms.
+That general closure result does not by itself show that an integrated
+loss is subanalytic. For the present model, we prove the stronger fact
+that $K$ is rational on each member of a finite semialgebraic partition.
+Lion--Rolin then gives the unweighted volume law, and Stone--Weierstrass
+approximation extends it to arbitrary continuous positive priors.
+
+Watanabe's empirical free-energy expansion requires analyticity of the
+log-density-ratio map with values in an $L^s$ space, together with the
+other fundamental conditions in~\cite[Section~3 and Theorem~2]{Wat13}.
+Those assumptions concern the likelihood family, not just the geometry
+of the integrated loss. \Cref{thm:counterexample} therefore does not
+contradict that theorem. It shows that the ReLU assumptions used here
+are insufficient for the proposed extension. Nagayasu and
+Watanabe~\cite[Theorem~3.1]{NW23} give an upper bound for expected free
+energy in specified overparametrized ReLU models. Such a bound does not
+identify the exact small-loss volume pair or supply the stochastic
+remainder in \eqref{eq:proposed-expansion}.
+
+The counterexample has two parts. Three nearby ReLU knots form a
+triangular pulse whose width and height are proportional to a spacing
+$|h|$, giving loss of order $|h|^3$. A volume-preserving change of
+coordinates separates this spacing from three quadratic directions and
+six remaining coordinates. Fixed outer input intervals prevent the
+quadratic directions from cancelling a wider pulse anywhere in the box.
+The resulting volume exponent is $1/3+3/2=11/6$.
+
+For the empirical integral, we average likelihood ratios over the
+continuously moving pulse location. A related second-moment method for
+localized signals appears in Cai and Yuan~\cite[Section~6.1.1]{CY14} for
+Gaussian sequence observations and finitely many disjoint locations.
+Here the required identity is proved for random design. Two pulses
+overlap with probability of order $|h|$, which permits the scale
+$|h|\asymp(\log n/n)^{1/3}$. Contraction of relative entropy controls
+perturbations in the three other directions at scale $n^{-1/2}$. The
+corresponding parameter region has an extra factor $(\log n)^{1/3}$ in
+its volume, giving \eqref{eq:empirical-bound}.
+
+\Cref{sec:volume} proves the general volume theorem and its Laplace
+consequence. \Cref{sec:box-geometry} establishes the box geometry and
+its volume exponent. \Cref{sec:empirical} proves the likelihood-mixture
+estimates and completes the empirical counterexample.
+
+
+\section{The population volume law}
+\label{sec:volume}
+
+The main geometric input is that integrating over the input cube preserves
+a finite piecewise-rational description of this particular loss. This is
+stronger than a general closure theorem for integration of definable
+functions, and it follows from the polyhedral activation regions.
+
+\begin{proposition}[Structure of the population loss]
+\label[proposition]{prop:loss-structure}
+The function $K:\mathbb R^D\to[0,\infty)$ is locally Lipschitz and is
+rational on each member of a finite semialgebraic partition of
+$\mathbb R^D$. In particular, $K$ is semialgebraic. Moreover, for every
+$R>0$ and $t\geq0$,
+\begin{equation}
+\label{eq:bias-volume-bound}
+ \bigl|[-R,R]^D\cap\{K\leq t\}\bigr|
+ \leq 2\sqrt{2t}\,(2R)^{D-1}.
+\end{equation}
+Consequently, $\{K=0\}$ has ambient Lebesgue measure zero.
+\end{proposition}
+
+\begin{proof}
+On every bounded parameter box, the map $w\mapsto f_w$ is Lipschitz
+in the uniform norm on $[-1,1]^r$: use the Lipschitz property of
+$u\mapsto u_+$ and the boundedness of the inputs and coefficients.
+The same boundedness, applied to the difference of two squares, gives
+local Lipschitz continuity of $K$.
+
+To establish the algebraic description, first partition parameter space
+according to which affine forms $a_j\cdot x+b_j$ vanish identically in
+$x$, and omit those forms. Omit identically zero forms of the fixed truth
+as well. The zero set of each remaining form has input measure zero,
+including when the form is a nonzero constant and its zero set is empty.
+The activation signs therefore divide the input cube, up to null sets,
+into finitely many polytopes $P_\sigma(w)$. Their defining inequalities
+have polynomial coefficients in $w$, and on each such polytope the
+residual is an affine function $g_\sigma(w,x)$ of $x$ with polynomial
+coefficients in $w$. Thus
+\begin{equation}
+\label{eq:activation-integrals}
+ K(w)=2^{-r-1}\sum_\sigma
+       \int_{P_\sigma(w)}g_\sigma(w,x)^2\,dx.
+\end{equation}
+
+For a polytope given by $A(w)x\leq b(w)$, every vertex is obtained from
+a nonsingular $r\times r$ subsystem of active constraints
+\cite[Theorem~2.3]{BT97}. Cramer's rule gives finitely many rational
+vertex candidates. Partition further by the signs of their denominators,
+their feasibility slacks and coincidences, and all minors of their
+affine differences. These are finite semialgebraic refinements. They fix
+the distinct vertices, the dimension, and the vertices lying in each
+defining hyperplane. For every full-dimensional polytope, these data fix
+its facets and hence its entire labeled face lattice; here we use the
+standard vertex and face descriptions of polytopes
+\cite[Proposition~2.2, Theorem~2.7, and Exercises~2.14--2.15]{Zie95}.
+Empty and lower-dimensional polytopes contribute zero to
+\eqref{eq:activation-integrals}.
+
+Choose a fixed order of the vertex labels on each parameter piece.
+The pulling triangulation is determined by this order and the face
+lattice \cite[Lemma~4.3.6 and Definition~4.3.7]{DLRS10}, so it gives
+a fixed list of simplices with rational vertices. For a full-dimensional
+simplex $T$ with vertices $u_0,\ldots,u_r$, put
+$J=\det[u_1-u_0,\ldots,u_r-u_0]$ and
+$q_i=g_\sigma(w,u_i)$. The simplex moment formula
+\cite[Lemma~8]{BBdLKV11}, specialized to degree two, gives
+\begin{equation}
+\label{eq:simplex-square}
+ \int_T g_\sigma(w,x)^2\,dx
+ =\frac{|J|}{(r+2)!}
+   \left[\left(\sum_{i=0}^r q_i\right)^2+
+                    \sum_{i=0}^r q_i^2\right].
+\end{equation}
+After a final refinement fixing the determinant signs, every term is
+rational in $w$. Summing proves the asserted description of $K$.
+
+For the volume bound, write $w=(c,\theta)$ and
+$g_\theta(X)=f_{(0,\theta)}(X)-f_{w_0}(X)$. Completing the square yields
+\[
+ 2K(c,\theta)
+ =\bigl(c+\mathbb E g_\theta(X)\bigr)^2
+   +\operatorname{Var}\bigl(g_\theta(X)\bigr).
+\]
+Each section of $\{K\leq t\}$ parallel to the $c$ axis therefore has
+length at most $2\sqrt{2t}$. Fubini--Tonelli
+\cite[Theorems~2.37 and~2.39]{Fol99} gives
+\eqref{eq:bias-volume-bound}, including the nullity assertion at $t=0$.
+\end{proof}
+
+We use the following consequence of Lion and Rolin's fiber-volume
+theorem \cite[Theorem~1 and the subsequent one-variable remark,
+p.~756]{LR98}: the volume of a bounded semialgebraic family with one
+parameter $t>0$ admits, near zero, a finite expression in rational powers
+of $t$, convergent power series in a fractional power of $t$, and
+nonnegative integer powers of $\log t$. In particular, if this volume is
+positive for every sufficiently small $t$ and tends to zero, its leading
+term has the form
+\[
+ C t^\lambda\bigl(\log(1/t)\bigr)^{m-1},
+ \qquad C>0,\quad \lambda\in\mathbb Q_{>0},\quad
+ m\in\{1,2,\ldots\}.
+\]
+The theorem is applied only to semialgebraic sets; the prior itself will
+not be required to be definable.
+
+\begin{proof}[Proof of \cref{thm:volume}]
+Let $A_t=W\cap\{K\leq t\}$ and $U(t)=|A_t|$. The measure
+$\mathbf1_W\,dw$ is supported on the compact set $S$. If
+$\mathcal Z\cap S=\varnothing$, continuity gives $\min_S K>0$, so $U(t)=0$
+for all sufficiently small $t$. Every prior in the theorem has the same
+null sets as this measure.
+
+Conversely, if $z\in\mathcal Z\cap S$, continuity gives, for each $t>0$,
+a neighborhood of $z$ on which $K<t$. The definition of $S$ then
+implies $U(t)>0$. Since a continuous positive prior is bounded above
+and below by positive constants on $W$, this proves the support
+criterion and its equivalence with positivity of all positive-threshold
+sublevels. If $w_0\in S$, the criterion holds because $w_0\in\mathcal Z$;
+if $W=\overline{\operatorname{int}W}$, every point of $W$ belongs to $S$.
+
+Assume henceforth that $\mathcal Z\cap S\ne\varnothing$. By
+\cref{prop:loss-structure}, the family $A_t$ is semialgebraic
+and $U(t)=O(\sqrt t)$. The cited Lion--Rolin theorem gives
+\begin{equation}
+\label{eq:unweighted-volume}
+ U(t)\sim C_*t^\lambda\bigl(\log(1/t)\bigr)^{m-1}.
+\end{equation}
+The bound $U(t)=O(\sqrt t)$ forces $\lambda\geq1/2$ and, when
+$\lambda=1/2$, forces $m=1$.
+
+Let $P$ be a polynomial that is strictly positive on $W$. The integral
+$U_P(t)=\int_{A_t}P(w)\,dw$ is the volume of the bounded semialgebraic
+fiber
+\[
+ \{(w,u):w\in A_t,\ 0\leq u\leq P(w)\}.
+\]
+Lion--Rolin applies again. The bounds
+$(\min_W P)U(t)\leq U_P(t)\leq(\max_W P)U(t)$ force its leading
+power and logarithmic exponent to be exactly those in
+\eqref{eq:unweighted-volume}. Thus $U_P(t)/U(t)$ has a positive finite
+limit.
+
+For an arbitrary continuous positive $\varphi$, the Stone--Weierstrass
+theorem \cite[Theorem~4.45 and Corollary~4.50]{Fol99} supplies
+polynomials $P$ arbitrarily close to $\varphi$ uniformly on $W$ and
+strictly positive there. Since
+\[
+ \left|\frac{V_\varphi(t)}{U(t)}-
+             \frac{U_P(t)}{U(t)}\right|
+ \leq\|\varphi-P\|_{\infty,W},
+\]
+the limsup and liminf of $V_\varphi(t)/U(t)$ differ by at most
+$2\|\varphi-P\|_{\infty,W}$. They therefore coincide, with a limit
+$b_\varphi\in[\min_W\varphi,\max_W\varphi]$. Combining with
+\eqref{eq:unweighted-volume} gives the asserted equivalent with
+$c_\varphi=C_*b_\varphi>0$. Distinct power--logarithm pairs cannot
+have a finite positive ratio as $t\downarrow0$, proving uniqueness
+and independence of the prior.
+\end{proof}
+
+\begin{proposition}[A truth outside the measure support]
+\label[proposition]{prop:support-example}
+There is a compact, connected, full-dimensional semialgebraic parameter
+set containing a true parameter for which every sufficiently small
+positive-threshold sublevel has zero prior mass.
+\end{proposition}
+
+\begin{proof}
+Take $r=H=1$ and use the coordinates $(c,a,b,v)$. Set
+\[
+ B=[1,2]\times[1,2]\times[0,1]\times[1,2],\qquad
+ L=\{(s,1,0,1):0\leq s\leq1\},\qquad W=B\cup L.
+\]
+Then $W$ has the stated properties, $|W|=1$, and $S=B$. Choose
+$w_0=(0,1,0,1)$ and the normalized prior $\varphi\equiv1$, so that
+$f_{w_0}(x)=x_+$. On $B$, $f_w(x)-x_+\geq c\geq1$ for every
+$x\in[-1,1]$, hence $K(w)\geq1/2$. On $L$, $K(s,1,0,1)=s^2/2$.
+Consequently, for $0<t<1/2$,
+\[
+ W\cap\{K\leq t\}
+ =\{(s,1,0,1):0\leq s\leq\sqrt{2t}\},
+\]
+which has zero four-dimensional measure. The same conclusion holds
+for every continuous positive prior on $W$.
+\end{proof}
+
+The volume equivalent does determine the corresponding deterministic
+Laplace asymptotic.
+
+\begin{corollary}[Deterministic Laplace integral]
+\label[corollary]{cor:deterministic-laplace}
+In the positive-volume case of \cref{thm:volume},
+\[
+ \int_W e^{-nK(w)}\varphi(w)\,dw
+ \sim c_\varphi\Gamma(\lambda+1)
+            n^{-\lambda}(\log n)^{m-1}.
+\]
+\end{corollary}
+
+\begin{proof}
+Apply Karamata's Laplace--Stieltjes theorem at zero
+\cite[Theorem~1.7.1$'$, p.~38]{BGT87} to the pushforward of
+$\varphi(w)\,dw$ under $K$, whose distribution function is
+$V_\varphi(t)$.
+\end{proof}
+
+
+\section{A three-unit box with volume exponent \texorpdfstring{$11/6$}{11/6}}\label{sec:box-geometry}
+
+We work on the ten-dimensional box $W_\delta$ in \eqref{eq:box}, with $\delta=10^{-2}$ and the interior truth $f_{w_0}=0$. Thus
+$K(w)=\tfrac12\|f_w\|_2^2$, where throughout this section
+\[
+ \|F\|_2^2=\mathbb E_X F(X)^2=\frac12\int_{-1}^1F(x)^2\,dx,
+ \qquad \|F\|_\infty=\sup_{[-1,1]}|F|.
+\]
+
+The following coordinates separate a triangular pulse from three transverse perturbations. Put
+\[
+ \theta=(s,A,B,a_1,a_2,a_3),\qquad C=-A-B,
+ \qquad \tau=-\frac BC=1+\frac AC.
+\]
+On $a_j>0$, $A>0$, $C>0$, define
+\begin{equation}\label{eq:chart}
+ \begin{gathered}
+ \Psi(\theta,h,c,u,d)
+   =\left(c,(a_j,-a_jt_j,\beta_j/a_j)_{j=1}^3\right),\\
+ (t_1,t_2,t_3)=(s,s+h,s+\tau h+d),
+ \qquad (\beta_1,\beta_2,\beta_3)=(A,B,C+u).
+ \end{gathered}
+\end{equation}
+The corresponding ideal pulse is
+\begin{equation}\label{eq:pulse}
+ g_{\theta,h}(x)
+ =A(x-s)_++B(x-s-h)_++C(x-s-\tau h)_+.
+\end{equation}
+The coordinate $s$ specifies the pulse location, and $h$ is a signed knot separation.
+
+\begin{proposition}\label[proposition]{prop:box-geometry}
+The map $\Psi$ is a smooth semialgebraic coordinate chart with absolute Jacobian one, and its image contains $W_\delta$. There are constants $c_0,C_0>0$ such that on this entire box its inverse coordinates satisfy
+\begin{equation}\label{eq:box-loss-comparison}
+ \begin{aligned}
+ c_0\bigl(|h|^3+c^2+u^2+d^2\bigr)
+ &\le K(w)\le C_0\bigl(|h|^3+c^2+u^2+d^2\bigr),\\
+ \|f_w-g_{\theta,h}\|_\infty&\le2(|c|+|u|+|d|).
+ \end{aligned}
+\end{equation}
+For either sign of $h$, the ideal pulse is a nonnegative triangle supported between $s$ and $s+\tau h$, with
+\begin{equation}\label{eq:pulse-moments}
+ \|g_{\theta,h}\|_\infty=A|h|,
+ \qquad \mathbb E_X|g_{\theta,h}(X)|=\frac{A\tau h^2}{4},
+ \qquad \|g_{\theta,h}\|_2^2=\frac{A^2\tau|h|^3}{6}.
+\end{equation}
+
+Let $\rho=10^{-4}$ and, in the order of the coordinates $\theta$, put
+\[
+ J=[-\rho,\rho]\times[1-\rho,1+\rho]
+   \times[-2-\rho,-2+\rho]\times[1-\rho,1+\rho]^3.
+\]
+Then $\Psi(J\times[-\rho,\rho]^4)\subset\operatorname{int}W_\delta$.
+For $0<a\le\rho/2$ and $0<b\le\rho$, the set
+\begin{equation}\label{eq:parameter-rectangle}
+ E_{a,b}=\Psi\bigl(J\times[a,2a]\times[-b,b]^3\bigr)
+\end{equation}
+has volume
+\begin{equation}\label{eq:rectangle-volume}
+ |E_{a,b}|=8(2\rho)^6ab^3.
+\end{equation}
+Normalized Lebesgue measure on $E_{a,b}$ is the product of the uniform coordinate laws in this rectangle; in particular, $s$ is uniform on $[-\rho,\rho]$.
+\end{proposition}
+
+\begin{proof}
+For any parameter with $a_j>0$, $a_1v_1>0$, and $-a_1v_1-a_2v_2>0$, the inverse chart is
+\[
+ \begin{gathered}
+ t_j=-b_j/a_j,\quad \beta_j=a_jv_j,\quad
+ A=\beta_1,\quad B=\beta_2,\quad C=-A-B,\\
+ s=t_1,\quad h=t_2-t_1,\quad u=\beta_3-C,\quad d=t_3-s-\tau h,
+ \end{gathered}
+\]
+with $c,a_1,a_2,a_3$ unchanged. Both maps are rational on their domains. At fixed $a_j,c$, the transformations
+$(A,B,u,s,h,d)\mapsto(\beta_1,\beta_2,\beta_3,t_1,t_2,t_3)$
+and $(t_j,\beta_j)\mapsto(-a_jt_j,\beta_j/a_j)$ have absolute Jacobian one, proving the volume assertion for the chart.
+
+The defining intervals of $W_\delta$ give
+\begin{equation}\label{eq:box-coordinate-bounds}
+ \frac9{10}\le A,C,C+u\le\frac{11}{10},\qquad
+ \frac32\le\tau\le\frac52,\qquad
+ |t_j|,|s|\le\frac1{99},\quad |h|\le\frac2{99},\quad
+ |\alpha|\le\frac2{33},\qquad \alpha=s+\tau h.
+\end{equation}
+Indeed, $A,\beta_3\in[0.9801,1.0201]$, $B\in[-2.0301,-1.9701]$, and $C\in[0.95,1.05]$. These bounds also show that the chart contains the full box. All actual and ideal knots lie in $(-1/2,1/2)$. The identities
+$A+B+C=0$, $B+C\tau=0$, and $C(\tau-1)=A$ show that the pulse rises linearly to height $A|h|$ and then falls linearly to zero over a base of length $\tau|h|$, for either sign of $h$; when $h=0$ it vanishes. Integration of this triangle proves \eqref{eq:pulse-moments}, and in particular
+\begin{equation}\label{eq:pulse-norm-bounds}
+ \frac15|h|^3\le\|g_{\theta,h}\|_2^2\le|h|^3.
+\end{equation}
+
+Write $R=f_w-g_{\theta,h}$. Since $a_j>0$,
+\[
+ R(x)=c+u(x-\alpha-d)_+
+       +C\bigl((x-\alpha-d)_+-(x-\alpha)_+\bigr).
+\]
+The hinge at $\alpha+d=t_3$ is bounded by $3/2$ on $[-1,1]$, and the positive-part function is $1$-Lipschitz. Thus
+$\|R\|_\infty\le2(|c|+|u|+|d|)$.
+To establish the lower loss bound uniformly on the whole box, put $N=\|f_w\|_2$.
+On $[-1,-1/2]$ every hinge vanishes, while on $[1/2,1]$ every hinge is active. Consequently
+\[
+ N^2\ge\frac{c^2}{4},\qquad
+ N^2\ge\frac{u^2}{192}+\frac{\ell^2}{4},\qquad
+ \ell=c+u(3/4-\alpha)-(C+u)d.
+\]
+Since $C+u$ is bounded away from zero and $|3/4-\alpha|<1$, these estimates and the formula for $\ell$ imply
+\[
+ |c|+|u|+|d|\le C_1 N
+\]
+for a constant $C_1$ uniform on $W_\delta$. Consequently
+$\|g_{\theta,h}\|_2\le N+\|R\|_\infty\le(1+2C_1)N$.
+The lower bound in \eqref{eq:pulse-norm-bounds} now controls $|h|^3$ and proves the lower comparison in \eqref{eq:box-loss-comparison}. The reverse comparison follows immediately from
+$\|f_w\|_2^2\le2\|g_{\theta,h}\|_2^2+2\|R\|_\infty^2$,
+the upper pulse bound, and the residual estimate.
+
+Finally, on $J\times[-\rho,\rho]^4$ one has $\tau<5/2$ and
+$|t_1|\le\rho$, $|t_2|\le2\rho$, $|t_3|\le9\rho/2$.
+The original coordinates therefore satisfy
+\[
+ |b_j|<5\rho,\qquad |v_1-1|<3\rho,
+ \qquad |v_2+2|<4\rho,\qquad |v_3-1|<5\rho,
+\]
+and $|c|,|a_j-1|\le\rho$. All these bounds are strictly below $\delta$.
+This proves the interior inclusion. The unit Jacobian gives
+\eqref{eq:rectangle-volume} and the asserted uniform product law.
+\end{proof}
+
+\begin{proposition}\label[proposition]{prop:box-volume}
+For every continuous strictly positive normalized prior on $W_\delta$,
+\[
+ V_\varphi(\varepsilon)\sim c_\varphi\varepsilon^{11/6},
+ \qquad c_\varphi>0.
+\]
+The unique volume exponent pair is $(\lambda,m)=(11/6,1)$.
+\end{proposition}
+
+\begin{proof}
+The inverse chart maps the compact box to a compact set. Its projection onto the six $\theta$ coordinates has finite volume and contains $J$.
+The lower bound in \eqref{eq:box-loss-comparison}, the unit Jacobian, and the boundedness of $\varphi$ therefore give
+$V_\varphi(\varepsilon)\le C_\varphi\varepsilon^{1/3+3/2}$.
+For the reverse bound, the image of
+\[
+ J\times[-\gamma\varepsilon^{1/3},\gamma\varepsilon^{1/3}]
+ \times[-\gamma\varepsilon^{1/2},\gamma\varepsilon^{1/2}]^3
+\]
+lies in $W_\delta\cap\{K\le\varepsilon\}$ for a sufficiently small fixed $\gamma>0$ and all sufficiently small $\varepsilon$, by the interior inclusion and the upper loss bound. Since $\min_{W_\delta}\varphi>0$, its volume gives
+$V_\varphi(\varepsilon)\ge c\varepsilon^{11/6}$ for some $c>0$.
+\Cref{thm:volume} applies because $W_\delta$ is the closure of its interior and contains the truth. The two bounds force its power to be $11/6$ and its logarithmic power to be zero, proving the equivalent.
+\end{proof}
+
+\section{Likelihood mixtures and the empirical counterexample}
+\label{sec:empirical}
+
+Throughout this section, $X_i$ are independent uniform variables on $[-1,1]$,
+$Y_i$ are independent standard normal variables, and the two sequences are
+independent. For a deterministic function $f$ on $[-1,1]$, write
+\[
+ L_n(f)=\exp\left\{\sum_{i=1}^n
+       \left[Y_if(X_i)-\frac12f(X_i)^2\right]\right\}.
+\]
+This is the likelihood ratio of the regression mean $f$ against the zero
+mean. Given a deterministic probability measure $\mu$ on a parameter space
+and a jointly measurable family $f_\vartheta$, put
+\[
+ M_n(f)=\int L_n(f_\vartheta)\,\mu(d\vartheta).
+\]
+Conditional Gaussian integration and Tonelli's theorem
+\cite[Theorems~2.37 and~2.39]{Fol99} give
+$\mathbb E_0M_n(f)=1$. In particular, the mixture is positive and finite
+almost surely.
+
+\subsection{A mixture of localized pulses}
+
+\begin{lemma}\label[lemma]{lem:pulse-mixture}
+Let $C_0\ge1$, $a>0$ and $C_0a\le1$. Suppose that $s(\vartheta)$ has
+a density bounded by $C_0$ under $\mu$, and that
+\[
+ g_\vartheta(x)=0\quad\text{if }|x-s(\vartheta)|>C_0a,
+ \qquad
+ \|g_\vartheta\|_\infty\le C_0a,
+ \qquad
+ \mathbb E_X|g_\vartheta(X)|\le C_0a^2.
+\]
+Then
+\begin{equation}\label{eq:pulse-mixture-variance}
+ \mathbb E_0\bigl(M_n(g)-1\bigr)^2
+ \le4C_0^2a\exp\{eC_0^2na^3\}.
+\end{equation}
+Consequently, if
+\[
+ a_n=\left(\frac{\eta\log n}{n}\right)^{1/3},
+ \qquad 0<\eta<\frac{1}{3eC_0^2},
+\]
+then $M_n(g)\to1$ in $L^2(\mathbb P_0)$ for every sequence of such
+families with the same constant $C_0$.
+\end{lemma}
+
+\begin{proof}
+Gaussian integration gives the exact second-moment identity
+\begin{equation}\label{eq:mixture-second-moment}
+ \mathbb E_0M_n(g)^2
+ =\iint\left(\mathbb E_X
+        e^{g_\vartheta(X)g_{\vartheta'}(X)}\right)^n
+       \mu(d\vartheta)\mu(d\vartheta').
+\end{equation}
+When $|s(\vartheta)-s(\vartheta')|>2C_0a$, the two supports are disjoint,
+so the integrand is exactly $1$. The complementary pairs have
+$\mu\otimes\mu$-mass at most $4C_0^2a$. For every pair,
+\[
+ \mathbb E_X|g_\vartheta(X)g_{\vartheta'}(X)|\le C_0^2a^3,
+ \qquad |g_\vartheta(X)g_{\vartheta'}(X)|\le1.
+\]
+Using $e^z\le1+e|z|$ for $|z|\le1$ in
+\eqref{eq:mixture-second-moment} proves
+\eqref{eq:pulse-mixture-variance}. At the stated scale its right-hand side
+is at most
+\[
+ 4C_0^2\eta^{1/3}(\log n)^{1/3}n^{eC_0^2\eta-1/3},
+\]
+which tends to zero.
+\end{proof}
+
+\subsection{Perturbations with bounded average loss}
+
+The next lemma allows the three transverse coordinates to retain their
+natural scale $n^{-1/2}$. We use the contraction of relative entropy under
+mixing, and its consequence for a binary event, in
+\cite[Theorem~2.2(5) and Corollary~2.3]{PW16}.
+
+\begin{lemma}\label[lemma]{lem:mixture-perturbation}
+For each $n$, let $\mu_n$ be a deterministic probability measure and let
+$g_{n,\vartheta},r_{n,\vartheta}$ be jointly measurable real functions.
+Suppose that
+\[
+ B_*:=\sup_n n\int\mathbb E_Xr_{n,\vartheta}(X)^2
+                         \,\mu_n(d\vartheta)<\infty,
+ \qquad M_n(g)\longrightarrow1\quad\text{in probability}.
+\]
+Then $\log M_n(g+r)=O_{\mathbb P_0}(1)$.
+\end{lemma}
+
+\begin{proof}
+Let $Q_n^g$ and $Q_n^{g+r}$ be the mixture laws of the data with densities
+$M_n(g)$ and $M_n(g+r)$ relative to $\mathbb P_0$ on the first $n$
+observations. The Gaussian shift formula and contraction of relative
+entropy under mixing give
+\begin{equation}\label{eq:mixture-relative-entropy}
+ \KL(Q_n^g\|Q_n^{g+r})
+ \le\frac n2\int\mathbb E_Xr_{n,\vartheta}(X)^2\,\mu_n(d\vartheta)
+ \le\frac{B_*}{2}.
+\end{equation}
+Here $\KL(P\|Q)=\int\log(dP/dQ)\,dP$ denotes relative entropy.
+
+For $t>0$, put $A_t=\{M_n(g+r)<e^{-t}\}$, $p=Q_n^g(A_t)$ and
+$q=Q_n^{g+r}(A_t)$. Since $q\le e^{-t}$, the binary-event bound yields
+\[
+ \frac{B_*}{2}\ge tp-\log2.
+\]
+Here the binary entropy is at most $\log2$. Moreover,
+\[
+ p=\mathbb E_0[M_n(g)\mathbf1_{A_t}]
+ \ge\frac12\bigl(\mathbb P_0(A_t)
+                  -\mathbb P_0\{M_n(g)<1/2\}\bigr).
+\]
+Consequently,
+\begin{equation}\label{eq:mixture-log-lower-tail}
+ \mathbb P_0\{\log M_n(g+r)<-t\}
+ \le\mathbb P_0\{M_n(g)<1/2\}
+       +\frac{B_*+2\log2}{t}.
+\end{equation}
+The first term tends to zero. For the other tail, the mean-one identity
+and Markov's inequality~\cite[Theorem~6.17, $p=1$]{Fol99} give
+$\mathbb P_0\{\log M_n(g+r)>t\}\le e^{-t}$.
+Together these estimates prove the claim.
+\end{proof}
+
+\subsection{Proof of the counterexample}
+
+\begin{proof}[Proof of \cref{thm:counterexample}]
+The truth is interior and represents the zero function by
+\cref{prop:box-geometry}, and \cref{prop:box-volume} gives the unique
+volume pair $(11/6,1)$. It remains to bound the empirical likelihood
+integral from below.
+
+Choose a fixed sufficiently small $\eta>0$ and set
+\[
+ a_n=\left(\frac{\eta\log n}{n}\right)^{1/3},
+ \qquad b_n=n^{-1/2},
+ \qquad E_n=\Psi\bigl(J\times[a_n,2a_n]\times[-b_n,b_n]^3\bigr).
+\]
+For every sufficiently large $n$, the set $E_n$ lies in the interior of
+$W_\delta$. Let $\mu_n$ be its normalized Lebesgue measure. Since the chart
+has absolute Jacobian one, this is the product of the uniform coordinate
+laws in the displayed rectangle. In particular, the pulse center $s$ is
+uniform on $[-\rho,\rho]$. For the finitely many initial indices, take
+$\mu_n$ to be the point mass at $w_0$. For all sufficiently large $n$,
+\begin{equation}\label{eq:counterexample-region-mass}
+ |E_n|=8(2\rho)^6a_nb_n^3
+ =8(2\rho)^6\eta^{1/3}n^{-11/6}(\log n)^{1/3}.
+\end{equation}
+
+Write $f_w=g_w+R_w$ using the ideal pulse of
+\cref{prop:box-geometry}. On $E_n$ its support, height and integral satisfy
+\[
+ g_w(x)=0\ \text{if }|x-s|>5a_n,
+ \qquad\|g_w\|_\infty\le\frac{11}{5}a_n,
+ \qquad\mathbb E_X|g_w(X)|\le\frac{11}{4}a_n^2.
+\]
+Thus \cref{lem:pulse-mixture} applies with one constant $C_0$ independent of
+$n$. Choose $\eta$ small enough for its conclusion, obtaining
+$M_n(g)\to1$ in $L^2(\mathbb P_0)$. The residual bound gives
+\[
+ \|R_w\|_\infty\le6b_n,
+ \qquad n\int\mathbb E_XR_w(X)^2\,\mu_n(dw)\le36.
+\]
+By \cref{lem:mixture-perturbation},
+\begin{equation}\label{eq:actual-mixture-tight}
+ \log M_n(f)=O_{\mathbb P_0}(1).
+\end{equation}
+All mixing measures are deterministic. The probability statements above
+are under the joint law of the random inputs and output noise.
+
+Let $m_\varphi=\min_{W_\delta}\varphi>0$ and
+$\kappa_\varphi=8m_\varphi(2\rho)^6\eta^{1/3}$. Since the truth is zero,
+\[
+ Z_n=\int_{W_\delta}L_n(f_w)\varphi(w)\,dw
+ \ge m_\varphi|E_n|M_n(f)
+ =\kappa_\varphi n^{-11/6}(\log n)^{1/3}M_n(f).
+\]
+Define $U_n=-\log\kappa_\varphi-\log M_n(f)$ for sufficiently large $n$,
+and arbitrarily for the remaining finitely many indices. Then
+\eqref{eq:actual-mixture-tight} gives $U_n=O_{\mathbb P_0}(1)$, while
+$F_n-nS_n=-\log Z_n$ yields, almost surely for every sufficiently large $n$,
+\[
+ F_n-nS_n-\frac{11}{6}\log n
+ \le-\frac13\log\log n+U_n.
+\]
+The right-hand side tends to $-\infty$ in probability. This proves the
+claimed failure of the bounded empirical remainder for the pair fixed by
+the population volume law.
+\end{proof}
+
+\appendix
+\section{Provenance and use of generative AI}\label[appendix]{app:provenance}
+
+This paper revises the supplied MAIS-O71 project draft dated
+29 November 2026. Its problem asks whether a common exponent pair governs
+small-loss prior volume and empirical free energy for continuous-input
+ReLU regression, while retaining random design, Gaussian noise and
+continuously moving activation boundaries. The operator supplied the
+candidate constructions and the support qualification. In particular,
+the ordinary-box construction with an interior truth and exponent
+$11/6$ was supplied during the run and became the principal counterexample;
+it was not recorded as an independent invention of the automated system.
+
+According to the supplied record, the main Pharos session used
+\texttt{gpt-6-astra} at reasoning effort \texttt{ultra}, seven proof
+workers used \texttt{xhigh} or \texttt{max}, and the verifier used
+\texttt{max}. Within approximately one hour, the general volume
+classification, the box counterexample and an alternative proof path
+had passed the project's automated review. An earlier cusp-domain
+candidate was also checked but is unnecessary for the present paper.
+The supplied record describes automated mathematical review; it records
+neither human mathematical verification nor proof-assistant certification
+of these results. The reference to Rethlas describes the underlying
+research system and does not certify this particular run.
+
+During the present ChatGPT-assisted revision, proofs of standard polytope,
+approximation and Laplace-transform results were replaced by direct
+citations. The volume proof was shortened without changing its
+assumptions. A relative-entropy argument replaced the longer perturbation
+calculation, and unused second-moment estimates were removed. Additional
+automated reviews checked the simplified arguments, theorem statements
+and references. The manuscript was reorganized around the model and the
+two main results, with consistent notation and checked typesetting.
+The revision preserves the one-sided empirical conclusion and makes no
+claim of an exact second-order expansion or literature-wide priority.
+
+\begin{thebibliography}{BBdLKV11}
+
+\bibitem[BBdLKV11]{BBdLKV11}
+V.~Baldoni, N.~Berline, J.~A.~De Loera, M.~K\"oppe and M.~Vergne,
+\emph{How to integrate a polynomial over a simplex},
+Math. Comp. \textbf{80} (2011), no.~273, 297--325.
+\href{https://doi.org/10.1090/S0025-5718-2010-02378-6}{doi:10.1090/S0025-5718-2010-02378-6}.
+
+\bibitem[BT97]{BT97}
+D.~Bertsimas and J.~N.~Tsitsiklis,
+\emph{Introduction to Linear Optimization},
+Athena Scientific, Belmont, MA, 1997.
+
+\bibitem[BGT87]{BGT87}
+N.~H.~Bingham, C.~M.~Goldie and J.~L.~Teugels,
+\emph{Regular Variation},
+Encyclopedia of Mathematics and its Applications, vol.~27,
+Cambridge University Press, Cambridge, 1987.
+\href{https://doi.org/10.1017/CBO9780511721434}{doi:10.1017/CBO9780511721434}.
+
+\bibitem[CY14]{CY14}
+T.~T.~Cai and M.~Yuan,
+\emph{Rate-optimal detection of very short signal segments},
+Technical report, 2014.
+\href{https://arxiv.org/abs/1407.2812}{arXiv:1407.2812v1}.
+
+\bibitem[CM11]{CM11}
+R.~Cluckers and D.~J.~Miller,
+\emph{Stability under integration of sums of products of real globally
+subanalytic functions and their logarithms},
+Duke Math. J. \textbf{156} (2011), no.~2, 311--348.
+\href{https://doi.org/10.1215/00127094-2010-213}{doi:10.1215/00127094-2010-213}.
+
+\bibitem[DLRS10]{DLRS10}
+J.~A.~De Loera, J.~Rambau and F.~Santos,
+\emph{Triangulations: Structures for Algorithms and Applications},
+Algorithms and Computation in Mathematics, vol.~25,
+Springer, Berlin, 2010.
+\href{https://doi.org/10.1007/978-3-642-12971-1}{doi:10.1007/978-3-642-12971-1}.
+
+\bibitem[Fol99]{Fol99}
+G.~B.~Folland,
+\emph{Real Analysis: Modern Techniques and Their Applications},
+2nd ed., Wiley, New York, 1999.
+
+\bibitem[Ju+26]{Ju26}
+H.~Ju, G.~Gao, J.~Jiang, B.~Wu, Z.~Sun, S.~Liu, L.~Chen,
+Yutong Wang, Yuefeng Wang, Z.~Wang, W.~He, P.~Wu, L.~Xiao,
+R.~Liu, B.~Dai and B.~Dong,
+\emph{Automated conjecture resolution with formal verification},
+\href{https://arxiv.org/abs/2604.03789}{arXiv:2604.03789v2}, 2026.
+
+\bibitem[LR98]{LR98}
+J.-M.~Lion and J.-P.~Rolin,
+\emph{Int\'egration des fonctions sous-analytiques et volumes des
+sous-ensembles sous-analytiques},
+Ann. Inst. Fourier \textbf{48} (1998), no.~3, 755--767.
+\href{https://doi.org/10.5802/aif.1637}{doi:10.5802/aif.1637}.
+
+\bibitem[NW23]{NW23}
+S.~Nagayasu and S.~Watanabe,
+\emph{Bayesian free energy of deep ReLU neural network in
+overparametrized cases},
+\href{https://arxiv.org/abs/2303.15739}{arXiv:2303.15739v3}, 2023.
+
+\bibitem[PW16]{PW16}
+Y.~Polyanskiy and Y.~Wu,
+\emph{Lecture notes on information theory},
+MIT 6.441, Spring 2016, Chapter~2.
+\href{https://ocw.mit.edu/courses/6-441-information-theory-spring-2016/184197ca5d5418da2415d37e929860b9_MIT6_441S16_chapter_2.pdf}{MIT OpenCourseWare}.
+
+\bibitem[Wat13]{Wat13}
+S.~Watanabe,
+\emph{A widely applicable Bayesian information criterion},
+J. Mach. Learn. Res. \textbf{14} (2013), 867--897.
+\href{https://www.jmlr.org/papers/volume14/watanabe13a/watanabe13a.pdf}{Published paper}.
+
+\bibitem[Zie95]{Zie95}
+G.~M.~Ziegler,
+\emph{Lectures on Polytopes},
+Graduate Texts in Mathematics, vol.~152,
+Springer, New York, 1995.
+\href{https://doi.org/10.1007/978-1-4613-8431-1}{doi:10.1007/978-1-4613-8431-1}.
+
+\end{thebibliography}
+\end{document}
