@@ -1,0 +1,828 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,enumitem}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\R}{\mathbb R}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cG}{\mathcal G}
+\DeclareMathOperator{\arsinh}{arsinh}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{The online minimum spanning tree: convergence through finite component penalties}
+\author{}
+\date{\today}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Consider the complete graph on $n$ vertices, with independent exponential
+edge weights of mean one. Edges are offered in a uniformly random order,
+independently of their weights, and acceptance decisions are irrevocable.
+We give an argument that the minimum expected cost of an online spanning
+tree converges to a positive finite constant. The proof uses an auxiliary
+problem that penalizes components smaller than a fixed cutoff. Its value
+converges to a finite-dimensional deterministic control problem. A uniform
+online completion estimate then compares that auxiliary value to the
+spanning-tree problem. We obtain an explicit error bound for this variational
+approximation, the bounds $2\log^2(1+\sqrt2)\le C\le4$, and the same limiting
+constant for uniform weights and for the Poisson offer model.
+
+{\bf Note.} This work was fully AI generated using GPT-6 Astra, GPT-6.2 Astra, and the Codex harness, prompted by Zhangsong Li without any mathematical input.
+\end{abstract}
+
+\section{Model, statement, and proof strategy}
+
+Let $W_e$, $e\in E(K_n)$, be independent $\mathsf{Exp}(1)$ random variables.
+The edges are revealed in a uniform random permutation, independent of the
+weights. When an edge appears, its identity and weight are revealed. An
+algorithm must immediately accept or reject it, and its accepted edges must
+form a spanning tree at the end. Write
+\[
+ C_n=\inf_{\pi}\E\!\left[\sum_{e\text{ accepted by }\pi}W_e\right].
+\]
+Randomization of an algorithm is allowed; it does not change the infimum.
+For fixed $n$, a minimum exists by backward induction over the remaining
+edges, assigning infinite value to states from which completion is
+impossible.
+The random-order specification is essential to the model treated here and
+is the specification in the cited draft of Aldous, Angel, and
+Berestycki~\cite{AAB}. No assertion about adversarial edge orders is needed.
+
+\begin{theorem}\label{thm:main}
+There exists a constant $C$ such that
+\[
+ \lim_{n\to\infty}C_n=C,
+ \qquad
+ 2\log^2(1+\sqrt2)=1.5536387998\ldots\le C\le4.
+\]
+The finite-dimensional values $v_{K,\lambda}$ defined in
+Section~\ref{sec:fluid} satisfy, for every integer $K\ge2$ and $\lambda>0$,
+\begin{equation}\label{eq:quantitative}
+ v_{K,\lambda}\le C
+ \le \left(1+\frac4\lambda\right)v_{K,\lambda}
+       +\frac{\lambda+4}{K}.
+\end{equation}
+In particular,
+\begin{equation}\label{eq:approx}
+ C=\sup_{K\ge2,\,\lambda>0}v_{K,\lambda},
+ \qquad
+ 0\le C-v_{K,4\sqrt K}\le\frac8{\sqrt K}+\frac4K.
+\end{equation}
+\end{theorem}
+
+The draft~\cite{AAB} formulates convergence as a conjecture and proposes an
+infinite-dimensional equation. The argument below works with a different
+approximation. It does not require existence, differentiability, or
+uniqueness of a solution to that equation, and it does not evaluate $C$.
+
+There are two main ingredients. First, charge $\lambda/n$ for each
+component with fewer than $K$ vertices. For fixed $K,\lambda$, this makes
+weights above $2\lambda/n$ unnecessary and gives a finite system of
+component densities. Second, if $B+1$ components remain with a fixed
+fraction $\delta$ of the offers still to come, they can be joined at mean
+additional cost at most $(4+o(1))B/(n\delta)$, with the precise formulation
+given in Lemma~\ref{lem:completion}. The number of unpenalized components
+is at most $n/K$. These facts allow the two limiting operations to be
+taken in the order $n\to\infty$, then $K\to\infty$, and finally
+$\delta\downarrow0$.
+
+\section{Arrival times, feasibility, and uniform graph estimates}
+
+Assign independent $U_e\sim\mathsf{Unif}[0,1]$, independent of all weights,
+and reveal edge $e$ at time $U_e$. The order is a uniform permutation.
+The order statistics of the times are independent of this permutation and
+of the weights; thus these times can be generated sequentially as auxiliary
+randomness by an algorithm receiving only the random permutation. This
+representation does not change $C_n$. In the arrival-time model, the
+algorithm's private randomness is independent of $(U_e)_e$, and future
+arrival times or order statistics are not revealed.
+
+Let $H_t$ be the graph of edges not yet revealed at time $t$. Given the
+entire revealed history, each edge in $H_t$ has instantaneous arrival rate
+$(1-t)^{-1}$, and its weight still has the original independent law.
+Histories below may include all revealed edge identities, weights, times,
+and the algorithm's private randomness.
+
+\subsection{A safeguard ensuring a spanning tree on every realization}
+
+Maintain the invariant that the union of the accepted forest and all
+unrevealed edges is connected. When an edge arrives, accept it whenever
+rejecting it would violate this invariant. At other times follow the
+desired policy, always rejecting edges internal to an accepted component.
+The forced edge can be identified using only the accepted forest and the
+identities of edges not yet revealed. At the end the invariant says that
+the accepted forest is connected, so it is a spanning tree.
+
+If the unrevealed graph has no bridges, this safeguard cannot be needed.
+For any fixed $T<1$, it is inactive throughout $[0,T]$ except on an event
+depending only on the arrival times with probability $\exp(-c_Tn)$.
+Indeed, with that probability bound $H_T$ has at least two edges across
+every nontrivial cut, and $H_t\supseteq H_T$ for $t\le T$.
+One may abandon the proposed policy and accept all subsequent eligible
+edges after the first forced acceptance. Since every forest policy costs
+at most $\sum_eW_e$, any cost error confined to an arrival-only event $D$
+is bounded by
+\begin{equation}\label{eq:badcost}
+ \E\!\left[\1_D\sum_eW_e\right]
+ =\binom n2\Pp(D).
+\end{equation}
+This observation will also handle rare exceptional events near time one.
+
+\begin{lemma}[Uniform estimates for the unrevealed graph]\label{lem:graphs}
+The following estimates hold.
+\begin{enumerate}[label=(\roman*)]
+\item For some absolute $D,c>0$, with probability at least
+$1-\exp(-cn)$, simultaneously for all $t\in[0,1]$ and all disjoint sets
+$A,B\subseteq[n]$,
+\[
+ \left|e_{H_t}(A,B)-(1-t)|A||B|\right|\le Dn^{3/2}.
+\]
+On the same kind of event, for every $A$,
+\[
+ \left|e_{H_t}(A)-(1-t)\binom{|A|}{2}\right|\le Dn^{3/2}.
+\]
+\item Fix $\eta\in(0,1)$ and $M>0$. For sufficiently large
+$A=A(\eta,M)$, set $p_n=A\log n/n$. With probability at least $1-n^{-M}$,
+simultaneously for all $0\le t\le1-p_n$ and all nonempty proper
+$S\subset[n]$,
+\begin{equation}\label{eq:relativecut}
+ |\partial_{H_t}S|\ge(1-\eta)(1-t)|S|(n-|S|).
+\end{equation}
+\end{enumerate}
+Both exceptional events depend only on the arrival times.
+\end{lemma}
+
+\begin{proof}
+For (i), first fix $t,A,B$. The edge count is a sum of at most $n^2/2$
+independent indicators. The bounded-sum exponential inequality gives a
+tail at distance $Dn^{3/2}$ of at most $2\exp(-c_0D^2n)$.
+There are at most $3^n$ disjoint pairs $(A,B)$ and $2^n$ sets $A$.
+Apply a union bound at the $n^3+1$ points of a uniform time grid.
+Monotonicity of the edge count between successive grid points, and the
+fact that its mean changes by at most $1/n$, extend the result to all
+times, after enlarging $D$.
+
+For (ii), use a geometric grid of remaining times $p\in[p_n,1]$ with a
+fixed ratio sufficiently close to one, depending on $\eta$. At a grid
+point, a cut with $s\le n/2$ vertices on its smaller side has binomial
+mean $ps(n-s)\ge A s\log n/2$. A multiplicative exponential bound gives
+probability at most $\exp(-c_\eta A s\log n)$ for falling below a factor
+$1-\eta/2$ of its mean. Sum over at most $(en/s)^s$ cuts of size $s$,
+over $s$, and over the $O_\eta(\log n)$ grid points. Taking $A$ large
+gives $n^{-M}$. Monotonicity interpolates the grid and replaces
+$1-\eta/2$ by $1-\eta$.
+\end{proof}
+
+\section{The penalized problem and its deterministic limit}\label{sec:fluid}
+
+Fix an integer $K\ge2$ and $\lambda>0$. For a forest $F$, let
+\[
+ S_K(F)=\#\{\text{components of }F\text{ of size less than }K\}.
+\]
+For $T\in(0,1]$, define
+\begin{equation}\label{eq:Jn}
+ J_n(K,\lambda,T)
+ =\inf_\pi\E\!\left[
+   \sum_{e\text{ accepted before }T}W_e
+   +\frac\lambda n S_K(F_T)\right].
+\end{equation}
+Here the output need only be a forest; it need not be extendable to a
+spanning tree. The infimum permits arbitrary history-dependent policies.
+For $n\ge K$, every spanning-tree policy has zero terminal penalty, so
+\begin{equation}\label{eq:relax}
+ J_n(K,\lambda,1)\le C_n.
+\end{equation}
+
+\begin{lemma}[Bounded weights and irrelevant large merges]\label{lem:cap}
+The infimum in \eqref{eq:Jn} is unchanged if policies are restricted to
+accepting only weights at most $2\lambda/n$, and to rejecting every edge
+whose endpoints are already in two components both of size at least $K$.
+\end{lemma}
+
+\begin{proof}
+Deleting one edge from a forest increases $S_K$ by at most two. Given any
+policy, simulate it virtually and physically omit each of its accepted
+edges of weight greater than $2\lambda/n$. The physical graph remains a
+subforest of the virtual graph, so all other proposed acceptances are
+valid. If $h$ edges are omitted, their saved cost exceeds
+$2\lambda h/n$, whereas the terminal penalty increases by at most this
+amount. This is an online transformation, since the virtual simulation
+uses only revealed information.
+
+Edges joining two already-large components may likewise be omitted while
+the original policy is simulated. Such an omission never changes which
+components are small: both sides contain a component already of size at
+least $K$, and future attachments cannot make either side small. Purchases
+incident to small components have exactly the same effect on those
+components. Hence omitting large-large merges leaves the terminal penalty
+unchanged and reduces cost. Apply this transformation first and then the
+weight deletion transformation. The latter only refines components and
+therefore cannot turn an acceptance incident to a small component into
+a large-large acceptance.
+\end{proof}
+
+\subsection{The finite system}
+
+Put $R=2\lambda$. Write
+\[
+ x_i=\frac{\#\{\text{components of size }i\}}n,
+ \quad 1\le i<K,
+ \qquad r(x)=1-\sum_{i=1}^{K-1}i x_i.
+\]
+The state space is
+\[
+ \cD_K=\left\{x\in\R_+^{K-1}:\sum_{i=1}^{K-1}i x_i\le1\right\}.
+\]
+The quantity $r$ is the proportion of vertices in components of size at
+least $K$. Their identities and their number need not be tracked in this
+finite system. Let $e_i$ denote the $i$th coordinate vector. Define the
+finite set of transition types and their coefficients as follows:
+\begin{align}
+ \beta_{ij}(x)&=ijx_ix_j,
+ &b_{ij}&=-e_i-e_j+\1_{\{i+j<K\}}e_{i+j}, &&1\le i<j<K,\label{eq:types1}\\
+ \beta_{ii}(x)&=\tfrac12i^2x_i^2,
+ &b_{ii}&=-2e_i+\1_{\{2i<K\}}e_{2i}, &&1\le i<K,\label{eq:types2}\\
+ \beta_{i*}(x)&=ix_i r(x),
+ &b_{i*}&=-e_i, &&1\le i<K.\label{eq:types3}
+\end{align}
+Terms containing a coordinate vector outside $1,\ldots,K-1$ are omitted.
+Index these types by $a\in\cA_K$.
+
+A control is a measurable deterministic collection
+$u_a:[0,T]\to[0,R]$. Its trajectory is the solution of
+\begin{equation}\label{eq:ode}
+ \dot x(t)=B(x(t),u(t))
+ :=\sum_{a\in\cA_K}\beta_a(x(t))u_a(t)b_a,
+ \qquad x(0)=e_1.
+\end{equation}
+The coefficients are uniformly Lipschitz on the compact state space.
+The vector field preserves $\cD_K$: a coordinate cannot decrease when it
+is zero, and mass can only leave the small-component coordinates for
+the large-component class. Thus the solution exists uniquely on $[0,T]$.
+Define
+\begin{align}
+ L(x,u)&=\frac12\sum_{a\in\cA_K}\beta_a(x)u_a^2,\label{eq:L}\\
+ v_{K,\lambda}(T)&=
+ \inf_{0\le u_a\le2\lambda}
+ \left\{\int_0^T L(x(t),u(t))\,dt
+       +\lambda\sum_{i=1}^{K-1}x_i(T)\right\},\label{eq:v}\\
+ v_{K,\lambda}&=v_{K,\lambda}(1).\notag
+\end{align}
+No claim that a minimizing control exists is needed; controls arbitrarily
+close to the infimum suffice.
+
+\begin{proposition}[Convergence of the penalized values]\label{prop:fluid}
+For every fixed $K\ge2$, $\lambda>0$, and $T\in(0,1]$,
+\begin{equation}\label{eq:fluidlimit}
+ \lim_{n\to\infty}J_n(K,\lambda,T)=v_{K,\lambda}(T).
+\end{equation}
+Moreover, for $T\in(0,1]$,
+\begin{equation}\label{eq:scaling}
+ v_{K,\lambda/T}(T)=\frac1T v_{K,\lambda}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+We first work on $[0,T]$ with $T<1$. All constants in this part may depend
+on $K,\lambda,T$, but not on the policy or on $n$.
+
+\paragraph{Available edges, including for adaptive policies.}
+Let $X_i^n(t)$ be the component counts divided by $n$, and let $m_a(t)$ be
+the number of unrevealed eligible edges of type $a$. Put
+\[
+ q_a^n(t)=\frac{m_a(t)}{n^2(1-t)}.
+\]
+For $i\ne j$, the relevant vertex sets have sizes $niX_i^n$ and
+$njX_j^n$. For $i*$, the second set has size $nr(X^n)$. For type $ii$,
+count the internal edges of the size-$i$ vertex class and subtract edges
+within individual size-$i$ components; this subtraction involves at most
+$Kn/2$ edges. Lemma~\ref{lem:graphs}(i) therefore gives
+\begin{equation}\label{eq:qapprox}
+ \sup_{t\le T}\max_a
+ |q_a^n(t)-\beta_a(X^n(t))|=O_{K,T}(n^{-1/2})
+\end{equation}
+outside an event of exponentially small probability. The estimate holds
+for every possible partition, so the classes may be chosen adaptively
+using all previous information. This uniformity is the point that allows
+the remaining-edge information to be retained in the original model.
+
+\paragraph{Arbitrary acceptance decisions and the cost inequality.}
+Write $z=nW$. At time $t$, let $a_e(t,z)\in[0,1]$ be the conditional
+acceptance probability if an unrevealed edge $e$ is offered with rescaled
+weight $z$. This is a predictable function of the past, the identity $e$,
+and $z$, with any new private randomization averaged out. It vanishes for
+$z>R$ by Lemma~\ref{lem:cap}. Average $a_e$ over the $m_a$ eligible edges
+of type $a$, obtaining $a_a^n(t,z)$, and put
+\[
+ u_a^n(t)=\int_0^R a_a^n(t,z)\,dz\in[0,R].
+\]
+When $m_a=0$, take $a_a^n=u_a^n=0$. The marked offer rate for one
+unrevealed edge is
+\[
+ \frac{e^{-z/n}}{n(1-t)}\,dz.
+\]
+Consequently the drift of $X^n$ is
+\[
+ \sum_a q_a^n(t)b_a
+     \int_0^R a_a^n(t,z)e^{-z/n}\,dz,
+\]
+and the conditional cost rate is
+\[
+ \ell_n(t)=\sum_a q_a^n(t)
+      \int_0^R z a_a^n(t,z)e^{-z/n}\,dz.
+\]
+For any $a:[0,R]\to[0,1]$, with $u=\int_0^R a(z)\,dz$,
+\begin{equation}\label{eq:bathtub}
+ \int_0^R z a(z)\,dz\ge\frac{u^2}{2}.
+\end{equation}
+Indeed, among functions of the prescribed integral, the smallest value
+is attained by accepting the initial interval $[0,u]$. Alternatively,
+integrate $(z-u)(a(z)-\1_{[0,u]}(z))\ge0$.
+Using \eqref{eq:qapprox} and $e^{-z/n}=1+O_R(n^{-1})$, the drift equals
+$B(X^n,u^n)$ up to an error tending to zero uniformly in expectation,
+and
+\begin{equation}\label{eq:costlower}
+ \ell_n(t)\ge L(X^n(t),u^n(t))-\varepsilon_n(t),
+ \qquad \E\int_0^T|\varepsilon_n(t)|\,dt=o(1).
+\end{equation}
+All error estimates remain uniform over the policy. On the exceptional
+event, $q_a^n\le1/[2(1-T)]$ and all controls are bounded, which controls
+its contribution.
+
+\paragraph{The stochastic error and the lower bound.}
+Each jump of $X^n$ has norm $O_K(1/n)$. The total rate of offers with
+$W\le R/n$ is $O_{R,T}(n)$. Thus the martingale $M_n$ in the compensated
+evolution satisfies
+\[
+ \E\sup_{t\le T}\|M_n(t)\|=O_{K,R,T}(n^{-1/2})
+\]
+by the quadratic-variation estimate and the martingale maximal
+inequality. Including the drift error gives
+\[
+ X^n(t)=e_1+\int_0^t B(X^n(s),u^n(s))\,ds+M_n(t)+E_n(t),
+ \qquad \E\sup_{t\le T}\|E_n(t)\|=o(1).
+\]
+For each realized control path $u^n$, solve the deterministic equation
+\eqref{eq:ode} with that same path, and call its solution $\bar x^n$.
+Gronwall's inequality gives
+\begin{equation}\label{eq:gronwall}
+ \E\sup_{t\le T}\|X^n(t)-\bar x^n(t)\|=o(1).
+\end{equation}
+Both $L(x,u)$ and the terminal penalty are uniformly Lipschitz in $x$.
+Equations \eqref{eq:costlower}--\eqref{eq:gronwall} show that the objective
+of any bounded-weight policy is at least
+\[
+ \E\!\left[\int_0^T L(\bar x^n(t),u^n(t))\,dt
+         +\lambda\sum_i\bar x_i^n(T)\right]-o(1)
+ \ge v_{K,\lambda}(T)-o(1).
+\]
+The last step is pathwise: each realized bounded measurable control is
+an admissible deterministic control in the infimum defining $v$.
+It does not assume that the original policy is deterministic, Markov,
+or symmetric.
+
+\paragraph{The upper bound.}
+Fix any deterministic admissible control $u$. When an eligible edge of
+type $a$ arrives at time $t$, accept it exactly when $nW\le u_a(t)$.
+For this policy, \eqref{eq:bathtub} is an equality and the drift and
+cost converge to those in \eqref{eq:ode}--\eqref{eq:L}.
+The same martingale and Gronwall argument proves convergence of its
+objective to the objective of $u$. Taking controls arbitrarily close to
+the deterministic infimum proves \eqref{eq:fluidlimit} for $T<1$.
+
+\paragraph{The endpoint $T=1$.}
+Let a bounded-weight policy for horizon one be stopped at $T<1$.
+Omitting one later acceptance can increase the terminal penalty by at
+most $2\lambda/n$. The expected number of offers after $T$ with
+$W\le R/n$ is at most
+$\binom n2(1-T)R/n$. Since extending a policy by rejecting everything
+does not change its objective,
+\begin{equation}\label{eq:tail}
+ 0\le J_n(K,\lambda,T)-J_n(K,\lambda,1)
+ \le\lambda R(1-T).
+\end{equation}
+The corresponding deterministic bound holds as well. In fact
+$\sum_a\beta_a(x)\le1/2$ and a transition decreases $\sum_i x_i$ by at
+most two units of its rate, so stopping a control loses at most
+$\lambda R(1-T)$ in terminal benefit. Apply the result for $T<1$ and
+then let $T\uparrow1$.
+
+\paragraph{Time scaling.}
+Given a control $u$ on $[0,1]$ with cap $2\lambda$, define
+$\widetilde u(t)=u(t/T)/T$ on $[0,T]$. Its cap is $2\lambda/T$,
+its trajectory is $\widetilde x(t)=x(t/T)$, and its running cost is
+multiplied by $1/T$. Its terminal penalty with parameter $\lambda/T$
+is multiplied by the same factor. The transformation is a bijection
+between the two control classes, proving \eqref{eq:scaling}.
+\end{proof}
+
+\section{Uniform online completion}\label{sec:completion}
+
+\begin{lemma}[Completion from an arbitrary adapted forest]\label{lem:completion}
+Fix $\delta\in(0,1]$ and $c>4$, and let $T=1-\delta$. Suppose that at
+time $T$ an adapted accepted forest has $B_T+1$ components and that its
+union with $H_T$ is connected. There is an online continuation that
+produces a spanning tree on every realization and satisfies
+\begin{equation}\label{eq:completion}
+ \E[\text{additional cost}]
+ \le \frac{c}{n\delta}\E B_T+o_n(1).
+\end{equation}
+For fixed $c,\delta$, the error is uniform over the initial policy and
+forest. There is no independence assumption on that forest.
+\end{lemma}
+
+\begin{proof}
+Choose $\eta>0$ so small that
+\[
+ c(1-\eta)^2>4,
+ \qquad \alpha:=\frac{c(1-\eta)^2}{2}>2.
+\]
+Use Lemma~\ref{lem:graphs}(ii) with, say, $M=6$, and put
+$p_n=A\log n/n$ and $t_n=1-p_n$. For all sufficiently large $n$,
+$T<t_n$. Let $\cG$ be the event in that lemma, so
+$\Pp(\cG^c)\le n^{-6}$.
+
+\paragraph{The algorithm and its feasibility.}
+For $T<t\le t_n$, accept an intercomponent edge whenever
+\begin{equation}\label{eq:repairthreshold}
+ W\le\theta(t):=\frac{c}{n(1-t)}.
+\end{equation}
+Use the bridge safeguard from Section 2 throughout. After $t_n$, accept
+every intercomponent edge, regardless of its weight. The invariant
+guarantees a spanning tree. On $\cG$, every cut of $H_t$, $t\le t_n$,
+has at least two edges for large $n$, so the safeguard is inactive in
+the threshold phase.
+
+\paragraph{Available crossings.}
+If the current component sizes are $s_1,\ldots,s_{B+1}$, then
+\begin{equation}\label{eq:crosspairs}
+ \sum_{i<j}s_i s_j\ge \frac{nB}{2}.
+\end{equation}
+For example, $\sum_i s_i^2\le(n-B)^2+B$, and hence
+$\sum_{i<j}s_i s_j\ge B(n-(B+1)/2)\ge nB/2$.
+Whenever the current cut condition \eqref{eq:relativecut} holds,
+the number $m$ of unrevealed intercomponent edges therefore satisfies
+\begin{equation}\label{eq:mrepair}
+ m=\frac12\sum_i|\partial_{H_t}C_i|
+ \ge(1-\eta)(1-t)\sum_{i<j}s_i s_j
+ \ge\frac{(1-\eta)(1-t)nB}{2}.
+\end{equation}
+
+\paragraph{Component count.}
+Uniformly in the threshold phase,
+$\theta(t)\le c/(A\log n)\to0$. For sufficiently large $n$,
+\begin{equation}\label{eq:smalltheta}
+ \Pp(W\le\theta)\ge(1-\eta)\theta,
+ \qquad
+ \E[(\theta-W)_+]\ge\frac{1-\eta}{2}\theta^2.
+\end{equation}
+These follow directly from the exponential density at zero.
+Writing $p=1-t$, the merger intensity on a state satisfying the cut
+condition is at least
+\[
+ \frac{m}{p}\Pp(W\le\theta)\ge\frac{\alpha B}{p}.
+\]
+To use this inequality without conditioning on the future event $\cG$,
+let $\sigma$ be the first failure of the current cut condition after
+$T$, with $\sigma=T$ if it already fails there. Kill $B$ at $\sigma$.
+Killing only adds a downward jump. The compensated drift inequality
+and an integrating factor give
+\begin{equation}\label{eq:survivalB}
+ \E\big[B_t\1_{\{\sigma>t\}}\big]
+ \le\E B_T\left(\frac{1-t}{\delta}\right)^\alpha,
+ \qquad T\le t\le t_n.
+\end{equation}
+Since a failure before $t_n$ implies $\cG^c$ and $B_t\le n$,
+\begin{equation}\label{eq:finalB}
+ \E B_{t_n}
+ \le n(p_n/\delta)^\alpha+n\Pp(\cG^c)=o(1).
+\end{equation}
+
+\paragraph{Cost during the threshold phase.}
+Consider the potential
+\[
+ \Phi(t,B)=\frac{cB}{n(1-t)}.
+\]
+Until the first cut failure, its jump upon an accepted edge is
+$-\theta(t)$. The infinitesimal drift of accumulated cost plus $\Phi$
+is therefore
+\begin{align*}
+ \frac{cB}{np^2}
+ +\frac{m}{p}\E\big[(W-\theta)\1_{\{W\le\theta\}}\big]
+ &=\frac{cB}{np^2}-\frac{m}{p}\E[(\theta-W)_+]\\
+ &\le\left(c-\frac{c^2(1-\eta)^2}{4}\right)\frac{B}{np^2}
+ \le0,
+\end{align*}
+by \eqref{eq:mrepair}--\eqref{eq:smalltheta}.
+Stop at $t_n\wedge\sigma$; equivalently, kill the nonnegative potential
+at $\sigma$. This bounds the mean threshold cost incurred while the
+cut condition holds by $c\E B_T/(n\delta)$. At the arrival causing the
+first failure, the graph immediately before arrival still has at least
+two edges across every cut, so this arrival cannot be a forced bridge;
+the same stopping argument applies to that jump. Any remaining
+threshold-phase costs on failure paths are bounded by
+$\1_{\cG^c}\sum_e W_e$, whose expectation is $o(1)$ by
+\eqref{eq:badcost}.
+
+\paragraph{The final phase.}
+After $t_n$, all eligible edges are accepted independently of their
+weights. Exactly $B_{t_n}$ further edges are accepted, and their weights
+are fresh independent exponential variables of mean one. Its expected
+cost is therefore $\E B_{t_n}=o(1)$ by \eqref{eq:finalB}. Combining the
+two phases proves \eqref{eq:completion}.
+\end{proof}
+
+\begin{remark}\label{rem:uniformity}
+The cut estimates are simultaneous over all subsets. Thus the preceding
+proof applies to an arbitrary forest chosen using the entire earlier
+history. The exceptional event depends only on arrival times; no
+conditioning on that future event was used in the drift calculation.
+Stopping at its first locally detectable failure is what justifies the
+estimates for adaptive policies.
+\end{remark}
+
+\section{Convergence and the quantitative characterization}
+
+\begin{proof}[Proof of convergence in Theorem~\ref{thm:main}]
+Apply Lemma~\ref{lem:completion} to the empty forest at $T=0$.
+For each $c>4$,
+\[
+ \limsup_{n\to\infty} C_n\le c.
+\]
+Consequently $\limsup C_n\le4$. A simple positive lower bound already
+follows from
+\[
+ \sum_{e\in\text{tree}}W_e
+ \ge\frac12\sum_{v=1}^n\min_{e\ni v}W_e,
+ \qquad C_n\ge\frac{n}{2(n-1)}.
+\]
+The sharper bound stated in the theorem is proved in the next section.
+
+Let
+\[
+ a=\liminf_{n\to\infty}C_n,
+ \qquad b=\limsup_{n\to\infty}C_n.
+\]
+For every fixed $K,\lambda$, \eqref{eq:relax} and
+Proposition~\ref{prop:fluid} imply
+\begin{equation}\label{eq:vbelow}
+ v_{K,\lambda}\le a.
+\end{equation}
+
+Fix $c>4$ and $\delta\in(0,1)$, and write $T=1-\delta$.
+Run a policy arbitrarily close to the infimum for
+$J_n(K,c/\delta,T)$, with the feasibility safeguard. Until $T$, the
+safeguard changes the policy only on an arrival-only event of
+exponentially small probability. Its effect on expected cost is $o(1)$;
+the effect on a normalized component penalty is also $o(1)$.
+If $B_T+1$ components remain, then
+\begin{equation}\label{eq:componentbound}
+ B_T\le S_K(F_T)+\frac nK,
+\end{equation}
+because each uncounted component contains at least $K$ vertices.
+
+Complete the forest using Lemma~\ref{lem:completion}. Taking the
+initial policy arbitrarily close to the auxiliary infimum yields
+\begin{equation}\label{eq:squeeze_n}
+ C_n\le J_n(K,c/\delta,T)+\frac{c}{K\delta}+o_n(1).
+\end{equation}
+Here $c,\delta,K$ are fixed before $n\to\infty$.
+
+Set $\lambda=cT/\delta$. By the finite-system limit and time scaling,
+\begin{equation}\label{eq:squeeze}
+ b\le \frac{v_{K,\lambda}}{T}+\frac{c}{K\delta}
+ \le \frac a{1-\delta}+\frac{c}{K\delta}.
+\end{equation}
+First let $K\to\infty$ with $c,\delta$ fixed. Then let
+$\delta\downarrow0$. We obtain $b\le a$. Hence $a=b=C$.
+\end{proof}
+
+\begin{proof}[Proof of \eqref{eq:quantitative} and \eqref{eq:approx}]
+The lower inequality follows from \eqref{eq:vbelow}. For fixed
+$K,\lambda$ and $c>4$, choose
+\[
+ T=\frac\lambda{\lambda+c},\qquad
+ \delta=\frac c{\lambda+c},
+\]
+in the first inequality of \eqref{eq:squeeze}. This gives
+\[
+ C\le\left(1+\frac c\lambda\right)v_{K,\lambda}
+        +\frac{\lambda+c}{K}.
+\]
+Let $c\downarrow4$ to prove \eqref{eq:quantitative}. Since
+$v_{K,\lambda}\le C\le4$,
+\[
+ 0\le C-v_{K,\lambda}\le\frac{16}{\lambda}+\frac{\lambda+4}{K}.
+\]
+Taking $\lambda=4\sqrt K$ proves both assertions of \eqref{eq:approx}.
+\end{proof}
+
+\section{An explicit lower bound from isolated vertices}
+
+For $K=2$, there is just one small-component coordinate: the singleton
+fraction $x$. Write $u$ for the singleton-singleton control and $v$ for
+the singleton-large control. The state equation and running cost become
+\begin{align*}
+ -\dot x&=x^2u+x(1-x)v,\
+ L&=\frac{x^2u^2}{4}+\frac{x(1-x)v^2}{2}.
+\end{align*}
+Weighted Cauchy--Schwarz gives
+\begin{equation}\label{eq:singleCauchy}
+ (-\dot x)^2\le2L(x+x^2).
+\end{equation}
+Let
+\[
+ h(x)=\int_0^x\frac{ds}{\sqrt{s+s^2}}
+      =2\arsinh\sqrt x.
+\]
+The path starts at $x(0)=1$ and is nonincreasing. Integrating
+\eqref{eq:singleCauchy} and applying Cauchy--Schwarz in time gives
+\[
+ \int_0^1 L\,dt
+ \ge\frac12\big(h(1)-h(x(1))\big)^2.
+\]
+One may justify the formula at $x=0$ by stopping at $x=\varepsilon$
+and taking $\varepsilon\downarrow0$. Consequently
+\[
+ v_{2,\lambda}\ge
+ \min_{z\in[0,1]}
+ \left\{2\big(\arsinh1-\arsinh\sqrt z\big)^2+\lambda z\right\}.
+\]
+As $\lambda\to\infty$, any minimizing $z$ tends to zero, since the
+value at zero is bounded. Since $C\ge v_{2,\lambda}$, we obtain
+\[
+ C\ge2(\arsinh1)^2=2\log^2(1+\sqrt2).
+\]
+This proves the remaining assertion of Theorem~\ref{thm:main}.
+
+\section{Uniform weights and the Poisson model}
+
+\begin{corollary}\label{cor:models}
+The same constant $C$ is obtained for independent uniform $[0,1]$
+weights in random order, and for the Poisson offer model in which every
+unordered pair has an independent Poisson point process of offers with
+intensity $dt\,dw$ on $[0,1]\times\R_+$.
+\end{corollary}
+
+\begin{proof}
+For uniform weights, all of the proof applies directly. In the marked
+offer rates, replace $e^{-z/n}$ by $1$ for $z<n$. For fixed caps and
+large $n$ this changes no limiting coefficient. The completion estimate
+uses $\Pp(W\le\theta)=\theta$ and
+$\E[(\theta-W)_+]=\theta^2/2$ for small $\theta$, and the exceptional
+cost estimate uses $\E W=1/2$ in place of one. Thus the same penalized
+values converge to the same $v_{K,\lambda}$, and the same squeeze proves
+convergence to $\sup_{K,\lambda}v_{K,\lambda}=C$.
+
+In the Poisson model, bounded-weight offers have finite rate and the
+same finite system arises without any unrevealed-graph discrepancy:
+there are $s_i s_j$ available vertex pairs between components of sizes
+$s_i,s_j$, at all times. The only finite-$n$ correction is the diagonal
+count of pairs of distinct components of the same small size.
+The proof of Proposition~\ref{prop:fluid} therefore applies, with
+Poisson marked rates and the same drift, cost, and cap.
+
+For completeness, the Poisson completion estimate is exact with
+constant four. With remaining time $p$, use threshold $4/(np)$ on
+intercomponent offers and the potential $4B/(np)$. If
+$m=\sum_{i<j}s_i s_j\ge nB/2$, the cost-plus-potential drift is
+\[
+ \frac{4B}{np^2}-\frac m2\left(\frac4{np}\right)^2\le0.
+\]
+The merger rate is $4m/(np)\ge2B/p$, so
+$\E B_t\le\E B_T((1-t)/\delta)^2$. Hence the monotone integer-valued
+deficit is zero by the deadline almost surely, and optional stopping
+and nonnegativity bound the expected added cost by $4\E B_T/(n\delta)$.
+The same squeeze and variational characterization now give the same
+limit $C$. One can work first on compact time intervals before one;
+the displayed bounds justify passage to the deadline.
+\end{proof}
+
+\section{Other approaches and an independent completion mechanism}
+
+\subsection{Direct partition recursion}
+
+In the Poisson model, let $F(\Pi)$ be the optimal cost from a partition
+whose component sizes are $s_1,\ldots,s_m$, and let $\Pi^{ij}$ denote
+the partition after merging components $i,j$. The scaling and dynamic
+programming argument of~\cite{AAB} gives
+\[
+ F(\Pi)=\frac12\sum_{i<j}s_is_j
+       \big(F(\Pi)-F(\Pi^{ij})\big)^2.
+\]
+This is useful for fixed-$n$ computation. A direct limit requires control
+of an increasing family of nonlinear recursions and their boundary
+behavior. Boundedness alone gives subsequential limits, not their
+uniqueness. The proof above instead truncates the objective before
+passing to the limit, and provides an explicit estimate for removing
+that truncation.
+
+\subsection{Block constructions and local limits}
+
+Running an independent online tree algorithm on each of several disjoint
+vertex blocks incurs a cost of constant order per block. This does not
+give the small error required for subadditivity of an order-one
+quantity. Joining the blocks does not repair that scaling issue.
+Likewise, a local limit by itself does not ensure that the accepted graph
+is connected: many large components may have the same local statistics.
+The component penalty and completion estimate address these two
+obstructions quantitatively.
+
+\subsection{A different proof of a sufficiently strong completion bound}
+
+The potential argument is not the only way to finish a forest. The
+following construction uses a giant component and scalar online
+selection. It gives a weaker constant, which is still enough for the
+existence proof.
+
+Fix $\delta\in(0,1]$, set $T=1-\delta$ and $T_1=1-\delta/2$, and put
+\[
+ b=\delta/8,\qquad A_\delta=64\log(8e/\delta).
+\]
+During $(T,T_1]$, accept every eligible edge of weight at most
+$A_\delta/(\delta n)$. If the initial forest has $k$ components, at
+most $k-1$ edges are bought, so this phase costs at most
+$A_\delta k/(\delta n)$.
+
+With probability $1-\exp(-c_\delta n)$, $H_T$ has at least
+$(\delta/2)|S|(n-|S|)$ edges across every cut. Conditional on the
+history at $T$, each remaining edge independently arrives in
+$(T,T_1]$ with probability $1/2$ and has weight below the threshold
+with probability at least $A_\delta/(2\delta n)$ for large $n$.
+Thus, for $bn\le |S|\le n/2$, the probability of no such cheap edge
+across the cut is at most
+\[
+ \exp\!\left(-\frac{A_\delta|S|(n-|S|)}{8n}\right)
+ \le\exp(-A_\delta|S|/16).
+\]
+A union bound over these cuts shows that the cheap-edge graph has a
+component with more than $(1-b)n$ vertices, except with probability
+$\exp(-c_\delta n)$. Indeed, otherwise a union of its components has
+size between $bn$ and $n/2$. Accepting all eligible cheap edges makes
+the accepted partition equal to the components generated by the
+initial forest and these edges, so the accepted forest has such a
+large component as well. Freeze its vertex set and call it the core.
+
+With the same exponential probability bound, $H_{T_1}$ has minimum
+degree at least $\delta n/4$. Every vertex outside the core then has
+at least $\delta n/8$ unrevealed edges into it, regardless of how the
+core was selected. Freeze also the vertex sets of all the other current
+forest components. For each such component, consider only its edges into
+the frozen core, and select exactly one of them online. The candidate sets
+for different components are disjoint. Each scalar rule accepts its last
+candidate if necessary; until it has made a selection, at least one of its
+remaining candidates still connects it to the core. Thus these rules
+maintain feasibility, and the safeguard makes no additional purchases on
+this successful branch of the construction.
+
+If $m$ independent exponential weights must be inspected and exactly
+one accepted, the optimal scalar value $a_m$ satisfies
+\[
+ a_1=1,\qquad a_m=\E\min(W,a_{m-1})=1-e^{-a_{m-1}}
+ \le\frac2{m+1}.
+\]
+The last inequality follows by induction using
+$e^{-2/m}\ge(m-1)/(m+1)$. Therefore each attachment has mean cost at
+most $16/(\delta n)$. There are at most $k$ components to attach.
+Together the phases cost at most
+\[
+ \frac{A_\delta+16}{\delta}\,\frac{\E k}{n}+o(1).
+\]
+Use the feasibility safeguard from the beginning; if a stage's
+requirements fail, switch to accepting every eligible edge. A failure
+involving weights still has exponentially small probability, and
+Cauchy--Schwarz with $\E(\sum_eW_e)^2=O(n^4)$ makes its cost $o(1)$.
+Arrival-only safeguard events are covered by \eqref{eq:badcost}.
+
+This is independent of the potential calculation. Replacing
+Lemma~\ref{lem:completion} by this bound in the squeeze, with its
+$\delta$-dependent coefficient and an extra $O(1/n)$ term, still proves
+that $C_n$ converges. The potential proof additionally supplies the
+constant four and the explicit approximation error.
+
+\begin{thebibliography}{9}
+\bibitem{AAB}
+D. Aldous, O. Angel, and N. Berestycki,
+\emph{Online random weight minimal spanning trees and a stochastic
+coalescent}, unpublished draft, June 16, 2008.
+\url{https://www.stat.berkeley.edu/~aldous/Research/OP/Beres2008.pdf}.
+
+\bibitem{AldousProblem}
+D. Aldous,
+\emph{The online MST of the randomly-weighted complete graph},
+open-problem page, consulted December 4, 2026.
+\url{https://www.stat.berkeley.edu/~aldous/Research/OP/online_zeta3.html}.
+\end{thebibliography}
+\end{document}
