@@ -1,0 +1,3132 @@
+% Standalone manuscript. Compile with pdfLaTeX (two or three passes) or Tectonic.
+\documentclass[11pt]{article}
+\ifdefined\XeTeXversion\else
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\fi
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm,mathrsfs}
+\usepackage{graphicx,xcolor,enumitem,microtype,booktabs,needspace}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,
+ urlcolor=blue!60!black,bookmarksnumbered=true]{hyperref}
+\hypersetup{pdftitle={Sampling below tree reconstruction and Glauber dynamics on random regular graphs}}
+\pagestyle{plain}
+\setlength{\emergencystretch}{2em}
+\setlist[enumerate]{itemsep=3pt,topsep=5pt}
+\setlist[itemize]{itemsep=3pt,topsep=5pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\allowdisplaybreaks[1]
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\Id}{\mathrm{Id}}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\gap}{gap}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\tmix}{t_{\mathrm{mix}}}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\lamR}{\lambda_{\mathrm R}}
+\clubpenalty=6000
+\widowpenalty=6000
+
+\hypersetup{pdfdisplaydoctitle=true}
+\setcounter{tocdepth}{2}
+
+\title{Sampling by annealing up to the reconstruction threshold: Hardcore
+model, colorings, and antiferromagnetic Potts model}
+% Add authors and affiliations here.
+\author{}
+\date{\today}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give polynomial-time samplers for the hard-core and
+antiferromagnetic Potts models on random regular graphs of any fixed
+degree $d\ge3$. Under tree non-reconstruction and a strict Kesten--Stigum
+inequality along the annealing path, the total variation error is at
+most $n^{-A}$ for any fixed $A>0$. This includes sampling uniform
+proper colorings.
+Single-site updates suffice for positive parameters. We show that
+the dynamics forgets conditioning on a bounded number of initial
+spins and even on the exact size of an independent set or the number
+of monochromatic edges, provided the event has inverse polynomial
+probability. The proof combines bounds on Gibbs cumulants with a
+nonbacktracking recursion for the influence of a distant boundary.
+
+For the hard-core model we also show that worst-case mixing can take exponential
+time strictly below reconstruction. For every fixed $\lambda>1$ and
+all sufficiently large fixed $d$, the mixing time is at least
+$\exp\{n/(d\log d)\}$ with high probability. On the other hand, for $\lambda\le c/(\log d)^4$
+we prove an $O(n^2)$ worst-case mixing bound.
+
+{\bf Note.} The main result in this paper was obtained by GPT-6.3 Astra in persistent mode, prompted by Zhangsong Li withour any mathematical input.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Can single-site updates efficiently sample an independent set when
+Glauber dynamics takes exponential time to mix? Consider a uniformly
+random regular graph of large fixed degree and give an independent
+set $I$ weight $2^{|I|}$. There are initial states from which the
+chain remains far from equilibrium for exponentially many steps.
+Yet a chain started at the empty set and run at a sequence of
+increasing fugacities samples from this law in polynomial time.
+
+The distinction comes from the initial distribution. A large
+independent set supports a family of configurations that is hard to
+leave but has exponentially small equilibrium mass. Changing the
+fugacity reweights configurations only by their size. We show that
+the dynamics forgets such a reweighting rapidly, even when the initial
+size is prescribed exactly. The argument applies also to the
+antiferromagnetic Potts model, where the relevant statistic is the
+number of monochromatic edges. It leads to a sampler for proper
+colorings by taking the edge weight to zero.
+
+\subsection{Models and tree reconstruction}
+
+Let $G=(V,E)$ be uniform among simple $d$-regular graphs on $V=[n]$,
+where $dn$ is even. Unless stated otherwise $d\ge3$ is fixed, as is
+the alphabet size. All high-probability statements refer to $G$ as
+$n\to\infty$. Write $D=d-1$, $L=\log d$, and use natural logarithms.
+The hard-core model on the independent sets $\cI(G)$ and the
+antiferromagnetic Potts model on $[q]^V$, $q\ge2$, have laws
+\[
+ \mu_\lambda(I)=\frac{\lambda^{|I|}}{Z_G(\lambda)},\quad \lambda>0,
+ \qquad
+ \mu_b(\sigma)=\frac{b^{\operatorname{mono}_G(\sigma)}}{Z_G(b)},
+ \quad 0\le b\le1.
+\]
+Here $\operatorname{mono}_G(\sigma)=\sum_{xy\in E}\ind_{\{\sigma_x=\sigma_y\}}$.
+At $b=0$ we take $0^0=1$, giving the uniform law on proper colorings
+when one exists. For hard-core write $X_v=\ind_{\{v\in I\}}$ and
+$N=|I|$. When treating both models we denote the physical parameter
+by $s$ and the exponent in the weight by $Y$, so $(s,Y)$ is either
+$(\lambda,N)$ or $(b,\operatorname{mono}_G)$.
+
+On the infinite $d$-regular tree start the root with law $\pi$ and
+transmit spins independently down the edges with transition matrix $T$.
+For hard-core the spins are $0,1$, with
+\begin{equation}\label{eq:tree}
+ \pi=(1-a,a),\qquad T=\begin{pmatrix}1-\theta&\theta\\1&0\end{pmatrix},
+ \qquad a=\frac{\theta}{1+\theta},\qquad
+ \lambda=\frac{\theta}{(1-\theta)^d}
+        =\frac{a(1-a)^{d-1}}{(1-2a)^d}.
+\end{equation}
+The last equation determines $\theta\in(0,1)$ uniquely. For Potts
+we have
+\begin{equation}\label{eq:potts}
+ \pi_i=1/q,\qquad T_{ij}=\frac{b^{\ind_{\{i=j\}}}}{q-1+b},
+ \qquad \theta=\frac{1-b}{q-1+b}.
+\end{equation}
+In either case $T$ acts as $-\theta$ on centered functions in $L^2(\pi)$.
+Writing $\partial_\ell$ for the vertices at distance $\ell$ from the
+root $o$, our two hypotheses are
+\begin{equation}\label{eq:NR}
+ \lim_{\ell\to\infty}\E\big\|\mathcal L(\sigma_o\mid\sigma_{\partial_\ell})
+                      -\pi\big\|_{\TV}=0,\qquad D\theta^2<1 .
+\end{equation}
+The first is tree non-reconstruction. The second excludes equality
+in the Kesten--Stigum bound. Indeed, if $D\theta^2>1$, take a centered
+unit eigenfunction and sum it at depth $\ell$ in a $D$-ary subtree.
+Dividing by $(-D\theta)^\ell$ gives a martingale with increment
+variances $O((D\theta^2)^{-\ell})$ and covariance one with the
+root eigenfunction. Its bounded second moment precludes the first
+limit by conditional Cauchy--Schwarz.
+
+\subsection{Sampling by annealing}
+
+A heat-bath update redraws all spins in a specified region conditional
+on its exterior. The single-site chain $P_s$ chooses one vertex uniformly
+at each step. In the hard-core model it proposes occupation with probability
+$p_\lambda=\lambda/(1+\lambda)$ if all neighbors are vacant, and
+otherwise sets the vertex to vacant. For two laws write
+$\|\nu-\mu\|_{\TV}=\sup_E|\nu(E)-\mu(E)|$.
+Let $\lamR(d)$ be the infimum of reconstructible hard-core fugacities.
+
+\begin{theorem}[Sampling below reconstruction]\label{thm:sample}
+Fix $A>0$. For either of the following targets there is a randomized
+polynomial-time algorithm such that, with high probability, the target
+exists and the output law conditional on $G$ is within $n^{-A}$ of it
+in total variation.
+\begin{enumerate}
+\item For the hard-core model, suppose \eqref{eq:NR} holds at every fugacity in
+$(0,\lambda]$. Start at the empty set and use single-site updates at
+increasing fugacities ending at $\lambda$.
+\item For Potts, suppose \eqref{eq:NR} holds at $b$. Start from
+independent uniform colors. If $b>0$, use single-site updates at
+decreasing weights ending at $b$. For $b=0$ use updates on regions of
+bounded treewidth at positive weights and test the final coloring.
+\end{enumerate}
+For positive targets $O(\sqrt n)$ stages suffice. The degree of the
+running-time polynomial may depend on the model parameters and $A$.
+\end{theorem}
+
+Strictly below $\lamR(d)$ both conditions hold throughout the path
+by \eqref{eq:tree} and the martingale argument. The algorithms allow a
+failure symbol, counted in total variation. We use exact heat-bath
+draws in the statements and give the bit implementation for efficiently
+computable parameters in Section~\ref{sec:alg}.
+
+For Potts, non-reconstruction at the target suffices along the whole
+path. To decrease $\theta$ to $\theta'\le\theta$ when $\theta>0$,
+independently on each edge choose the identity with probability
+$\theta'/\theta$ and a uniform color permutation otherwise.
+Apply the accumulated permutations along each root-to-leaf path
+to the observed leaf. By color symmetry the resulting tree has
+transition \eqref{eq:potts} with $\theta'$ and the same root. The
+posterior information can therefore only decrease. For colorings
+the strict inequality is $d-1<(q-1)^2$.
+
+For $q=2$, the Potts conclusion holds whenever
+$b>(\sqrt D-1)/(\sqrt D+1)$. Indeed a child posterior of magnetization
+$x$ gives the parent magnetization $-\theta x$ from that branch.
+The relative entropy of a binary law of magnetization $x$ to
+uniform is $H(x)=\sum_{j\ge1}x^{2j}/(2j(2j-1))$, so
+$H(-\theta x)\le\theta^2 H(x)$. Conditional independence of the
+branches given the parent and entropy subadditivity bound their joint
+mutual information with the parent by the sum of the individual ones.
+This gives contraction by $D\theta^2$ on the $D$-ary tree, with only
+one extra child at the root of the regular tree.
+
+\subsection{Relaxation at fixed parameter}
+
+Write $\nu_{s,k}=\mu_s(\cdot\mid Y=k)$. This is uniform on the
+corresponding level set. The following result concerns one homogeneous
+chain, with all vertices eligible for updates from the start.
+
+\begin{theorem}[Conditioning on the initial statistic]\label{thm:relax}
+Under the hypotheses of Theorem~\ref{thm:sample} with $s>0$, fix
+$A,K>0$ and an integer $k_0\ge0$. There exists $m=n^{O(1)}$ such that
+with high probability
+\begin{equation}\label{eq:layer}
+ \|\mu_s(\cdot\mid E)P_s^m-\mu_s\|_{\TV}\le n^{-A}
+\end{equation}
+simultaneously for every event $E$ determined by $Y$ and at most
+$k_0$ spins, with $\mu_s(E)\ge n^{-K}$. The same bound holds from
+any initial law of density $w(Y)$ relative to $\mu_s$ with
+$\mu_s[w(Y)^2]\le n^K$.
+\end{theorem}
+
+For example, with $k=\lfloor na\rfloor$ and
+$\lambda_-=\lambda\exp(-\sqrt{(\log n)/n})$, the two hard-core
+initial laws $\nu_{\lambda,k}$ and $\mu_{\lambda_-}$ both satisfy
+the theorem with $K=2$. Each has initial total variation distance
+$1-o(1)$ from $\mu_\lambda$. These conclusions follow from
+Lemma~\ref{lem:central} and \eqref{eq:ratio}. Specifying the initial
+size leaves a distribution on configurations. A single configuration
+of that size may behave quite differently.
+
+\begin{corollary}[Sampling at a prescribed level]\label{cor:size}
+For a positive target as in Theorem~\ref{thm:sample}, one can sample
+within $n^{-A}$ of $\nu_{s,k}$ in polynomial time whenever
+$\mu_s(Y=k)\ge n^{-K}$ for a fixed $K$. In particular, for sufficiently
+large fixed $d$ this gives near-uniform independent sets of size
+\begin{equation}\label{eq:sizedensity}
+ k=\lfloor n a_*\rfloor,\qquad
+ a_*=\frac{L+\log L-\log\log L-2}{d}.
+\end{equation}
+\end{corollary}
+
+For comparison, the limiting density of a random greedy independent
+set is $\tfrac12(1-(d-1)^{-2/(d-2)})=(L+o_d(1))/d$
+\cite[Eq.~(7)]{KMMS}. The gain in \eqref{eq:sizedensity} is of
+second order, and the corollary controls the entire output law.
+
+\subsection{Worst-case mixing for hard-core}
+
+Write $\gap(P_\lambda)$ for the smallest positive eigenvalue of
+$\Id-P_\lambda$ and let
+\[
+ \tmix(G,\lambda)=\min\{m\ge0:\max_{I\in\cI(G)}
+  \|P_\lambda^m(I,\cdot)-\mu_\lambda\|_{\TV}\le 1/4\}.
+\]
+Bhatnagar, Sly and Tetali~\cite[Theorems 2 and 3]{BST} showed that
+\begin{equation}\label{eq:bst}
+ (\log 2-o_d(1))\frac{L^2}{2\log L}\le\lamR(d)
+ \le (e+o_d(1))L^2
+\end{equation}
+and identified tree and random-graph non-reconstruction in a density
+range containing $a(\lamR(d))$ for large $d$. Chen et al.~\cite[p.~3]{CCCYZ}
+conjectured rapid mixing up to reconstruction. The following result
+disproves this conjecture for worst-case mixing.
+
+\begin{theorem}[Slow mixing]\label{thm:slow}
+For every $\varepsilon>0$ and every sufficiently large fixed
+$d\ge d_0(\varepsilon)$, with high probability
+\begin{equation}\label{eq:slow}
+ \tmix(G,\lambda)\ge \exp\!\left(\frac{n}{dL}\right)
+ \qquad\text{simultaneously for all }\quad
+ \lambda\ge\lambda_0:=1+(4+\varepsilon)\frac{\log L}{L}.
+\end{equation}
+\end{theorem}
+
+In particular, every fixed $\lambda>1$ satisfies both
+$\lambda\ge\lambda_0$ and $\lambda<\lamR(d)$ for all sufficiently large
+$d$. Hence exponential worst-case mixing and polynomial-time
+sampling hold at the same fugacity on the same typical graph.
+
+For smaller fugacities we obtain a uniform spectral gap. We give the
+dependence on $d$ and $n$ since the argument extends to growing degrees.
+
+\begin{theorem}[Rapid mixing]\label{thm:rapid}
+There are absolute constants $c>0$ and $d_0$ such that, if
+$d_0\le d=d(n)\le n-1$ and $\zeta=1-d/(n-1)\ge d^{-1/6}$, then with
+high probability
+\begin{equation}\label{eq:rapid}
+ \gap(P_\lambda)\ge \frac1{4n},\qquad \tmix(G,\lambda)=O(n^2)
+ \qquad\text{simultaneously for }0<\lambda\le c \zeta^3/L^4 .
+\end{equation}
+In particular, for all sufficiently large fixed $d$ the $O(n^2)$ bound
+holds up to $c'/L^4$ for an absolute $c'>0$. For any $\delta>0$ and
+$d_0(\delta)\le d=d(n)\le n-1$, with high probability
+\[
+ \sup_{0<\lambda\le d^{-\delta}}\tmix(G,\lambda)
+     =O_\delta(n^{C_\delta}),\qquad
+ C_\delta=\big\lceil 2+48/\min(\delta,1)\big\rceil .
+\]
+\end{theorem}
+
+For fixed $d$, the fugacity bounds leave a gap between $c'/L^4$ and
+$\lambda_0$. In terms of the tree density they locate the transition
+to first order. For $da=O(L)$, taking logarithms in \eqref{eq:tree} gives
+$\log\lambda=\log(da)-L+da+O(L^2/d)$. In particular,
+\[
+ d a(c'/L^4)=L-5\log L+O(1),\qquad
+ d a(\lambda_0)=L-\log L+o_d(1).
+\]
+These are bounds on two ranges of fugacities. We do not assume
+monotonicity of the mixing time in $\lambda$.
+
+\subsection{Relation to prior work}
+For graphs of fixed maximum degree $d\ge3$, Chen, Liu and Vigoda~\cite{CLV}
+proved $O(n\log n)$ mixing for fixed fugacities below the tree uniqueness
+threshold $\lambda_c(d)=(d-1)^{d-1}/(d-2)^{d-2}\sim e/d$.
+For uniform random regular graphs, Chen, Chen, Chen, Yin and
+Zhang~\cite[Theorem 1.1]{CCCYZ} proved rapid mixing for
+$\lambda\le (1-\delta)/(2\sqrt{d-1}-1)$ for fixed $0<\delta<1$.
+G\"obel et al.~\cite{GJMPPS} gave a short proof via an integrated
+Bochner identity. At the upper end of the earlier range,
+$da=\tfrac12 L-\log L+O(1)$. Theorem~\ref{thm:rapid} increases the
+leading coefficient of $L$ here from $1/2$ to $1$. 
+
+Several recent results concern random regular \emph{bipartite} graphs.
+Kocurek, Oveis Gharan and Tjowasi~\cite{KOT} give sampling algorithms
+using two different chains, and Narang and Perkins~\cite{NP} obtain
+all-fugacity sampling under a spectral condition. Galanis and
+\v{S}tefankovi\v{c}~\cite{GS} prove fast equilibration within a phase
+from a one-sided independent set throughout non-uniqueness. On the
+uniform regular graphs considered here, our bottleneck has exponentially
+small weight, and the annealing schedule follows the full Gibbs law
+without selecting a phase.
+
+For Potts on random regular graphs, Blanca et al.~\cite{BGGSVY}
+gave sampling algorithms in the uniqueness regime. Galanis and
+Zhang~\cite{GZ} sample proper colorings on the Erd\H{o}s--R\'enyi
+graph $G(n,d/n)$ for large $d$ and $q\ge d/\log d$ by adding edges
+and repairing the coloring locally. Here the graph stays fixed.
+The criterion is expressed directly in terms of the regular-tree
+broadcast and applies also to fixed small alphabets.
+
+Chen, Wang and Zhang~\cite{CWZ} obtained efficient approximate counting
+for both models on random regular graphs throughout the interior of
+the replica-symmetric regime. In the hard-core model its upper density
+is asymptotic to $2L/d$. They ask how far efficient sampling extends
+\cite[Section 6]{CWZ}. A reduction using counts after sequentially
+pinning spins encounters graphs that no longer have the original
+random regular law. Our proof uses a restriction on individual
+configurations to control moments of any fixed number of replicas.
+It gives the required partition function estimates directly.
+
+Davies and Tan~\cite{DT} use local occupancy bounds to find large
+independent sets by local updates. Corollary~\ref{cor:size} controls
+the entire law on a prescribed level.
+
+\subsection{Overview of the proofs}
+\paragraph{From local relaxation to sampling.}
+Let $h=P_s^m g$ for a bounded test $g$. After polynomial time the
+Dirichlet form of $h$ is small. We show that every such $h$ is almost
+uncorrelated with any fixed number of spins. Along a sufficiently
+fine annealing schedule this suffices, since each change of parameter
+reweights the law to first order by a sum of local terms. For positive
+parameters we can do more. The derivative of the mean of $h$ with
+respect to $\log s$ is its covariance with $Y$. Applying the local
+estimate at nearby real parameters and using polynomial interpolation
+bounds the low frequencies in Fourier inversion for $Y$. Conditional
+independence on well-separated vertices handles the remaining
+frequencies. Section~\ref{sec:alg} uses this argument to obtain
+Theorem~\ref{thm:relax} and the shorter annealing schedule.
+
+\paragraph{Why the local estimate holds.}
+A typical tree boundary carries little information about its root.
+We need to reduce the error to an arbitrary inverse power of $n$.
+In Sections~\ref{sec:replica} and~\ref{sec:cumulants} we use several
+independent samples on the same graph to bound the operator norms
+of arrays of joint cumulants. This controls sums of correlations
+without taking absolute values term by term. Sections~\ref{sec:branches}
+and~\ref{sec:reduce} replace a local test by observables on disjoint
+branches. Their linear terms propagate by a nonbacktracking operator.
+The remaining terms involve at least two branches. Each such step
+reduces the Euclidean norm by a power of $n$. Section~\ref{sec:edges}
+iterates this estimate to prove Theorem~\ref{thm:local}.
+
+\paragraph{The bottleneck.}
+Take an independent set $S$ of size about $2nL/d$. Restricted to subsets
+of $S$, the hard-core law occupies each site independently with
+probability $p_\lambda$. When $\lambda>1$ this probability exceeds
+$1/2$. A proposed collection of occupied sites outside $S$ forces many
+sites inside $S$ to be vacant. At a suitable distance from $S$ the loss
+in Gibbs weight outweighs the number of ways to choose these sites.
+Section~\ref{sec:slow} uses a second moment argument and concentration
+under switches to find such a region on a typical graph. Counting
+slightly larger independent sets bounds its stationary mass uniformly
+even as $\lambda$ tends to infinity.
+
+\paragraph{The spectral gap.}
+The only term of indefinite sign in the Bochner identity is an
+adjacency quadratic form in the insertion gradients. We mark a random
+subset of occupied sites and split the graph left available by the marks
+into a part with controlled least eigenvalue and a part admitting an
+orientation of small outdegree. The marks stay
+fixed when an unmarked site is inserted. This lets us count the
+contributions of large indegrees, paying for the change in the gradient
+with the second differences in the identity. Sections~\ref{sec:rapid}
+and~\ref{sec:regular} give the deterministic criterion and verify it
+in the simple graph model.
+
+\section{From local relaxation to sampling}\label{sec:alg}
+
+\subsection{A common normalization}
+
+Write $\mathcal X$ for the spin space and $q=|\mathcal X|$, taking
+$q=2$ in the hard-core case. For the proof we use $t=\theta$ as
+parameter and let $J$ be a compact interval of $t$ on which
+\eqref{eq:NR} holds. In the hard-core case we keep the lower
+fugacity strictly positive. Constants may depend on $J,d,q$. An
+estimate on a grid means that it holds simultaneously on any
+prescribed deterministic grid of at most polynomial size in $J$.
+
+Let $f=(f_1,\ldots,f_{q-1})$ be an orthonormal basis of centered
+functions in $L^2(\pi)$, constant in the parameter for Potts and
+$f(x)=(x-a)/\sqrt{a(1-a)}$ for hard-core. Write
+\begin{equation}\label{eq:canonical}
+ M(x,y)=\frac{T_{xy}}{\pi_y}=1-t f(x)\cdot f(y),\qquad
+ W_{H,t}(\sigma)=\prod_{v\in V(H)}\pi_{\sigma_v}
+                 \prod_{xy\in E(H)}M(\sigma_x,\sigma_y).
+\end{equation}
+We suppress $t$ when clear. On a forest these are broadcast
+probabilities with an independent root in each component. On our
+regular graph the canonical partition function is
+\begin{equation}\label{eq:normal}
+ Z_t=\sum_\sigma W_{G,t}(\sigma)=e^{-n\phi(s)}Z_G(s),\quad
+ \phi(s)=
+ \begin{cases}
+ (d-1)\log(1-a)-\tfrac d2\log(1-2a), &\text{hard-core},\\
+ \log q+\tfrac d2\log((q-1+b)/q), &\text{Potts}.
+ \end{cases}
+\end{equation}
+Indeed, the all-vacant hard-core weight is $e^{-n\phi}$ and each
+legal insertion multiplies it by $\lambda$. The Potts identity
+follows from \eqref{eq:potts}. Thus the normalized weights give
+$\mu=\mu_s$. For $s>0$ use a dot for a derivative in $\log s$ and
+write $\gamma=\dot\phi$, $v=\ddot\phi$. Direct differentiation gives
+\begin{equation}\label{eq:deriv}
+ (\gamma,v)=
+ \begin{cases}
+ \displaystyle\left(a,\frac{a(1-a)(1-2a)}{1+(d-2)a}\right),&\text{hard-core},\\[5pt]
+ \displaystyle\left(\frac{db}{2(q-1+b)},\frac{db(q-1)}{2(q-1+b)^2}\right),&\text{Potts}.
+ \end{cases}
+\end{equation}
+In particular $v>0$. Lemma~\ref{lem:cycles} below shows that $Z_t$,
+its reciprocal and each fixed number of its derivatives are bounded
+in probability uniformly on nondegenerate $J$. We denote boundedness
+in probability over $G$ by $O_{\Prob}(1)$.
+
+\subsection{Local changes of measure}
+
+Take $P=P_s$ to be single-site heat bath for hard-core or for Potts
+on a compact interval with $b>0$. On Potts intervals including
+$b=0$ use the block chain of Section~\ref{sec:branches}, which chooses
+uniformly from a polynomial list of regions of bounded treewidth.
+In that case the list depends on the required accuracy and number
+of marked sites. Write
+$\cD_s(h)=\langle h,(\Id-P_s)h\rangle_{\mu_s}$ and omit $s$ when clear.
+
+\begin{theorem}[Local relaxation]\label{thm:local}
+Fix an integer $k\ge1$ and $B>0$. For a fixed $\mathcal M<\infty$,
+with high probability on the grid the law exists and
+\begin{equation}\label{eq:local}
+ |\Cov_{\mu_s}(F,h)|\le n^{-B}
+ \quad\text{if}\quad |h|,|F|\le1,\quad
+ \cD_s(h)\le n^{-\mathcal M},\quad
+ F\text{ depends on at most } k\text{ spins}.
+\end{equation}
+The exponent and, when needed, the block list can be chosen in advance. In
+particular \eqref{eq:local} holds for $h=P_s^m g$ with $|g|\le1$
+and $m\ge n^{\mathcal M}$.
+\end{theorem}
+
+The last assertion follows because a heat-bath kernel is an average
+of orthogonal projections. Its spectrum lies in $[0,1]$, so
+\begin{equation}\label{eq:dir}
+ \cD_s(P_s^m g)\le\sup_{0\le x\le1}(1-x)x^{2m}
+                     \le (2m+1)^{-1}.
+\end{equation}
+Taking $F$ to be the indicator of a local event of probability at
+least $n^{-K}$ and dividing by its probability gives relaxation from
+that conditioning to accuracy $n^{K-B}$. The proof of
+Theorem~\ref{thm:local} occupies Sections~\ref{sec:replica}--\ref{sec:edges}.
+We first deduce the sampling results.
+
+\subsection{Fourier inversion on the levels of the statistic}
+
+In this subsection $s$ ranges over a nondegenerate compact interval
+of positive parameters on which \eqref{eq:NR} holds. Such an interval
+is available along each positive annealing path. The product endpoint
+$b=1$ can be included since for small $\theta$ coupling the broadcasts
+down each edge gives expected disagreement at depth $j$ at most
+$d\theta(D\theta)^{j-1}$.
+For $q=2$ Potts with even $d$, the number of edges crossing a cut
+is even. Thus $Y$ belongs to $dn/2+2\mathbb Z$. Put $l=2$ in this
+case and $l=1$ otherwise, and write $\mathcal L_Y$ for this lattice
+or $\mathbb Z$, respectively.
+
+\begin{lemma}[Smoothing]\label{lem:smooth}
+For $|h|,|F|\le1$ with $F$ depending on a bounded number of sites
+and $|u|\le\pi/l$, the single-site chain satisfies
+\begin{equation}\label{eq:high}
+ |\mu_s[hF e^{iuY}]|
+ \le \sqrt{n\cD_s(h)}+e^{-cn}+e^{-cnu^2}
+\end{equation}
+on every simple $d$-regular graph, for a uniform $c>0$ and large $n$.
+\end{lemma}
+\begin{proof}
+Choose greedily a set $U$ of order $n$ outside the support of $F$
+at pairwise distance at least three. Given its exterior, the spins in
+$U$ are independent, and $Y$ is a constant plus a sum of their
+individual contributions. Replacing $h$ by its exterior conditional
+mean costs at most $\sqrt{n\cD_s(h)}$ in mean absolute value, by
+variance tensorization and the identity
+$n\cD_s(h)=\sum_x\mu_s[\Var_x(h)]$, where $\Var_x$ fixes all other spins.
+
+Except with probability $e^{-cn}$, at least $cn$ sites have two
+possible contributions differing by $l$, each of conditional probability
+bounded below. For hard-core require all neighbors vacant. For Potts
+with $q\ge3$ require one neighbor of color 1 and the others of color 3,
+and compare colors 1 and 2 at the site. For binary Potts require
+neighbor counts differing by $l$. Each prescribed pattern has
+probability bounded below even given all previously exposed disjoint
+neighborhoods. Indeed vacancy in hard-core and any specified color
+in positive Potts have a uniform positive conditional probability.
+Sequential exposure and a binomial lower tail bound give the claim.
+At each such site the squared modulus of the conditional characteristic
+function is at most $1-c'\sin^2(lu/2)$. Multiplying proves
+\eqref{eq:high}.
+\end{proof}
+
+\begin{lemma}[Central levels]\label{lem:central}
+Uniformly on this interval,
+$\mu_s Y=n\gamma+O_{\Prob}(1)$ and
+$\Var_{\mu_s}(Y)=nv+O_{\Prob}(1)$. Uniformly also for $k\in\mathcal L_Y$,
+\[
+ \sqrt n\,\mu_s(Y=k)=\frac{l}{\sqrt{2\pi v}}\,
+       \exp\!\left(-\frac{(k-n\gamma)^2}{2nv}\right)+o_{\Prob}(1).
+\]
+\end{lemma}
+\begin{proof}
+The $j$th cumulant of $Y$ is the $j$th derivative of $\log Z_G(s)$
+in $\log s$. By \eqref{eq:normal} and \eqref{eq:canbound} it equals
+$n(d/d\log s)^j\phi(s)+O_{\Prob}(1)$ uniformly for every fixed
+$j\ge1$. This gives the two moment bounds. All fixed cumulants of
+$(Y-n\gamma)/\sqrt{nv}$ thus converge uniformly in probability to
+those of a standard normal. The same holds for moments, so the
+method of moments gives Gaussian convergence. More explicitly, from
+any subsequence extract one on which the uniform estimates for all
+fixed orders hold almost surely. On this subsequence the argument
+works for every choice of parameter, and the bounded second moments
+give equicontinuity of characteristic functions on compact intervals.
+In lattice Fourier inversion put $u=w/\sqrt n$. Lemma~\ref{lem:smooth}
+with $F=h=1$ bounds the integrand by $e^{-cn}+e^{-cw^2}$. Truncation
+and Gaussian inversion now give the formula with factor $l$,
+uniformly in $k$ since its phase has modulus one.
+\end{proof}
+
+\begin{proposition}[Relaxation on individual levels]\label{prop:levels}
+On a prescribed grid in a nondegenerate compact positive interval satisfying
+\eqref{eq:NR}, fix $B\ge2$ and a bound on the number of sites of $F$.
+For some fixed $\mathcal M$, with high probability, simultaneously
+for all $|F|,|h|\le1$ with $F$ as above, $\mu_s h=0$ and
+$\cD_s(h)\le n^{-\mathcal M}$,
+\begin{equation}\label{eq:point}
+ \sup_{k\in\mathbb Z}|\mu_s[hF\ind_{\{Y=k\}}]|\le n^{-B}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Choose $R=C\sqrt{(\log n)/n}$ with $C$ so large that \eqref{eq:high}
+is at most $n^{-B-2}$ for $R\le |u|\le\pi/l$ once $\mathcal M$
+is large. At small frequencies consider the entire function
+\[
+ H(z)=\mu_s[hF\exp(z(Y-n\gamma))].
+\]
+We bound $H$ on a short real interval by Theorem~\ref{thm:local}
+and then interpolate to the imaginary axis. This uses the local
+theorem only at real parameters where the underlying measures are
+probabilities.
+
+\paragraph{Control of nearby laws.}
+Choose a sign $\tau\in\{-1,1\}$ so that $s e^{\tau x}$ remains on
+the parameter interval for $0\le x\le 2R$. For $0\le x\le R$ put $w_x=d\mu_{s e^{\tau x}}/d\mu_s$. By
+\eqref{eq:normal} and \eqref{eq:canbound},
+\begin{equation}\label{eq:ratio}
+ \mu_s w_x^2=
+ \frac{Z_G(s e^{2\tau x})Z_G(s)}{Z_G(s e^{\tau x})^2}
+ \le O_{\Prob}(1)\exp\big(n x^2\sup v\big).
+\end{equation}
+There is a fixed $P$ such that with high probability
+\begin{equation}\label{eq:mgf}
+ \sup_{|z|\le8R}\mu_s\big|\exp(z(Y-n\gamma))\big|\le n^P,
+ \qquad \sup_{0\le x\le R}\mu_s w_x^2\le n^P
+\end{equation}
+on the original grid. For the first bound, convexity in $\Re z$
+reduces it to $\pm8R$. These two shifts may go beyond the path.
+For every shifted hard-core fugacity and every shifted Potts weight
+at most $1$, the pairing estimate \eqref{eq:pairbound} bounds the
+expected canonical partition function by $O(n)$ after conditioning on
+simplicity. Markov's inequality and a union bound give a polynomial
+upper bound. Use \eqref{eq:canbound} at $s$ and Taylor's formula for
+$\phi$, whose quadratic remainder in the exponent is $O(nR^2)$.
+If a Potts shift crosses $1$, then $|\log s|=O(R)$. Under the product
+law $\mu_1$, $Y$ changes by at most $d$ per site, so its centered
+exponential moment at any $|u|=O(R)$ is at most $\exp(O(nR^2))$
+by the bounded differences inequality. Since $\mu_1Y=n\gamma(1)$
+and $\gamma(s)-\gamma(1)=O(R)$, exponential tilting from $\mu_1$
+and Jensen's lower bound on the denominator give the same estimate.
+
+\paragraph{Real tilts.}
+The conditional mean minimizes mean squared error. Using the
+conditional means at $s$ as competitors at $s'=s e^{\tau x}$ gives
+\[
+ \cD_{s'}(h)\le \mu_s[w_x V_h]\le
+  2n^{P/2}\sqrt{\cD_s(h)},\qquad
+ V_h=\frac1n\sum_v(h-\mu_s[h\mid\sigma_{V\setminus\{v\}}])^2,
+\]
+because $0\le V_h\le4$ and $\mu_s V_h=\cD_s(h)$.
+Fix an arbitrarily large exponent $T_0$. On a mesh of
+$[0,R]$ of width at most $n^{-T_0-P-8}$, apply
+Theorem~\ref{thm:local} to $h$ and to tests $F$ and each of the
+$O(n)$ local summands of $Y$, with accuracy $n^{-T_0-P-5}$.
+The resulting grid is polynomial, and $\mathcal M$ can be chosen
+after this exponent. The covariance of two bounded functions is
+$O(n)$-Lipschitz in log parameter by differentiation, so the
+estimates extend between mesh points at cost at most a factor two.
+Consequently
+\[
+ \left|\frac{d}{dx}\mu_{s'} h\right|=|\Cov_{\mu_{s'}}(h,Y)|
+       =O(n^{-T_0-P-4}).
+\]
+Since $\mu_s h=0$, integration and the covariance estimate for $F$
+give $|\mu_{s'}[hF]|\le n^{-T_0-P}$ throughout. Multiplying by the
+real exponential moment in \eqref{eq:mgf} shows
+$|H(\tau x)|\le n^{-T_0}$.
+
+\paragraph{Interpolation.}
+Use $m+1$ equally spaced nodes $x_j=\tau Rj/m$, $0\le j\le m$.
+For $|z|\le R$ the sum of absolute Lagrange basis values is at most
+$\sum_j(2m)^m/(j!(m-j)!)\le(4e)^m$. Cauchy's formula on $|w|=8R$
+for the interpolation remainder therefore gives
+\[
+ |H(z)|\le(4e)^m n^{-T_0}
+       +\frac87 n^P(2/7)^{m+1}.
+\]
+Indeed $|z-x_j|\le2R$ and $|w-x_j|\ge7R$. Take
+$m=\lceil C'\log n\rceil$ with $C'$ sufficiently large in terms
+of $P,B$, then choose $T_0$ sufficiently large. This bounds $H(iu)$
+by $n^{-B-1}$ for $|u|\le R$. Combined with \eqref{eq:high}, Fourier
+inversion over a fundamental interval proves \eqref{eq:point}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:relax}]
+Choose $B=2A+K+8$ in Proposition~\ref{prop:levels}. For an arbitrary
+event $H$ take $h=P_s^m\ind_H-\mu_s(H)$ and $m=\lceil n^{\mathcal M}\rceil$,
+so \eqref{eq:dir} applies. At each level an event $E$ as in the theorem
+is a test on the specified sites. Summing \eqref{eq:point} over
+$O(n)$ levels and dividing by $\mu_s(E)$ gives \eqref{eq:layer}.
+For the second assertion split at $w(Y)=n^{A+K+2}$. The part above
+the cutoff contributes at most $n^{-A-2}$ by the second moment.
+The part below contributes $O(n^{1+A+K+2-B})$ by \eqref{eq:point}.
+Taking the supremum over $H$ gives
+\begin{equation}\label{eq:warm}
+ \|w(Y)\mu_s P_s^m-\mu_s\|_{\TV}\le n^{-A},
+\end{equation}
+where $w(Y)\mu_s$ denotes the initial probability measure.
+
+For the two examples in the introduction, Lemma~\ref{lem:central}
+gives $\mu_\lambda(N=\lfloor na\rfloor)\asymp n^{-1/2}$ with high
+probability. At $\lambda_-$, \eqref{eq:ratio} is $O_{\Prob}(n)$
+since $v\le1$. The two means differ by
+$(v+o_{\Prob}(1))\sqrt{n\log n}$, so Chebyshev's inequality at
+their midpoint separates the laws. Conditioning on the central size
+has initial distance $1-\mu_\lambda(N=\lfloor na\rfloor)$.
+\end{proof}
+
+\subsection{The annealing algorithms}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sample}]
+At each stage we bound the error starting from the previous exact
+equilibrium. Total variation contracts under each transition kernel,
+so these errors add along the path.
+
+\paragraph{Positive targets.}
+For Potts start at $b=1$ with independent uniform colors. For
+hard-core take $\lambda_{\rm in}=\min(\lambda/2,1/(2d))$ and run
+$\lceil2(A+6)n\log n\rceil$ single-site updates from the empty set.
+With common sites and uniform random variables, each disagreement
+can affect at most $d$ neighboring updates, each with probability
+at most $p_{\lambda_{\rm in}}$. Thus the conditional expected
+Hamming distance contracts by a factor at most
+$1-(1-dp_{\lambda_{\rm in}})/n\le1-1/(2n)$. Coupling with stationarity
+bounds the initial error by $n^{-A-5}$.
+
+Subdivide the interval from the starting parameter to the target
+into $O(\sqrt n)$ equal steps so that consecutive log parameters
+differ by at most $1/\sqrt n$. Run the single-site chain at each new
+parameter, keeping the current state. On this grid the previous law
+has density $w(Y)$ with second moment at most $n^2$ by
+\eqref{eq:ratio}, uniformly with high probability. The doubled step
+in that formula remains on the valid path if we allow hard-core
+fugacities down to $\lambda_{\rm in}/2$. At the first Potts step
+it may cross $1$, in which case the product-law estimate in
+\eqref{eq:mgf} gives $O(1)$ since the step is $O(n^{-1/2})$.
+Applying \eqref{eq:warm} with $K=2$ and accuracy $n^{-A-4}$ gives
+a common polynomial number of updates per stage. Summing the errors
+over the $O(\sqrt n)$ stages gives $O(n^{-A-7/2})$.
+
+\paragraph{Uniform colorings.}
+Take integers $p_0>A+8$, $p_1>2p_0+A+8$. Starting at $1$, decrease
+$b$ in equal steps of length at most $n^{-p_1}$ down to
+$b_*=n^{-p_0}$, using $O(n^{p_1})$ stages. Use the block chain in
+Theorem~\ref{thm:local} with $k=2$ and $B>p_1+p_0+A+8$.
+For a step from $s'$ to $s$ put $\Delta=\log(s'/s)$, so
+$|\Delta|\le Cn^{-p_1+p_0}$. With $h=P_s^m g$ and $|g|\le1$, the
+error from the previous equilibrium equals in absolute value
+\[
+ \frac{|\Cov_{\mu_s}(e^{\Delta Y},h)|}{\mu_s(e^{\Delta Y})}
+ \le C_d\big(n|\Delta|n^{-B}+n^2\Delta^2\big).
+\]
+Indeed $n|\Delta|=o(1)$ and the linear term is a sum of edge tests
+in \eqref{eq:local}. The bound sums to $o(n^{-A-2})$.
+
+Return the result if proper and a failure symbol otherwise.
+Lemma~\ref{lem:cycles} gives $Z_{\theta(0)}>0$ and
+$Z_{\theta(b_*)}\ge n^{-1}$ with high probability. The expected
+canonical weight of improper assignments at $b_*$ is $O(n^2b_*)$.
+In the pairing model sum over the $dn/2$ edge slots. At a selected
+monochromatic pair the edge factor is at most $qb_* /(q-1)$.
+Given the pair and all spins the other factors cost at most $dn$
+in expectation by \eqref{eq:pairbound}. Sum the independent vertex
+weights and condition on simplicity. Markov's inequality gives
+probability $o(n^{-A-1})$ of an improper assignment under the final
+Gibbs law with high probability over $G$. Conditional on properness
+that law is uniform.
+
+\paragraph{Implementation.}
+All degree, alphabet and accuracy parameters are fixed before $n$
+grows. The block list has polynomial length. One can enumerate the
+spins of an $O(\log n)$-vertex core and sum the remaining tree weights
+recursively, then sample by the same recursions. The exploration
+cutoffs in Section~\ref{sec:branches} guarantee polynomial time on
+every graph, allowing failure on an invalid conditional draw.
+The restrictions used for the proof of Lemma~\ref{lem:restriction}
+are never computed.
+
+For rational parameters of polynomial bit length the conditional
+sums have polynomial bit length after clearing the common denominator.
+Use $n$ random bits per uniform draw and compare to rational cumulative
+probabilities. The accumulated error over polynomially many draws
+from polynomial-sized lists is $2^{-n}n^{O(1)}$. For polynomial-time
+computable positive endpoints round within $2^{-n}$ toward weaker
+interaction and interpolate rationally. This changes the target
+density ratios by at most $\exp(O(n2^{-n}))$. For single-site draws
+one may instead use $O(\log n)$ bits with a sufficiently large
+constant. Together the estimates give the claimed accuracy.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:size}]
+Run the sampler independently with accuracy $n^{-A-K-3}$ and stop
+at the first output of level $k$, reporting failure after
+$\lceil n^{K+1}\rceil$ trials. The success probability per trial
+is at least $n^{-K}/2$, and conditioning on an event of target
+probability $p$ increases the error by at most $2/p$. This proves
+the claim. Substituting $a_*$ in \eqref{eq:tree} gives
+$\lambda_*=(e^{-2}+o_d(1))L^2/\log L<\lamR(d)$ by \eqref{eq:bst}.
+The prescribed level then has probability of order $n^{-1/2}$
+by Lemma~\ref{lem:central}. Given $k$ one may also use the rational
+fugacity in \eqref{eq:tree} with $a=k/n$ by uniformity near $\lambda_*$.
+\end{proof}
+
+\section{Replica moments and the partition function}\label{sec:replica}
+
+The moment calculation is local in the empirical distribution of the
+replicas. Restricting this distribution directly would couple the
+replicas even after conditioning on the graph. We first evaluate the
+restricted moments and then replace the joint restriction by a separate
+one on each configuration. This will allow us to use positivity of
+matrix traces in the next section.
+
+\subsection{The empirical distribution near its mean}
+Work in the pairing model with $N=dn$ labeled stubs, $d$ at each vertex,
+and a uniform perfect matching. Each edge contributes one factor to
+$W$, including loops and repeated edges. Write $t=\theta$ for the
+parameter in $J$. For a fixed number $m$ of replicas with parameters
+$\mathbf t=(t_1,\ldots,t_m)\in J^m$, set
+\[
+ S=\mathcal X^m,\qquad
+ \nu=\bigotimes_{i=1}^m\pi_{t_i},\qquad
+ K=\bigotimes_{i=1}^m T_{t_i},\qquad
+ V=L^2_0(\nu).
+\]
+Let $\rho$ be the empirical distribution on $S$ of the labels
+$(\sigma_v^1,\ldots,\sigma_v^m)$ and put
+\[
+ A_\delta=\{\|\rho-\nu\|_1\le\delta\},\qquad
+ X_m(\mathbf t)=\sum_{\sigma^1,\ldots,\sigma^m}
+ \ind_{A_\delta}\prod_{i=1}^m W_{G,t_i}(\sigma^i).
+\]
+Normalizing the joint weight of the pairing and these labels by
+$\E X_m$ gives the \emph{restricted annealed law}.
+
+\begin{lemma}\label{lem:empirical}
+For any fixed $m_0$ one can choose $\delta>0$ such that, uniformly for
+$m\le m_0$ and $\mathbf t\in J^m$,
+\begin{equation}\label{eq:replicadet}
+ \E X_m(\mathbf t)=\det\nolimits_V(\Id-DK)^{-1/2}+o(1).
+\end{equation}
+The expected weight of each fixed shell
+$\delta'\le\|\rho-\nu\|_1\le\delta$, $0<\delta'<\delta$, is
+$e^{-\Omega(n)}$. Replacing the indicator by a smooth cutoff supported
+in $A_\delta$ and equal to one near $\nu$ gives expectations with
+uniformly bounded derivatives of every fixed order in $\mathbf t$.
+Under the restricted annealed law every joint cumulant of fixed order of
+sums $\sum_v a(\sigma_v^1,\ldots,\sigma_v^m)$, with $|a|\le1$, is $O(n)$.
+\end{lemma}
+
+\begin{proof}
+Let $A_l$ denote the count law of $l$ independent $\nu$-labels and
+$B_l$, for even $l$, the combined endpoint count law of $l/2$
+independent ordered pairs of law $\nu_x K_{xy}$. Then
+\begin{equation}\label{eq:countrep}
+ \E X_m=\sum_{\rho:\,A_\delta} A_n(n\rho)
+             \frac{B_N(N\rho)}{A_N(N\rho)} .
+\end{equation}
+Indeed, given the label counts, a random permutation of the stubs into
+ordered pairs has the law of independent $\nu$-labels conditioned on
+the counts $N\rho$. The edge factors change the independent label law
+to the pair law, giving the ratio.
+
+Use $s=|S|-1$ coordinates, dropping the last count. Both count vectors
+have full difference lattice $\mathbb Z^s$. For the pair law any two
+labels admit a common neighbor, so subtracting the corresponding pair
+vectors gives their difference. Coordinatewise, use the vacant spin
+for hard-core, a color different from both labels for $q\ge3$, and
+full support for binary Potts, where $b=0$ is excluded. The probabilities
+of these witnesses are uniformly positive.
+
+For either one-draw vector $Y$ let $\psi(w)=\log\E e^{w\cdot Y}$.
+Its covariance at zero is uniformly positive definite. For targets
+$x$ close to the mean, the tilt $\nabla\psi(w)=x$ has a smooth local
+solution and the rate $I(x)=w\cdot x-\psi(w)$ has Hessian equal to the
+inverse tilted covariance. The rates in \eqref{eq:countrep} give the
+exponent per vertex
+\[
+ \Phi(\rho)=(d-1)D_{\mathrm{KL}}(\rho\Vert\nu)-\frac d2 I_B(2\rho),
+\]
+where $I_B$ is the rate for one pair. In displacements $\nu v$,
+$v\in V$, the one-label and pair covariance operators are $\Id$ and
+$2(\Id+K)$ by reversibility. The negative Hessian at $\nu$ is therefore
+\[
+ H=d(\Id+K)^{-1}-(d-1)\Id=(\Id-DK)(\Id+K)^{-1}.
+\]
+The eigenvalues of $K$ on $V$ are nonempty products of the $-t_i$.
+Positive ones are at most $\sup_J t^2<1/D$ and negative ones are
+uniformly above $-1$. Hence $\Phi$ is uniformly strictly concave in a
+fixed neighborhood of $\nu$ with maximum zero there. Taking $\delta$
+small proves the shell bound by exponential tilting for $B_N$ and
+Stirling's bounds for the multinomials.
+
+We give the precision of the local approximation since a central
+limit theorem alone would not bound the higher cumulants. On the
+lattice, the summand in \eqref{eq:countrep} takes the form
+\[
+ n^{-s/2} e^{n\Phi(\rho)}
+ \big(a_0(\rho,\mathbf t)+O(n^{-1/2})\big)
+\]
+with smooth positive $a_0$ and with the bracket admitting a smooth
+interpolation satisfying the same estimate in every fixed $C^j$ norm.
+Indeed, for $l$ draws at target mean $x$, the probability after removing
+$e^{-l I(x)}$ is
+\[
+ (2\pi)^{-s}\int_{[-\pi,\pi]^s}
+ \big(\E_w e^{iv\cdot(Y-x)}\big)^l\,dv
+ =(2\pi l)^{-s/2}
+ \big(\det(\psi''(w))^{-1/2}+O(l^{-1/2})\big).
+\]
+Use the real part of the integral for the interpolation. Away from zero
+the modulus of the characteristic function is bounded strictly below one
+by the lattice property, and fixed derivatives cost only polynomial
+factors in $l$. Near zero its logarithm is
+$-v^\top\psi''(w)v/2+O(|v|^3)$ with all fixed derivatives in $x,\mathbf t$
+because the linear term vanishes identically. After scaling by
+$l^{-1/2}$, the error up to scaled radius $l^{1/12}$ is bounded by
+$l^{-1/2}$ times a polynomial times a Gaussian, with exponentially
+small tails in $l^{1/6}$. Taking the ratio proves the assertion, also
+at parameters with some zero edge weights.
+
+Introduce real sources $z_i$ for a fixed list of empirical sums.
+With a smooth cutoff $\chi(\rho-\nu)$ equal to one near zero, the
+perturbed exponent $\Phi_z=\Phi+\sum_i z_i\langle a_i,\rho\rangle$
+has, for small $z$, a smooth maximizer $\rho_z$ where $\chi=1$.
+After division by $\exp(n\Phi_z(\rho_z))$, the sum converges in every
+fixed $C^j$ norm in $(z,\mathbf t)$ to a positive Gaussian integral.
+Indeed, in $y=\sqrt n(\rho-\rho_z)$ coordinates the integrand and all
+fixed derivatives are bounded by a polynomial in $|y|$ times a Gaussian
+by Taylor's formula about the moving maximizer. They converge pointwise
+with derivatives. The translated lattice sum with mesh $n^{-1/2}$
+differs from the integral by $O(n^{-L})$ for every fixed $L$.
+To see this, expand the periodized integrand in a Fourier series.
+Integration by parts gives $C_M(1+\sqrt n\,|k|)^{-M}$ at frequency
+$2\pi\sqrt n\,k$ for arbitrarily large $M$. This absorbs the fixed
+powers of $n(1+|k|)$ from differentiating the translation.
+
+At $z=0$ the maximum value is identically zero. Relative to the
+one-label Gaussian in $V$, the endpoint prefactors contribute
+$\det_V(\Id+K)^{-1/2}$ and integration contributes $\det_V(H)^{-1/2}$.
+Their product gives \eqref{eq:replicadet} and the derivative bounds.
+Differentiating the logarithm in the sources gives $O(n)$ cumulants
+since the logarithm is $n\Phi_z(\rho_z)+O(1)$ with derivative control.
+The shell estimate transfers this conclusion to the sharp cutoff,
+as every fixed moment changes by at most a polynomial times the shell
+weight.
+\end{proof}
+
+\subsection{Restricting one replica at a time}
+\begin{lemma}\label{lem:restriction}
+Fix $m_0,\delta$ as in Lemma~\ref{lem:empirical}. For each $t$ there
+is a set $R_t(G)$ of configurations of total weight $\widetilde Z_t$
+such that, uniformly for $m\le m_0$ and $\mathbf t\in J^m$,
+\begin{align}
+ \E\sum_{\sigma^1,\ldots,\sigma^m}
+ \left(\prod_i W_{G,t_i}(\sigma^i)\right)
+ \left|\ind_{A_\delta}-\prod_i\ind_{\{\sigma^i\in R_{t_i}(G)\}}\right|
+ &\le e^{-\Omega(n)},\label{eq:restriction}\\
+ \E(Z_t-\widetilde Z_t)&\le e^{-\Omega(n)}.\label{eq:loss}
+\end{align}
+\end{lemma}
+\begin{proof}
+Choose $\epsilon>0$ with $m_0q^{m_0}\epsilon<\delta/4$, then
+$0<\eta<\epsilon/100$. By non-reconstruction, choose a fixed depth
+$\ell$ so the expected total variation distance between the posterior
+of the root given level $\ell$ and $\pi_t$ is below $\eta/10$ uniformly
+on $J$. Indeed the finite-depth means are continuous even at zero edge
+weights, by summing the absolute differences of joint probabilities.
+They decrease to zero by conditional Jensen and the tree Markov
+property, so compactness gives uniformity.
+
+Call a vertex usable if its radius-$2\ell$ ball is a tree. At such a
+vertex $v$ let $a_v$ be the same posterior distance using the observed
+spins at distance $\ell$. Set $a_v=1$ at unusable vertices or on
+impossible boundary data. Call a configuration good if
+$\sum_v a_v\le\eta n$.
+
+\paragraph{The cost of the initial test.}
+Under the restricted annealed law the probability that any replica
+fails this test is $e^{-\Omega(n)}$. First, the empirical vertex law
+and the oriented edge frequencies of joint labels are exponentially
+concentrated in every fixed neighborhood of $\nu$ and
+$(\nu_x K_{xy})$, respectively. For vertices use the shell estimate.
+For edges the symmetrized table of the independent pairs in
+\eqref{eq:countrep} has exponentially small tails by bounded
+differences. Restricting $\rho$ to a sufficiently small neighborhood
+keeps the cost $A_n(n\rho)/A_N(N\rho)$ below a polynomial times
+$\exp(n(d-1)D_{\mathrm{KL}}(\rho\Vert\nu))$, preserving exponential
+decay after summing over counts.
+
+Given the labels and table, the matching is uniform subject to the
+table. In a fixed exploration the partner label is sampled from the
+remaining row and the partner stub is uniform of that label, excluding
+the current stub. This follows by symmetry of the completions. Row
+totals are $\Omega(n)$, so depletion and collisions cost $O(1/n)$,
+even if some individual cells are small. The neighborhood of a uniform
+vertex is thus arbitrarily close in total variation to the product
+broadcast for sufficiently small table tolerances and large $n$.
+In particular $\E\sum_v a_v<\eta n/2$ for each replica. To concentrate
+the sum, randomly permute the stubs of each label into lists for
+each partner label, then match corresponding lists and pair consecutive
+stubs within diagonal lists. Each matching with the table has the same
+number of representations. A transposition changes $O(1)$ edges and
+hence $O_{d,\ell}(1)$ summands. Exposing the permutations successively
+and coupling completions by transpositions gives the claimed estimate
+by Azuma's inequality.
+
+\paragraph{A reversible deletion procedure.}
+On a fixed graph mark vertices independently with probability $p>0$.
+Retain as centers the usable marks with no other mark within distance
+$2\ell$. Each usable vertex has the same retention probability $\xi>0$.
+If the union of the interiors of their radius-$\ell$ balls exceeds
+$\delta n/8$ vertices, discard all centers. For $p$ sufficiently small
+the binomial tail bound makes this exception exponentially unlikely.
+Given the resulting center set $U$, redraw these interiors conditionally
+on the exterior. They are disjoint and nonadjacent, so the root draws
+are independent with the specified posteriors. The kernel is reversible
+for $W_{G,t}$ even conditionally on $U$, and moves the joint empirical
+law by at most $\delta/4$ in $\ell^1$ when applied to one replica.
+
+From the good configurations of positive weight, repeatedly delete a
+configuration having probability less than $1/4$ of remaining in the
+current set under this kernel, breaking ties deterministically. The
+remaining set is $R_t(G)$. This construction is used only for analysis.
+
+Fix the other replicas, let $B$ be the section of $A_\delta$ and
+$B_\partial$ its portion at distance at least $\delta/2$ from $\nu$.
+Write $W=W_{G,t}$ and $L$ for the weight of good configurations deleted
+in $B$. Summing the flow from each such configuration to those already
+excluded gives
+\[
+ \tfrac34 L\le W(B_\partial)+W(B\cap\{\text{not good}\})+\tfrac14 L .
+\]
+Only the shell can leave $B$. For destinations in $B$ reverse the
+flow. Each initially excluded destination costs at most its weight.
+Every deleted destination had probability below $1/4$ of moving to
+all later sources at the moment of its deletion. Multiplying by the
+other weights, summing and averaging gives exponentially small loss
+inside $A_\delta$.
+
+\paragraph{Concentration after deletion.}
+For $\widetilde Z_t>0$ let $\widetilde\mu_t$ be the normalized
+restriction. For arbitrary $c_v:\mathcal X\to[-1,1]$ and
+$w_v=c_v(\sigma_v)-\pi_t(c_v)$ we claim
+\[
+ \widetilde\mu_t\left(\left|\sum_v w_v\right|>\epsilon n\right)
+ \le e^{-\Omega(n)} .
+\]
+Consider a surviving configuration in the upper tail. At most $\eta n$
+vertices are unusable. With probability $1-e^{-\Omega(n)}$ the centers
+satisfy
+\begin{equation}\label{eq:centertest}
+ \sum_{v\in U} w_v>\xi\epsilon n/2,\qquad
+ \sum_{v\in U} a_v\le2\xi\eta n .
+\end{equation}
+Before the size cutoff their means are $\xi$ times the sums on usable
+vertices and each mark affects only $O_{d,\ell}(1)$ terms, so this
+follows by bounded differences. By survival the probability that
+\eqref{eq:centertest} holds before the update and the new configuration
+survives is at least $1/5$. Reverse these transitions for the same
+center set. The second inequality persists since the spheres are fixed.
+It bounds the absolute conditional mean of the new centered sum by
+$4\xi\eta n$. Conditional independence and Hoeffding's inequality give
+probability $e^{-\Omega(n)}$ for the first inequality. Comparing flows
+proves the upper tail and negation gives the lower tail.
+
+For independent restricted replicas apply this estimate successively,
+multiplying each spin indicator by the indicator of a prescribed pattern
+of the preceding replicas. Except with exponentially small probability,
+each joint frequency differs from its target by at most $m\epsilon$.
+Thus $A_\delta^c$ has exponentially small relative weight in the
+restricted product, trivially also if a mass vanishes. Its expected
+total product mass is bounded since the part in $A_\delta$ has expected
+weight at most $\E X_m=O(1)$. This proves \eqref{eq:restriction}.
+
+For one replica the unrestricted expected weight outside $A_\delta$
+is exponentially small as well. For any fixed spins on $s$ remaining
+stubs, writing $f_i$ for the spin vector at stub $i$, the expected
+edge factor of the next uniform pair is
+\begin{equation}\label{eq:pairbound}
+ 1-t\,\frac{\|\sum_i f_i\|^2-\sum_i\|f_i\|^2}{s(s-1)}
+ \le 1+\frac1{s-1},
+\end{equation}
+since $t\|f_i\|^2\le1$ by nonnegativity of the diagonal edge factors.
+Iteration bounds the expected product on any even subset by $dn$.
+Independent vertex labels of law $\pi_t$ have exponentially small
+probability outside $A_\delta$, which proves \eqref{eq:loss}.
+\end{proof}
+
+\subsection{Short cycles and uniform normalization}
+\begin{lemma}\label{lem:cycles}
+For the uniform simple graph, on any nondegenerate compact interval
+$J$ as above and every fixed integer $k\ge0$,
+\begin{equation}\label{eq:canbound}
+ \sup_{t\in J}\left(Z_t^{-1}+\sum_{i=0}^k|\partial_t^i Z_t|\right)
+ =O_{\Prob}(1).
+\end{equation}
+A zero partition function is assigned infinite reciprocal. On every
+prescribed polynomial-sized grid in $J$, with high probability
+$Z_t-\widetilde Z_t\le e^{-\Omega(n)}$ simultaneously for all grid
+points, for any fixed $m_0\ge2$. For a singleton interval the assertions
+hold with $k=0$.
+\end{lemma}
+\begin{proof}
+In the pairing let $C_j$ count cycles of length $j$, including loops
+and unordered pairs of parallel edges at lengths one and two. Put
+\[
+ \lambda_j=\frac{D^j}{2j},\qquad
+ \Delta_j(t)=\operatorname{tr}(T_t^j)-1=(q-1)(-t)^j,\qquad
+ z(t)=(1+Dt)^{-(q-1)/2}.
+\]
+Use $q=2$ for hard-core. Lemmas~\ref{lem:empirical}
+and~\ref{lem:restriction} give
+\begin{equation}\label{eq:secondrep}
+ \E\widetilde Z_t\to z(t),\qquad
+ \frac{\E\widetilde Z_t^2}{(\E\widetilde Z_t)^2}
+ \to(1-Dt^2)^{-(q-1)^2/2}
+ =\exp\left(\sum_{j\ge1}\lambda_j\Delta_j(t)^2\right),
+\end{equation}
+since the additional eigenvalue for two replicas is $t^2$ with
+multiplicity $(q-1)^2$.
+
+For each fixed list of lengths the counts converge to independent
+Poisson variables of means $\lambda_j$ in the pairing and of means
+$\lambda_j(1+\Delta_j(t))$ under density
+$\widetilde Z_t/\E\widetilde Z_t$. Indeed, there are
+$(n)_j(dD)^j/(2j)$ possible cycles including stubs, with $(n)_j$
+the falling factorial. The probability of $a$ prescribed disjoint
+stub pairs is $\prod_{i=1}^a(N-2i+1)^{-1}$. Thus vertex-disjoint
+cycles give the product of means in the joint factorial moments.
+Intersecting distinct cycles cost $O(n^{-1})$, as their union has
+more edges than vertices.
+
+For the weighted moments replace $\widetilde Z_t$ by $X_1(t)$ using
+\eqref{eq:restriction}, since fixed products of counts are polynomially
+bounded. Given $a$ prescribed pairs, extract their edge factors and
+replace the endpoint ratio in \eqref{eq:countrep} by
+\[
+ B_{N-2a}(N\rho-h)/A_{N-2a}(N\rho-h),
+\]
+where $h$ counts their stub labels. Relative to the original ratio
+this is bounded and tends to one as $n\to\infty$ and $\rho\to\nu$.
+Indeed the tilt formulas change the log prefactor by $o(1)$, and the
+rates and gradients vanish at the mean. By the shell bound and sampling
+without replacement at fixed counts, the labels on any fixed vertex
+list thus tend to independent $\pi_t$ labels before the extracted
+factors are applied. Each disjoint cycle contributes the additional
+factor $\operatorname{tr}(T_t^j)$ by summing its edge factors against
+these labels. Boundedness of the factors preserves the estimate for
+intersections. This proves the two Poisson limits.
+
+Let $Y_j$ be independent Poisson variables of means $\lambda_j$. The
+likelihood ratios
+\[
+ L_l(t)=\prod_{j=1}^l(1+\Delta_j(t))^{Y_j}e^{-\lambda_j\Delta_j(t)},
+ \qquad 0^0=1,
+\]
+form an $L^2$-bounded martingale with limit $L(t)$, whose second
+moment equals the right side of \eqref{eq:secondrep}. For bounded
+$g$ of the first $l$ counts, the two limits show
+\[
+ \E\left|\frac{\widetilde Z_t}{\E\widetilde Z_t}
+               -g(C_1,\ldots,C_l)\right|^2
+ \longrightarrow \E|L(t)-g(Y_1,\ldots,Y_l)|^2 .
+\]
+The latter is arbitrarily small for a bounded truncation of $L_l(t)$
+with $l$ sufficiently large. Applying this approximation at finitely
+many parameters gives joint convergence of $\widetilde Z_t$ to
+$z(t)L(t)$ with the same cycle counts. We may condition on
+$C_1=C_2=0$, an event of limiting probability
+$e^{-\lambda_1-\lambda_2}>0$ giving the uniform simple graph. The limit
+conditioned on $Y_1=Y_2=0$ is almost surely continuous and positive
+on $J$. Indeed the remaining factors are positive, and in the log
+tail the linear and quadratic terms are absolutely summable uniformly
+almost surely by
+\[
+ \sum_j\sqrt{\lambda_j}\sup_J|\Delta_j|<\infty,\qquad
+ \sum_j\lambda_j\sup_J|\Delta_j|^2<\infty,\qquad
+ \E|Y_j-\lambda_j|\le\sqrt{\lambda_j}.
+\]
+
+\paragraph{Passing from individual parameters to an interval.}
+The grid assertion follows from \eqref{eq:loss} by Markov's inequality
+and a union bound. To prove \eqref{eq:canbound}, take an equally spaced
+mesh on $J$ of step $h\asymp n^{-2k-4}$ including both endpoints.
+Write $\nabla_h F(t)=(F(t+h)-F(t))/h$. The pairing expectation
+$\E\widetilde Z_s\widetilde Z_t$ differs by $e^{-\Omega(n)}$ from a
+smooth function with bounded derivatives of every fixed order by
+Lemmas~\ref{lem:empirical} and~\ref{lem:restriction}. Applying $i$
+differences in each argument gives, wherever defined,
+\[
+ \E|\nabla_h^i\widetilde Z_t|^2\le C_i+
+ O(h^{-2i}e^{-\Omega(n)}),\qquad 0\le i\le k+1 .
+\]
+Conditioning on simplicity costs only a constant factor. The maximum
+of $|\nabla_h^i\widetilde Z_t|$ on the mesh for $i\le k$ is bounded by
+its initial value in absolute value plus
+$h\sum_t|\nabla_h^{i+1}\widetilde Z_t|$, hence is tight. The same
+holds for $Z_t$ by the grid assertion.
+
+In both models $Z_t$ is a polynomial in $t$ of degree $O(n)$. This
+is immediate for Potts, and for hard-core one has
+\[
+ Z_t=(1+t)^{N/2-n}\sum_{I\in\cI(G)}
+ t^{|I|}(1-t)^{N/2-d|I|},
+\]
+where $d|I|\le N/2$ by independence. Markov's polynomial inequality
+on $J$ gives $\|\partial_t^i Z\|_\infty\le C_i n^{2i}\|Z\|_\infty$.
+For $i=1$ the mesh therefore bounds $\|Z\|_\infty$ by twice its mesh
+maximum for large $n$. Each derivative of order $i\le k$ differs from
+a nearest available $i$th mesh difference by at most
+$C_i h\|\partial_t^{i+1} Z\|_\infty=o_{\Prob}(1)$, by the integral
+formula for differences. This proves tightness of the derivatives.
+Applying the result with at least one derivative gives tightness in
+$C(J)$. The finite-dimensional limits and \eqref{eq:loss} now give
+convergence in $C(J)$ to the strictly positive process above,
+proving tightness of the reciprocal as well.
+\end{proof}
+
+\section{Operator bounds for Gibbs cumulants}\label{sec:cumulants}
+
+We now use the restricted moments to control correlations on a fixed
+graph. For a list of bounded random variables let
+\begin{equation}\label{eq:cumulant}
+ \operatorname{cum}_\mu(F_1,\ldots,F_k)
+ =\sum_{\mathcal P}(-1)^{|\mathcal P|-1}(|\mathcal P|-1)!
+      \prod_{B\in\mathcal P}\mu\left[\prod_{i\in B}F_i\right],
+\end{equation}
+where $\mathcal P$ runs over set partitions of $[k]$. This is the
+coefficient of $z_1\cdots z_k$ in
+$\log\mu[\prod_i(1+z_iF_i)]$, with commuting variables $z_i^2=0$.
+Exponentiating expresses a moment as a sum of products of cumulants
+over partitions. Argument positions remain distinct even when some
+variables coincide.
+
+\subsection{From replicas to matrix norms}
+
+For functions $a_i$ on $\mathcal X$ put
+\[
+ C_{v_1,\ldots,v_k}=
+ \operatorname{cum}_\mu(a_1(\sigma_{v_1}),\ldots,a_k(\sigma_{v_k})).
+\]
+Any split of the argument positions into two nonempty parts makes
+$C$ a matrix on ordered tuples. All norms in this and the next three
+sections use Euclidean counting measure, without factors of $1/n$.
+
+\begin{proposition}\label{prop:operator}
+For any fixed $k_0$ and $\eta>0$, with high probability on the grid
+all such matrices with $2\le k\le k_0$ and $|a_i|\le1$ have operator
+norm at most $n^\eta$.
+\end{proposition}
+\begin{proof}
+By multilinearity and a small decrease of $\eta$ we may work with
+spin indicators. First use the restricted law $\widetilde\mu_t$ of
+Lemma~\ref{lem:restriction}, defined arbitrarily at zero mass.
+
+\paragraph{Connected products.}
+Take a fixed connected multigraph of minimum degree at least two.
+Place a cumulant at each node, with one argument for each incident
+half-edge and a specified spin indicator for each argument. Each edge
+identifies the vertex indices at its ends and sums their common value
+over $[n]$. The indices of distinct edges may coincide. Write
+$\mathcal F(G)$ for the resulting scalar. If $m$ is at least the
+number of half-edges and the restriction was made for $m_0\ge m$,
+we claim, in the pairing model, that
+\begin{equation}\label{eq:contraction}
+ \left|\E\big[\widetilde Z_t^{\,m}\mathcal F(G)\big]\right|\le C n .
+\end{equation}
+
+Expand each node using \eqref{eq:cumulant}. Assign a separate replica
+to each block, using disjoint lists at different nodes. Unused replicas
+supply the remaining powers of $\widetilde Z_t$. Each resulting
+integral has one factor per edge, of the form
+$\sum_v a(\sigma_v^i)a'(\sigma_v^{i'})$. By \eqref{eq:restriction}
+it agrees up to exponentially small error with the corresponding
+integral under the joint restriction $A_\delta$. In particular the
+normalizing factor $\E X_m$ is the same in every term.
+
+Under the restricted annealed law expand the product of edge sums into
+cumulants, partitioning the edges. For each part, permutation symmetry
+of the replicas implies that its cumulant depends on the partition at
+a node only through the equalities of replica indices among its own
+half-edges there. If two parts meet a node, the sum over partitions
+at that node vanishes. Indeed any function of a partition is a linear
+combination of indicators requiring specified internal equalities,
+by triangularity under refinement. A product of such indicators on
+disjoint groups of half-edges leaves $r\ge2$ equivalence classes.
+Summing the coefficients of \eqref{eq:cumulant} over all coarsenings
+then gives
+$\sum_{\mathcal Q\text{ on }[r]}(-1)^{|\mathcal Q|-1}(|\mathcal Q|-1)!=0$,
+the cumulant of $r$ constants. Connectivity leaves only the partition
+with all edges together. Its one annealed cumulant is $O(n)$ by
+Lemma~\ref{lem:empirical}, proving \eqref{eq:contraction}.
+
+\paragraph{Trace moments.}
+For a restricted-law matrix $C$, the trace
+$\operatorname{tr}((CC^\top)^p)$ is a nonnegative connected product
+with $2p$ nodes. Consecutive nodes share the row and column positions
+alternately. Take $m=2pk$ and choose $m_0$ large enough for all orders.
+Lemma~\ref{lem:cycles} gives $\widetilde Z_t^m\ge n^{-1}$ with high
+probability simultaneously on the grid. On this event a norm larger
+than $n^{\eta'}$, $0<\eta'<\eta$, forces the weighted trace to exceed
+$n^{2p\eta'-1}$. By \eqref{eq:contraction} its probability at a given
+point is $O(n^{2-2p\eta'})$, also after conditioning on simplicity.
+Choose $p$ large enough for the polynomial grid and take a union bound.
+Returning to $\mu$ costs exponentially little per entry by
+Lemma~\ref{lem:cycles}, hence negligibly in operator norm.
+\end{proof}
+
+\subsection{Local functions and a distinguished test}
+
+A local family is a bounded list per vertex or directed edge of
+uniformly bounded functions of the spins within fixed distance of
+that index. The lists and functions may depend on the graph and may
+vanish at inadmissible indices. For a distinguished $|h|\le1$ write
+\[
+ u(F_1,\ldots,F_k)=\operatorname{cum}_\mu(h,F_1,\ldots,F_k).
+\]
+Let $M_k(h)$ be the Euclidean norm of this array over all ordered
+$k$-tuples of vertex spin indicators and set
+$M_{\le k}(h)=\sum_{i=1}^k M_i(h)$.
+
+\begin{lemma}\label{lem:local}
+For fixed orders, radii, list sizes and bounds, and every $\eta>0$,
+with high probability on the grid Proposition~\ref{prop:operator}
+holds with a local family at each position. Moreover for some fixed
+$k'$ and every $|h|\le1$,
+\[
+ \|u(F_1,\ldots,F_k)\|_2\le n^\eta M_{\le k'}(h),\qquad
+ M_{\le k}(h)\le n^\eta .
+\]
+The first norm ranges over the indices of the indicated local families.
+\end{lemma}
+\begin{proof}
+Expand each local function as a bounded sum of products of site
+indicators. Separate the finitely many possible support lengths and
+spin patterns, keeping bounded coefficients on the local indices.
+Any specified site in a product allows only a bounded number of
+choices of its local index. A cumulant of products is a sum of products
+of site cumulants over the partitions of individual factors that
+connect all the groups. Indeed expanding the moments in
+\eqref{eq:cumulant} and summing over coarsenings of the induced
+connectivity partition gives zero unless there is a single component,
+when it gives one. For $u$ treat $h$ as a group with a single factor.
+
+For an ordinary matrix split, some block of every contributing
+partition crosses the split. The crossing blocks act in tensor product
+and have norm at most an arbitrarily small power of $n$ by
+Proposition~\ref{prop:operator}. On either side map each tuple of
+local indices to the tuple of its crossing site indices, multiplying
+by the within-side cumulants and the bounded coefficients. This matrix
+has at most one nonzero entry per row. For any fixed crossing tuple,
+assign the incident groups at bounded cost. Follow within-side blocks
+from assigned to unassigned groups. Once one or more arguments of a
+block are fixed, the sum of squared entries over its remaining
+arguments is bounded by the squared matrix norm for that split.
+Each new site determines its group index up to bounded multiplicity.
+Fully assigned blocks cost constants. Connectivity reaches every
+group, so summing in reverse order bounds each squared column norm
+by an arbitrarily small power of $n$. The columns have disjoint
+supports. This proves the operator bound. For $u$ start the same
+argument at the unique block containing $h$. It contains at least
+one site, and its array has norm at most $M_{\le k'}(h)$ for the
+maximum possible number $k'$ of sites. This gives the first inequality.
+
+For the absolute bound define the normalized (Wick) products
+\begin{equation}\label{eq:wick}
+ \mathopen{:}F_1\cdots F_k\mathclose{:}
+ =[z_1\cdots z_k]\,
+ \frac{\prod_i(1+z_iF_i)}{\mu[\prod_i(1+z_iF_i)]}.
+\end{equation}
+Then $u(F_1,\ldots,F_k)=\mu[h\mathopen{:}F_1\cdots F_k\mathclose{:}]$.
+The Gram matrix of these products is a sum over partitions in which
+every block meets both tuples. To see this, divide the joint generating
+function by the two separate ones. Taking logarithms cancels all
+blocks contained on one side, and exponentiating gives the assertion.
+Each term is, up to permutations, a tensor product of crossing
+matrices. The Gram norm is thus at most an arbitrarily small power of
+$n$, also for local families. It equals the squared norm of the map
+taking a function in $L^2(\mu)$ to its inner products with the
+normalized products. Apply the bound to $h$ and sum over the finitely
+many orders, choosing all intermediate exponents sufficiently small.
+\end{proof}
+
+\section{Resampling regions and branch observables}\label{sec:branches}
+
+To estimate the effect of a fixed set of spins on a test $h$ with small
+Dirichlet form, we average over a neighborhood of these spins. The
+neighborhood has a small core and disjoint trees leading to its boundary.
+We first control the information entering from these trees and then
+construct local observables that represent it.
+
+\subsection{Messages on clean branches}
+Put $H_n=\log_D n$, $\rho_0=1/100$, $r=\lfloor\rho_0 H_n\rfloor$ and
+$r_1=\lfloor r/2\rfloor$. For an oriented edge $\alpha=x\to y$, the
+forward branch starts at $x$ and omits the edge to its parent $y$.
+It is \emph{clean to depth $\ell$} if the nonbacktracking extensions
+through depth $\ell$, including the root, reach distinct vertices and
+avoid $y$. Edges within the last level are immaterial. The
+\emph{interior} excludes the last level.
+
+On a rooted $D$-ary tree with free broadcast law, write
+$m_\ell=\E[f(\sigma_x)\mid \sigma_{\text{level }\ell}]$ for the root
+message. On a clean branch we evaluate this same function of the spins
+observed on the graph. By orthonormality, the likelihood of the observed
+level given root spin $z$, divided by its unconditional probability, is
+$1+m_\ell\cdot f(z)$.
+
+\begin{lemma}\label{lem:decay}
+For any $\sup_J D\theta^2<\omega<1$ and each fixed integer $k\ge1$,
+\begin{equation}\label{eq:tree-mom}
+ \sup_J\E_{\rm tree}\|m_\ell\|^{2k}\le C_k\omega^{k\ell}.
+\end{equation}
+Fix $0<2\alpha_0<(\rho_0/5)\log_D(1/\omega)$. For every fixed $L>0$,
+with high probability simultaneously on the grid, the $\mu$-probability
+that any branch clean to some depth $r/5\le\ell\le2r+2$ has
+$\|m_\ell\|>n^{-\alpha_0}$ at that depth is at most $n^{-L}$.
+\end{lemma}
+
+\begin{proof}
+The $D$-ary tree is a subtree of the rooted regular tree, so
+$\E_{\rm tree}\|m_\ell\|\to0$ uniformly on $J$ by the same continuity
+and monotonicity argument as in Lemma~\ref{lem:restriction}. Under the
+product of the child boundary laws, let $u_1,\ldots,u_D$ be the
+independent child messages. The actual boundary law has density $\Xi$
+relative to this product and its new message is $B/\Xi$, where
+\[
+ \Xi=\sum_z\pi_z\prod_{i=1}^D(1-\theta f(z)\cdot u_i),\qquad
+ B=\sum_z\pi_z f(z)\prod_{i=1}^D(1-\theta f(z)\cdot u_i).
+\]
+Take $B/\Xi=0$ on $\{\Xi=0\}$. Uniformly on the message domains,
+\[
+ \left|\Xi\|B/\Xi\|^{2k}
+       -\left\|-\theta\sum_i u_i\right\|^{2k}\right|
+ \le C_k\sum_{i\ne j}\|u_i\|^{2k}\|u_j\|.
+\]
+Indeed $\Xi-1$ and $B+\theta\sum_i u_i$ consist of products involving at
+least two distinct inputs. If the largest two norms are $s\ge t$ and
+$t$ is small, both remainders are $O(st)$ and $\Xi$ is bounded away
+from zero. Taking the difference of powers gives $O_k(s^{2k}t)$.
+Otherwise the bound follows by boundedness of all messages.
+
+The expected error is $o(1)\E\|m_\ell\|^{2k}$ by independence. In the
+main power, terms involving a singleton input vanish by centering.
+The pure terms give $D\theta^{2k}\E\|m_\ell\|^{2k}$. Every other term uses
+each input at most $2k-2$ times, hence contributes $O_k(\omega^{k\ell})$
+by induction and H\"older's inequality. For $k=1$ there are no such
+terms. Since $D\theta^{2k}\le(D\theta^2)^k<\omega^k$ uniformly,
+iteration proves \eqref{eq:tree-mom}.
+
+Fix an excluded half-edge at a root in the pairing model. Expose the
+remaining forward tree, stopping on a collision. We need not expose
+the partner of the excluded half-edge, since every clean branch passes
+this test. On success the exposed canonical weights give the free
+broadcast on the tree and independent $\pi$-spins elsewhere. For fixed
+spins the expected remaining edge product is at most $dn$ by
+\eqref{eq:pairbound}. Thus the expected unnormalized weight of a bad
+branch for this choice of half-edge and depth is at most
+$dn\,C_k n^{2k\alpha_0}\omega^{k\ell}$. The choice of $\alpha_0$ makes
+this smaller than any prescribed inverse power on increasing $k$.
+Sum over the $dn$ half-edges, the depths and the polynomial grid,
+condition on simplicity, and apply Markov's inequality and the lower
+bound on $Z_t$ from Lemma~\ref{lem:cycles}.
+\end{proof}
+
+\subsection{Regions around marked vertices}
+
+\begin{lemma}\label{lem:region}
+Fix $p\ge1$. With high probability every nonempty set of at most $p$
+marks is contained in an induced subgraph $C$, called the core, with
+$O_p(1+\log n)$ vertices, all but $O_p(1)$ of core degree two.
+The edges leaving $C$ have distinct outside endpoints, called terminals.
+Writing $p(v)$ for the parent of a terminal $v$ in $C$, the branches
+$v\to p(v)$ are clean to depth $r$, disjoint and avoid $C$.
+The choice can be made deterministically in polynomial time.
+Moreover, for each fixed $p'$, with high probability every subgraph
+on at most $p'$ vertices has at most one cycle per connected component.
+\end{lemma}
+
+\begin{proof}
+Begin with the isolated marks and explore breadth first from the current
+core to distance $r+1$, with deterministic tie breaking. On a collision
+adjoin its edge and both discovery paths back to the core, counting any
+common segment only once, and restart. An omitted edge within the core
+is a collision with empty paths. Edges joining last-level vertices are
+ignored. A completed pass gives the claimed branches. Each restart adds
+one more edge than new vertices and at most $2r+3$ edges.
+
+If there are $s=4p+4$ restarts starting at $m\le p$ marks, the resulting
+witness has $v$ vertices and $e$ edges with $e-v=s-m$ and
+$e\le s(2r+3)$. Only $O_p(1)$ vertices have degree different from two,
+since each restart adds at most two attachment points and one branching
+point. Suppress degree-two paths, retaining the marks and a point in
+each cycle component. Including the path lengths there are
+$(1+\log n)^{O_p(1)}$ possible shapes. Each has expected embedding
+count in the pairing model at most
+\[
+ \frac{n^v\prod_i(d)_{\deg(i)}}{\prod_{j=1}^e(dn-2j+1)}
+ \le C_{d,p} n^{m-s}D^e
+ \le C'_{d,p}n^{p-(1-2\rho_0)s},
+\]
+where $(d)_i$ is the falling factorial and degree-two vertices supply
+$dD$. Summing over shapes and conditioning on simplicity proves the
+first assertion. A connected subgraph of bounded size with more edges
+than vertices has expected count $O(1/n)$ by the same calculation.
+\end{proof}
+
+For a fixed mark bound $p$ we use two types of regions $U$.
+\begin{enumerate}
+\item Take the core for a set of at most $p$ marks and the interiors
+of its terminal branches of depth $r$.
+\item Take the interior of a clean forward branch of depth $r_1$,
+leaving its parent outside.
+\end{enumerate}
+For the block chain, choose uniformly from the list of these regions
+over all mark sets and oriented edges, together with all singleton
+sites, and redraw the chosen region conditionally on the exterior.
+Stop a core search after $4p+4$ restarts and omit unsuccessful
+constructions on any graph. The list has size $n^{O_p(1)}$.
+Deleting $O_p(1)$ edges makes each region a forest, so the treewidth
+is bounded. Conditional sampling takes polynomial time by enumerating
+the core assignments and summing along the trees.
+
+\begin{lemma}\label{lem:replace}
+For the block chain, and for the single-site chain in the hard-core
+model or on a Potts interval bounded away from $b=0$, there is a
+constant $C_*$ such that uniformly in these regions and parameters,
+\begin{equation}\label{eq:replace}
+ \E_\mu|h-\E_\mu[h\mid\sigma_{U^c}]|^2\le n^{C_*}\cD(h).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For blocks, the left side occurs in the average defining $\cD(h)$.
+For single-site updates fix a feasible exterior condition and write
+$\mathcal E(g)$ for the sum of the mean one-site conditional variances
+inside $U$. At each site the reset value (vacant or color one,
+respectively) has conditional probability at least a fixed $c>0$.
+Consequently any $\ell$ specified resets have conditional probability
+at least $c^\ell$ given the remaining sites.
+
+Reset these sites successively, writing $g_0$ for the final evaluation.
+Each intermediate distribution is dominated by $c^{-\ell}$ times the
+original conditional law, and a single reset under the latter costs
+at most $c^{-1}$ times the corresponding mean conditional variance
+in mean square. Telescoping gives
+$\E|g-g_0|^2\le\ell c^{-\ell-1}\mathcal E(g)$.
+The distribution after resetting is also dominated by $c^{-\ell}$
+times the law conditioned on the resets. The Dirichlet sum on the
+remaining sites under that law is at most $c^{-\ell}\mathcal E(g)$.
+Comparing $g$ to its mean conditional on the resets via $g_0$, a
+variance constant $K'$ after resetting yields a constant $K$ before
+resetting with
+\[
+ 1+K\le 1+2\ell c^{-\ell-1}+2c^{-2\ell}K'
+       \le (8/c^2)^\ell(1+K')\qquad(\ell\ge1).
+\]
+Independent components take the maximum of their constants by
+tensorization. Reset the core once, if present, then reset the root
+of each remaining tree and recurse separately on its child trees.
+There are $O(\log n)$ levels of constant cost after the initial
+polynomial cost. Average over the exterior and use
+$\E_\mu\mathcal E(h)\le n\cD(h)$.
+\end{proof}
+
+\subsection{Bounded observables for hard constraints}
+
+Consider a branch rooted at $x$ and multiply its canonical weight by
+$\prod_v(1+t_v\cdot f(\sigma_v))$ over a terminal level. Denote the
+sums without the parent edge, with insertions $1$ and $f(\sigma_x)$,
+by $A_x$ and $B_x$, respectively. If the spin at the parent $y$ is
+$u$, including the edge to $y$ gives the partition sum
+\[
+ L_x(u)=A_x-\theta f(u)\cdot B_x.
+\]
+At a terminal $v$, $A_v=1$ and $B_v=t_v$. At every vertex these
+polynomials are affine separately in each field, with constant terms
+$1$ and $0$. We wish to recover $B_x$ while keeping the parent edge.
+Dividing by its weight could be undefined for a hard constraint.
+
+\begin{lemma}\label{lem:bounded}
+For each fixed $j\ge1$ there is a vector observable $E^{(j)}_{x\to y}$
+of the parent spin, $x$ and the first $j$ generations below $x$, uniformly
+bounded on $J$ and symmetric in the children. For fields at any depth
+at least $j$, its unnormalized sum including the parent edge, for
+each fixed parent spin, is
+\begin{equation}\label{eq:insertion}
+ B_x+\text{terms of total field degree at least }j+1.
+\end{equation}
+In particular its free mean conditional on the parent is zero.
+\end{lemma}
+
+\begin{proof}
+Given $\sigma_y=u$, let $V$ concatenate the vectors $f(\sigma_i)$
+over the children $i$ of $x$ in the depth-one broadcast. Its covariance
+$\Sigma_u$ is positive definite. Indeed, if a sum of linear functions
+of these vectors is constant, then given any possible spin at $x$ each
+summand is constant on its child support by independence. For positive
+weights all colors are possible. In the hard-core model $x$ can always
+be vacant, allowing both spins. For proper colorings $q\ge3$, and two
+possible colors at $x$ have child supports that intersect and cover
+the alphabet. Thus every summand is constant everywhere and hence
+zero by centering. Compactness bounds $\|\Sigma_u^{-1}\|$ uniformly.
+Set
+\[
+ E^{(1)}_{x\to y}=(-\theta\Id,\ldots,-\theta\Id)
+                  \Sigma_u^{-1}(V-\E[V\mid \sigma_y=u]).
+\]
+It has mean zero and cross moment $-\theta\Id$ with each child vector,
+which are the constant and linear coefficients of $B_x$ since the
+parentless broadcast satisfies
+$\E[f(\sigma_x)f(\sigma_i)^\top]=-\theta\Id$.
+
+For the induction treat the child pairs $(A_i,B_i)$ as formal variables.
+Without the edge to $x$ the unnormalized weight of spin $z$ at $i$ is
+$\pi_z(A_i+f(z)\cdot B_i)$ by completeness of the basis. Thus $B_x$
+minus the sum with $E^{(1)}_{x\to y}$ inserted is homogeneous of degree
+one in each pair. The preceding calculation shows that each monomial
+uses at least two $B_i$'s. Expand the difference in the basis
+\[
+ \left(\prod_{i\in S} B_{i,\gamma_i}\right)
+ \sum_z\pi_z M(u,z)\prod_{i\notin S}(A_i-\theta f(z)\cdot B_i),
+ \qquad |S|\ge2 .
+\]
+Indeed the leading term uses $A_i$ at every unselected child and has
+coefficient one. All other terms use more $B_i$'s. Successive
+subtraction gives unique bounded vector coefficients $c_{S,\gamma}(u)$.
+For $j\ge2$ take
+\[
+ E^{(j)}_{x\to y}
+  =E^{(1)}_{x\to y}+\sum_{S,\gamma} c_{S,\gamma}(\sigma_y)
+             \prod_{i\in S}E^{(j-1)}_{i\to x,\gamma_i}.
+\]
+After summing the children, an error has degree at least $j$ from
+one selected child and at least one from another. This proves
+\eqref{eq:insertion} at every permitted depth. The recursion preserves
+boundedness for fixed $j$ and symmetry under permutations of children.
+\end{proof}
+
+On a graph, set $E^{(j)}_\alpha=0$ if the required depth-$j$ branch
+is not clean. Each coordinate then belongs to a fixed-radius family
+as in Lemma~\ref{lem:local}. Suppose $\ell$ disjoint clean branches of
+depths between $r/3$ and $2r$ avoid all their parents. Let $U$ be the
+union of their interiors. For fixed $j,\ell$ and any chosen coordinates,
+\begin{equation}\label{eq:smallmean}
+ \left\|\E_\mu\left[\prod_{i=1}^\ell E^{(j)}_{\alpha_i,\gamma_i}
+             \,\middle|\,\sigma_{U^c}\right]\right\|_{L^2(\mu)}
+       =O_{j,\ell}(n^{-\alpha_0\ell}).
+\end{equation}
+Indeed, integrate the descendants of generation $j$ conditional on the
+last level. Their likelihoods are proportional to
+$1+t_v\cdot f(\sigma_v)$ with $t_v$ the corresponding messages. On
+the good event of Lemma~\ref{lem:decay} these finitely many fields
+are $O(n^{-\alpha_0})$. The numerator in \eqref{eq:insertion} is then
+$O_j(n^{-\alpha_0})$ and the denominator is $1+O_j(n^{-\alpha_0})$.
+Conditional independence gives the product bound, and taking
+$L>2\alpha_0\ell$ absorbs the exceptional event. The same estimate
+holds for the joint moment or cumulant of these coordinates with
+at most one additional bounded exterior function, by applying the
+bound to each subset in the moment expansion.
+
+\subsection{Substitution at the terminals}
+Attach terminal leaves $v$ to their parents $p(v)$ in a finite
+interior $C$. Write $[\,\cdot\,]_0$ for the unnormalized canonical
+sum over $C$ and these leaves, including an edge to a fixed exterior
+parent when present. Assume $[1]_0>0$. For any function $F$ of the
+interior and any labeled set $S$ of terminals put
+\begin{equation}\label{eq:fields}
+ c_{S,\gamma}(F)=
+ \left[\prod_{v\in S}t_{v,\gamma_v}\right]
+ \frac{[F\prod_v(1+t_v\cdot f(\sigma_v))]_0}
+      {[\prod_v(1+t_v\cdot f(\sigma_v))]_0}.
+\end{equation}
+The outer brackets extract a coefficient with one coordinate per
+selected terminal. Equivalently one can compute in the algebra
+$t_{v,i}t_{v,j}=0$ for each $v$ and all $i,j$.
+
+Extend each terminal by $J_0$ generations of disjoint forward trees
+and apply arbitrary fields on their new last level. Then the
+unnormalized sum of
+\begin{equation}\label{eq:substitute}
+ F-\sum_{|S|\le J_0,\,\gamma}c_{S,\gamma}(F)
+             \prod_{v\in S}E^{(J_0)}_{v\to p(v),\gamma_v}
+\end{equation}
+has zero coefficients through total degree $J_0$ in the new fields.
+To see this, sum each extension and remove the common factor
+$\prod_v A_v$, which has constant term one. The effective old fields
+are $t_v=B_v/A_v$. By \eqref{eq:insertion}, inserting the observables
+on $S$ gives, through the required order, $\prod_{v\in S}t_{v,\gamma_v}$
+times the denominator of \eqref{eq:fields} with fields on $S$ set to
+zero. In the algebra above this is precisely multiplication by the
+denominator. The coefficient identity in \eqref{eq:fields} therefore
+cancels the numerator through degree $J_0$. This identity also holds
+in ordinary polynomials to that order, since the numerator and the
+modified products use each terminal at most once. Substituting
+$B_v/A_v$ preserves the cancellation because these fields have zero
+constant term.
+
+\section{Reduction to disjoint branches}\label{sec:reduce}
+
+We first move all the arguments of a cumulant to disjoint forward
+branches. We then single out one branch and show that the error in
+its linear recursion is small in Euclidean norm. In both steps we
+work on the graph events above, uniformly on the parameter grid.
+We take $|h|\le 1$ and $\cD(h)\le n^{-\mathcal M}$. For any fixed
+$L_0$ we may take $\mathcal M$ large enough that the square root in
+\eqref{eq:replace} is at most $n^{-L_0}$, and choose the exceptional
+probability in Lemma~\ref{lem:decay} at most $n^{-L_0}$. We will
+specify the order of these choices after the iteration.
+
+\subsection{A common projection estimate}
+
+We use \eqref{eq:substitute} twice, with different numbers of terminals.
+Let $U$ be one of the resampling regions of Lemma~\ref{lem:replace}.
+Take $F$ supported on the core or, for a single branch, on its
+initial levels, and $H$ supported on $U^c$, with both functions
+bounded by one. In the first case take all the terminals of the
+core, and in the second take a level strictly beyond the support
+of $F$, keeping the parent spin fixed. Let $m$ count these terminals. For an integer $s_0\ge1$
+and a terminal set $T$ labeled by coordinates $\gamma_v$, abbreviate
+\[
+ E_T=\prod_{v\in T} E^{(s_0)}_{v\to p(v),\gamma_v},
+ \qquad c_T(F)=c_{T,\gamma}(F).
+\]
+In sums over $T$ we include all choices of labels. A coefficient may
+depend on the external parent spin. Suppose that $s_0$ generations
+below each terminal the remaining depth to the exterior lies in
+the range of Lemma~\ref{lem:decay}. If $m n^{-\alpha_0}=o(1)$, then
+\begin{equation}\label{eq:project-test}
+ \left|\mu\left[hH\left(F-\sum_{|T|\le s_0}c_T(F)E_T\right)\right]\right|
+ \le C(1+m)^{s_0}
+ \left(n^{-L_0}+(m n^{-\alpha_0})^{s_0+1}\right).
+\end{equation}
+This also holds for $h=1$. The constant may depend on $s_0$.
+
+Indeed each $c_T(F)$ is bounded, by dividing both sums in
+\eqref{eq:fields} by $[1]_0$ and expanding in just the indicated
+fields. Thus the residual inside parentheses is bounded by
+$C(1+m)^{s_0}$. Replace $h$ by its conditional expectation given the
+exterior of the resampling region, at the cost of the first error
+in \eqref{eq:project-test}. Given this exterior, sum the descendants
+below the $s_0$ additional generations. The resulting $O_{s_0}(m)$
+fields have norm at most $n^{-\alpha_0}$ except on the exceptional
+event, where we use the supremum bound. On the good event the
+normalizing sum relative to its value at zero fields is $1+o(1)$,
+by bounding the product of the field factors. In the numerator all
+terms through degree $s_0$ vanish by \eqref{eq:substitute}. After
+division by the zero-field normalizer, the remaining terms are
+bounded in absolute sum by
+\[
+ C(1+m)^{s_0}\sum_{i>s_0}\frac{(C m n^{-\alpha_0})^i}{i!}.
+\]
+This proves \eqref{eq:project-test}.
+
+\subsection{Moving the marked sites to the boundary}
+
+Let $U_{j,k}(h)$ denote the Euclidean norm of the array
+\[
+ u\big(E^{(j)}_{\alpha_1,\gamma_1},\ldots,
+       E^{(j)}_{\alpha_k,\gamma_k}\big)
+\]
+over all coordinates and ordered tuples of directed edges whose
+forward branches through depth $r$ are clean, mutually disjoint and
+avoid all $k$ parents. The parents may coincide.
+
+\begin{proposition}\label{prop:reduce}
+For fixed $k,B$ and all sufficiently large fixed $j$, for any $\eta>0$,
+\begin{equation}\label{eq:reduce}
+ M_k(h)\le n^\eta\sum_{\ell=1}^j U_{j,\ell}(h)+n^{-B}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Take an ordered list of $k$ site indicators $F_i$, allowing repeated
+sites, and form the core of Lemma~\ref{lem:region} with these sites
+marked. For $F(z)=\prod_i(1+z_i F_i)$, with $z_i^2=0$, apply
+\eqref{eq:project-test} coefficientwise with $s_0=j$, $H=1$ and
+$m=O_k(1+\log n)$. For $h$ and for $h=1$ this
+gives
+\begin{equation}\label{eq:project-core}
+ \mu[hF(z)]=\sum_{|T|\le j} c_T(F(z))\mu[h E_T]
+                  +O(n^{-\alpha_0(j+1)/2}).
+\end{equation}
+Also $\mu[h E_T]$ and $\mu[E_T]$ are $O_j(n^{-\alpha_0|T|})$
+by \eqref{eq:smallmean} and the same replacement of $h$.
+
+\paragraph{Keeping only connected contributions.}
+Introduce a variable $w$ counting terminal occurrences and a variable
+$s$ with $s^2=0$. Write $E_v=E^{(j)}_{v\to p(v),\gamma_v}$, and
+write $E_Q^\circ$ for the list of arguments $(E_v)_{v\in Q}$.
+Consider the polynomial
+\[
+ K(z,w,s)=\sum_{|T|\le j} w^{|T|} c_T(F(z))
+ \sum_{\mathcal P\text{ partition of }T}
+ \prod_{Q\in\mathcal P}
+ \big(\operatorname{cum}_\mu(E_Q^\circ)+s\,u(E_Q^\circ)\big).
+\]
+The inner sum is the moment of $E_T$ under the formal probability
+measure $(1+s(h-\mu[h]))\mu$, by differentiating its cumulants at
+$s=0$. Since $K(0,w,s)=1$, the logarithm takes at most $k$ powers
+of $K-1$. We obtain
+\begin{equation}\label{eq:connected-log}
+ u(F_1,\ldots,F_k)
+ =[s z_1\cdots z_k]\left.(\log K\bmod w^{j+1})\right|_{w=1}
+ +O(n^{-\alpha_0(j+1)/3}).
+\end{equation}
+Indeed at $w=1$ before truncation the coefficient of $s$ in the log is
+$\mu[hF(z)]/\mu[F(z)]-\mu[h]$ up to the error from
+\eqref{eq:project-core}. Terms of total terminal order above $j$ cost
+at most $(1+\log n)^{O_{j,k}(1)}n^{-\alpha_0(j+1)}$ by the moment
+bounds just obtained.
+
+Each monomial contributing to \eqref{eq:connected-log} contains one
+distinguished factor $u(E_Q^\circ)$ with indices counted by
+$U_{j,|Q|}(h)$. Thus we have a linear map from branch cumulants to
+site cumulants. Each row has at most $(1+\log n)^{O_{j,k}(1)}$
+contributions. By Cauchy--Schwarz in each row, it suffices to bound
+the sum of squared contributions to each column, including
+multiplicities, by an arbitrarily small power of $n$.
+
+\paragraph{The cost of paths in the core.}
+Fix a monomial in the ordinary cumulants and the distinguished factor,
+regarded for now as formal symbols. Keep its distinct terminal sites
+as leaves of the core and sum out the other terminal spins. Suppress
+degree-two paths, retaining marked sites, selected leaves and their
+parents, vertices of degree different from two, and a point in each
+cycle component. This leaves $O_{j,k}(1)$ vertices and links by
+Lemma~\ref{lem:region}. By orthonormality, a link of length $\ell$
+with endpoint spins $x,y$ contributes
+\begin{equation}\label{eq:compressed-link}
+ 1+(-\theta)^\ell f(x)\cdot f(y),
+\end{equation}
+also for a link returning to the same vertex. Keep the terminal edges
+intact. On each other link interpolate the scalar $(-\theta)^\ell$
+independently between zero and its given value.
+
+The coefficient of the monomial has bounded mixed derivatives in
+these scalars. To check the denominators, links of length at least
+two have uniformly positive factors since $T^2$ has uniformly positive
+entries and $T$ is stochastic. The unit edges on the remaining
+vertices form a graph with at most one cycle per component by
+Lemma~\ref{lem:region}. In the hard-core case take every spin vacant.
+For $q\ge3$ in the Potts case properly color this graph, coloring
+each cycle first. For binary Potts the edge factors are uniformly
+positive. Each choice gives a uniform positive lower bound for the
+reference sum along the interpolation. The claim follows by
+differentiating the resulting rational expressions on this bounded
+graph.
+
+Write evaluation on every adjustable link as evaluation at zero plus
+the difference from zero. By the mixed derivative bound, selecting
+differences on a link set $I$ gives a coefficient of modulus at most
+\begin{equation}\label{eq:link-weight}
+ C_{j,k}\prod_{i\in I}\theta^{\ell_i}.
+\end{equation}
+Only the coefficients are interpolated. All Gibbs cumulants retain
+their values on the original graph.
+
+\paragraph{Connectivity and the column estimate.}
+Take the links in $I$ and the intact terminal edges, and add a
+hyperedge joining the terminals of each cumulant, including the
+distinguished one. Every marked site and every involved terminal
+must lie in the component of the distinguished hyperedge for the
+difference to be nonzero. Indeed set all symbols absent from the
+monomial to zero. In each evaluation of the difference the other
+links have factor one. Both parts of \eqref{eq:fields} factor over
+these components, and each allowed block of a partition is contained
+in a component. Consequently $K$ factors modulo $w^{j+1}$ and its
+logarithm adds across components. A term involving $s$, all the
+$z_i$ and the prescribed symbols must therefore come from just one
+component. This remains valid with repeated terminals in different
+factors of the logarithm.
+
+Fix the column, hence all directed indices of its distinguished
+hyperedge. There are $(1+\log n)^{O_{j,k}(1)}$ possible shapes of
+the connected part, including lengths, coincidences, labels and
+incidences. For each shape sum the square of \eqref{eq:link-weight}
+times the squared ordinary cumulants over embeddings. Grow the
+component from the distinguished hyperedge. A length-$\ell$ link
+from a known vertex has at most $dD^{\ell-1}$ extensions, paid for
+by $\theta^{2\ell}$ since $D\theta^2<1$. A terminal edge has at most
+$d$ choices in either direction. For a cumulant with some directed
+indices fixed, the sum of squares over its free indices is at most
+$n^{\eta'}$ for arbitrarily small $\eta'>0$, by the matrix bound of
+Lemma~\ref{lem:local} with the fixed and free arguments on opposite
+sides. Fully assigned factors cost constants. We may drop further
+consistency restrictions in these nonnegative sums. The embedding
+determines all marked sites. There is no multiplicity from unselected
+paths since the core was chosen deterministically for those sites.
+Taking $\eta'$ sufficiently small proves the column bound. Finally,
+choose $\alpha_0(j+1)/3>B+k/2+2$ to absorb the errors in
+\eqref{eq:connected-log} over $O(n^k)$ rows.
+\end{proof}
+
+\subsection{The gain from two branches}
+
+Fix one coordinate throughout the following definition. For
+$\alpha=x\to y$ put
+\begin{equation}\label{eq:residual-edge}
+ R_\alpha=E^{(j)}_{x\to y}
+       +\theta\sum_{z\sim x,\ z\ne y}E^{(j)}_{z\to x}.
+\end{equation}
+Take $k-1$ further local families $F_2,\ldots,F_k$ and denote their
+indices collectively by $\beta$. A row $(\alpha,\beta)$ is
+\emph{admissible} if the forward branch at $x$ is clean through
+depth $r_1=\lfloor r/2\rfloor$ and the $F_i$ are supported outside
+its interior.
+
+\begin{proposition}\label{prop:two}
+There exists $\delta_1>0$, independent of $j,k,B$ and the fixed
+local radii, such that for each fixed $j,k,B$ and these families
+there is a fixed $k'$ with
+\begin{equation}\label{eq:two}
+ \left(\sum_{\text{admissible }(\alpha,\beta)}
+    |u(R_\alpha,F_2,\ldots,F_k)|^2\right)^{1/2}
+ \le n^{-\delta_1} M_{\le k'}(h)+n^{-B}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Choose $0<\epsilon<\min(\alpha_0/20,\rho_0/100)$ and place terminals
+at level $\ell=\lfloor\epsilon H_n\rfloor$ of the branch, so
+$\ell>j+2$ for large $n$. Apply \eqref{eq:fields} to $R_\alpha$
+with the parent spin fixed.
+
+\paragraph{Cancellation within one subtree.}
+A nonzero coefficient $c_T(R_\alpha)$ requires terminals in at least
+two distinct subtrees rooted at depth $j+1$ below $x$. Indeed, with
+fields at depth $j+1$, the unnormalized sum with $E^{(j)}_{x\to y}$
+inserted has zero constant and linear coefficient $(-\theta)^{j+1}\Id$
+at each such vertex by \eqref{eq:insertion}. For the child $z$ leading
+to the vertex, the corresponding coefficient for $E^{(j)}_{z\to x}$
+is $(-\theta)^j\Id$, independently of the spin at $x$. The other
+children have conditional mean zero. Hence both the constant and
+linear terms for $R_\alpha$ vanish. If all deeper fields lie in
+one such subtree, summing its descendants leaves just a single field
+and a scalar multiplier. The numerator is affine in this field, so
+it vanishes identically. This proves the cancellation at every
+order, even when the truncation order $s_0$ below is much larger
+than $j$.
+
+\paragraph{A square-summable coefficient bound.}
+Write $L(T)$ for the number of edges in the union of the paths
+from $x$ to $T$. Fix $0<\vartheta<1/\sqrt D$ with
+$\sup_J\theta\le\vartheta$. For $1\le|T|\le s_0$ we have
+\[
+ |c_T(R_\alpha)|\le C_{j,s_0}\vartheta^{L(T)}
+\]
+uniformly in the parent spin. To see this, retain the first $j+1$
+levels and the paths leading to $T$, summing out all other trees.
+Compress degree-two paths below those levels by
+\eqref{eq:compressed-link}. Setting any such link to zero disconnects
+a selected field from $R_\alpha$, so that its coefficient in the
+quotient vanishes. Hence every compressed link is required in
+\eqref{eq:link-weight}. The zero-field tree sum conditional on the
+parent is one throughout the interpolation by stochasticity. The
+bounded number of initial edges can be absorbed into the constant
+since $\vartheta>0$.
+
+For a given length $L$ there are at most
+$C_{d,q,s_0}(1+\log n)^{O_{s_0}(1)}D^L$ choices of $T$. Indeed one
+chooses the reduced rooted tree and the lengths, then extends each
+path of length $i$ in at most $dD^{i-1}$ ways. The cancellation
+above gives $L(T)\ge 2(\ell-j-1)$ for nonzero coefficients. Thus for
+each parent spin $b'$,
+\begin{equation}\label{eq:terminal-energy}
+ \sum_{1\le |T|\le s_0}|c_T(R_\alpha)(b')|^2
+ \le (1+\log n)^{O_{s_0,j}(1)}
+       (D\vartheta^2)^{2(\ell-j-1)}\le n^{-2\delta_2},
+\end{equation}
+where $\delta_2=(\epsilon/2)\log_D(1/(D\vartheta^2))$ is
+independent of $s_0,j,k,B$.
+
+\paragraph{Substitution in the cumulant.}
+Write $C_{\alpha,b'}=\ind_{\{\sigma_y=b'\}}$ and now take
+$E_v=E^{(s_0)}_{v\to p(v),\gamma_v}$. In the first argument of $u$
+we may substitute
+\begin{equation}\label{eq:residual-projection}
+ R_\alpha\ \longmapsto\
+ \sum_{b'}\sum_{1\le |T|\le s_0}
+        c_T(R_\alpha)(b')\, C_{\alpha,b'}\prod_{v\in T}E_v
+\end{equation}
+at a cost of $n^{-B-k/2-2}$ per admissible row. Indeed in the
+moment expansion of the cumulant, each moment involving $R_\alpha$
+has only exterior factors apart from $h$ if present. Apply
+\eqref{eq:project-test} with $m=O(n^\epsilon)$ and remaining depth
+$r_1-\ell-s_0\ge r/5$. The error is
+$O_{s_0,j,k}(n^{\epsilon s_0-L_0}+n^{-(\alpha_0-2\epsilon)s_0})$.
+Choose $s_0$ large enough and then $L_0$ sufficiently large. There
+are $O(n^k)$ rows.
+
+Fix the size and ordering of $T$, its coordinates and $b'$. List
+the factors in \eqref{eq:residual-projection} as $G_i$, $i\in I$,
+including the parent indicator. Put $D_0=\{2,\ldots,k\}$. For lists
+of separate arguments $G_S,F_{J'}$, we have the identity
+\begin{equation}\label{eq:product-tilt}
+ u\left(\prod_{i\in I}G_i,F_{D_0}\right)
+  =\sum_{\varnothing\ne S\subseteq I}\sum_{J'\subseteq D_0}
+    u(G_S,F_{J'})\,
+    \mu\left[\left(\prod_{i\in I\setminus S}G_i\right)
+     \mathopen{:}\prod_{i\in D_0\setminus J'}F_i\mathclose{:}\right].
+\end{equation}
+The empty product is one. To prove this, tilt $\mu$ by
+$\prod_{i\in D_0}(1+z_iF_i)$ and normalize, with $z_i^2=0$.
+Under this law expand the covariance of $h$ with $\prod_iG_i$
+according to the block containing $h$. This block must include a
+nonempty set $S$ of the $G_i$, while the remaining factors give
+their joint moment. Extract $\prod_{i\in D_0}z_i$ using the logarithm
+for the cumulant and \eqref{eq:wick} for the moment.
+
+\paragraph{The norm after substitution.}
+Fix $S,J'$ in \eqref{eq:product-tilt}. Let $m_0$ be the number of
+terminal factors outside $S$. For fixed $\alpha,T$, the last
+expectation in \eqref{eq:product-tilt}, as a vector over admissible
+indices $\beta_{D_0\setminus J'}$, has norm at most
+\begin{equation}\label{eq:missing-norm}
+ C n^{-\alpha_0 m_0+\eta}
+\end{equation}
+for any fixed $\eta>0$. Indeed condition $\prod_{i\notin S}G_i$ on
+the exterior of those $m_0$ terminal branch interiors, each of
+remaining depth $r_1-\ell\ge r/3$. This conditioning is common to
+all admissible tuples, and the parent indicator and the outside
+arguments are exterior. Conditional independence and
+\eqref{eq:smallmean}, with the exceptional probability taken
+sufficiently small, bound the $L^2(\mu)$ norm of this conditional
+expectation by $C n^{-\alpha_0 m_0}$. Apply the Gram matrix bound
+in Lemma~\ref{lem:local} to the Wick products and restrict the
+resulting vector to admissible indices. This also proves
+\eqref{eq:missing-norm} with no outside positions.
+
+View the sum as a matrix on the indices of $G_S$ in $u(G_S,F_{J'})$.
+A column specifies each retained terminal with its parent edge,
+and $\alpha$ itself if the parent indicator belongs to $S$. The rows
+are $(\alpha,\beta_{D_0\setminus J'})$. Each entry sums
+$c_T(R_\alpha)(b')$ times the final expectation in
+\eqref{eq:product-tilt} over assignments of the omitted terminals.
+The indices $\beta_{J'}$ pass unchanged, and we may impose their
+admissibility by a final restriction of the rows.
+
+For each $\alpha$ the matrix on its group of rows has Frobenius norm
+at most
+\begin{equation}\label{eq:group-frobenius}
+ C n^{-\delta_2-(\alpha_0-\epsilon/2)m_0+\eta}.
+\end{equation}
+In fact there are $O(n^{\epsilon m_0})$ omitted assignments in any
+entry. Apply Cauchy--Schwarz to that sum, then use
+\eqref{eq:missing-norm} and \eqref{eq:terminal-energy}.
+
+If $m_0=0$, each column meets only $O_{j,s_0,d}(1)$ groups.
+Two of its terminals lie in different depth-$(j+1)$ subtrees, so
+the midpoint of their tree path is within distance $j$ of $x$.
+This path is the unique shortest path in the graph. Any competing
+simple path leaving the tree must use the outer level or the edge
+$xy$. It cannot use $xy$ twice, and reaching the outer level from
+one terminal within the tree costs more than $2\ell$. Thus there
+are only boundedly many possible midpoints, each with boundedly
+many choices for $x$ and $y$. If $m_0>0$ and a terminal remains in
+$S$, there are $O_d(D^\ell)=O_d(n^\epsilon)$ possible groups by
+distance from that terminal. If none remains, $S$ contains the
+parent indicator and fixes $\alpha$.
+
+A matrix with Frobenius norm at most $r_*$ in each row group and
+each column meeting at most $s_*$ groups has norm at most
+$r_*\sqrt{s_*}$. Apply each group to the vector restricted to its
+active columns and sum the squared bounds. By
+\eqref{eq:group-frobenius} and $\epsilon<\alpha_0/20$, the norm
+here is at most $C n^{-\delta_2+\eta}$, including when the
+$\beta_{J'}$ indices pass unchanged. By Lemma~\ref{lem:local} the
+input array has norm at most $n^\eta M_{\le k'}(h)$ for a fixed
+$k'$, since all its arguments are local. Sum the boundedly many
+choices and take $\eta<\delta_2/8$. This proves \eqref{eq:two}
+with $\delta_1=\delta_2/2$.
+\end{proof}
+
+\section{The nonbacktracking recursion}\label{sec:edges}
+
+Define the operator $N^*$ on directed edges and the orthogonal
+projection $\Pi$ onto constants by
+\[
+ (N^*g)(x\to y)=\sum_{z\sim x,\ z\ne y} g(z\to x),\qquad
+ \Pi g=\frac1{nd}\sum_{\alpha}g(\alpha)\,\mathbf 1 .
+\]
+The constant mode of $-\theta N^*$ has eigenvalue $-D\theta$,
+which can have modulus larger than one. We will cancel this mode
+using two consecutive lengths of the recursion.
+
+\begin{lemma}\label{lem:nb}
+For every $\xi>0$, with high probability
+\begin{equation}\label{eq:nbnorm}
+ \|(N^*)^i(\Id-\Pi)\|_{2\to2}
+ \le C_{d,\xi}(\sqrt D+\xi)^i,\qquad i\ge0.
+\end{equation}
+Consequently for $A=-\theta N^*$ we have
+$\|A^i(\Id-\Pi)\|_{2\to2}\le C\lambda_*^i$ throughout $J$ for some
+fixed $0<\lambda_*<1$.
+\end{lemma}
+\begin{proof}
+By the random regular graph spectral theorem of Friedman~\cite{Friedman},
+also proved by Bordenave~\cite{Bordenave}, the nonconstant adjacency
+eigenvalues have modulus at most $2\sqrt D+\epsilon$ with high
+probability for every fixed $\epsilon>0$. For a unit eigenvector $v$
+with eigenvalue $a'$ the lifts $v(x),v(y)$ have Gram matrix with
+diagonal $d$ and off-diagonal $a'$. On their span $N^*$ has matrix
+$\left(\begin{smallmatrix}a'&D\\-1&0\end{smallmatrix}\right)$.
+Orthogonal eigenvectors give mutually orthogonal lift spaces, and choosing
+$2\sqrt D+\epsilon<d$ makes the nonconstant bases uniformly well
+conditioned. The roots of $z^2-a'z+D=0$ have modulus at most
+$\sqrt D+\xi/2$ for small enough $\epsilon$. Triangularizing in an
+orthonormal basis costs at most a linear factor in $i$ in the power
+bound, absorbed by $\sqrt D+\xi$. Orthogonal to all lifts the two
+vertex sums vanish, so $N^*$ acts by negative edge reversal.
+This gives \eqref{eq:nbnorm}. Now choose $\xi$ so small that
+$\sup_J\theta(\sqrt D+\xi)<1$.
+\end{proof}
+
+\begin{proposition}\label{prop:edge}
+There is a constant $\delta_0>0$ depending only on $d,q,J$ such that
+for all fixed $j,k,B$ there is a fixed $k'$ with
+\begin{equation}\label{eq:branchgain}
+ U_{j,k}(h)\le n^{-\delta_0} M_{\le k'}(h)+n^{-B}
+\end{equation}
+under the small Dirichlet form hypothesis of Section~\ref{sec:reduce}.
+\end{proposition}
+\begin{proof}
+Fix the coordinate of the first edge variable, and let
+$F_2,\ldots,F_k$ range over the remaining $E^{(j)}$ variables,
+with indices $\beta$. On the full array
+$g_{\alpha,\beta}=u(E_\alpha^{(j)},F_2,\ldots,F_k)$ the identity
+\eqref{eq:residual-edge} gives $g=Ag+S$ on admissible rows, where
+$A$ acts only on the first edge and
+$S_{\alpha,\beta}=u(R_\alpha,F_2,\ldots,F_k)$ there. Extend $S$ by
+zero on all other rows, where we do not use the identity.
+
+From any row counted in $U_{j,k}$ every row reached in at most
+$m=\lfloor r/3\rfloor$ steps is admissible. Its depth-$r_1$ branch
+lies inside the original clean branch, and the other functions and
+their parents are outside its interior. Thus we can iterate $m$
+and $m+1$ times on those starting rows. Taking weights
+$D\theta/(1+D\theta)$ and $1/(1+D\theta)$ gives the restriction of
+\begin{equation}\label{eq:cancelmode}
+ \frac{D\theta A^m+A^{m+1}}{1+D\theta}\,g
+  +\left(\sum_{i=0}^{m-1}A^i+\frac{A^m}{1+D\theta}\right)S .
+\end{equation}
+The first operator vanishes on constants and has norm
+$O(\lambda_*^m)$ on their complement. The second acts on constants
+as $1/(1+D\theta)$ by the geometric sum and has bounded norm on
+their complement. Restricting rows decreases Euclidean norm.
+Use Lemma~\ref{lem:local} for $g$ with a sufficiently small loss and
+Proposition~\ref{prop:two} for $S$ with error exponent $B+2$.
+Summing the bounded number of coordinates gives \eqref{eq:branchgain}
+for any sufficiently small positive $\delta_0$ below both
+$\delta_1/2$ and $(\rho_0/6)\log_D(1/\lambda_*)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:local}]
+For every fixed $k,L_0$, Propositions~\ref{prop:reduce}
+and~\ref{prop:edge}, with error exponents $L_0+3$ and loss
+$\eta<\delta_0/4$, give a finite $k_1$ such that
+\begin{equation}\label{eq:iterate}
+ M_{\le k}(h)\le n^{-\delta_0/2}M_{\le k_1}(h)+n^{-L_0}.
+\end{equation}
+Indeed first choose $j$ large enough for each order through $k$.
+Apply \eqref{eq:branchgain} to all the resulting orders through $j$.
+The truncation $s_0$ in Proposition~\ref{prop:two} may be larger than
+$j$, since cancellation inside a single subtree holds at every
+order. Take the maximum number of sites required by Lemma~\ref{lem:local}
+in these finitely many applications.
+
+Set $L_0=B+4$ and iterate \eqref{eq:iterate} more than
+$2(B+4)/\delta_0$ times, increasing the order bound as required.
+Crucially, $\delta_0$ is independent of the order. At the final fixed
+order $K$, Lemma~\ref{lem:local} gives $M_{\le K}(h)\le n$.
+Substitution yields $M_{\le k}(h)\le n^{-B-2}$ for large $n$.
+For a product of at most $k$ spin indicators its covariance with $h$
+is a sum over partitions in which the block containing $h$ also
+contains an indicator. That block is bounded by $M_{\le k}(h)$ and
+all others cost constants. Expand $F$ into at most $q^k$ such products
+to get \eqref{eq:local}.
+
+To specify the dependencies, fix the tree and spectral decay exponents
+first. The iteration then determines a finite list of orders, radii
+and mark counts. Use the largest mark count for the block list.
+Choose the trace powers for the finitely many operator bounds and
+the given grid, then the common replica bound and restriction.
+The message moments and the accuracy of each conditional replacement
+can now be chosen to absorb every polynomial factor in those steps.
+Finally take $\mathcal M$ large enough in \eqref{eq:replace}. All
+events used above hold simultaneously by finite intersection.
+The algorithm needs only the list and the polynomial run lengths.
+\end{proof}
+
+\section{An exponentially small bottleneck}\label{sec:slow}
+
+Fix $\varepsilon>0$ and let $\lambda_0=1+(4+\varepsilon)\log L/L$.
+For a large independent set $S$, consider the configurations with at most $t$
+occupied vertices outside $S$. Any path out of this family must visit the
+layer with exactly $t$ such vertices. We compare the weight of this layer
+with the weight of the subsets of $S$. Under the Gibbs law restricted to
+subsets of $S$, the vertices of $S$ are occupied independently with
+probability $\lambda/(1+\lambda)$. When $|S|$ is close to $2nL/d$ and
+$\lambda\ge\lambda_0$, these occupations block enough vertices outside $S$
+to make the layer exponentially unlikely for a suitable choice of $S$.
+
+We use two sizes of independent sets. Put
+\begin{equation}\label{s:scales}
+ a_j=\frac{2L-2\log L-j}{d},\qquad
+ s=\lfloor a_8 n\rfloor,\qquad s'=\lfloor a_6 n\rfloor,\qquad
+ t=\left\lfloor\frac{n}{dL}\right\rfloor .
+\end{equation}
+We construct the bottleneck using a set of size $s$. The larger sets
+of size $s'$ give a lower bound on the partition function that keeps the
+stationary mass of the whole family small even as $\lambda$ tends to infinity.
+
+\subsection{A second moment estimate for large independent sets}
+
+Let $H$ be the multigraph obtained by pairing $dn$ labeled half-edges
+uniformly at random, with $d$ half-edges at each vertex. A loop precludes
+occupation of its vertex. Write $\mathsf X_k$ for the number of independent sets
+of size $k$ in $H$. Denote Shannon entropy by $\mathsf H$, with
+$0\log 0=0$. For $0\le a\le 1/2$, put
+\[
+ \pi_a=(1-a,a),\qquad
+ Q_a=\begin{pmatrix}1-2a&a\\a&0\end{pmatrix},\qquad
+ F_d(a)=(1-d)\mathsf H(\pi_a)+\frac d2\mathsf H(Q_a).
+\]
+We give the moment estimate for two possibly different sizes.
+
+\begin{lemma}\label{s:moments}
+For sufficiently large fixed $d$ and sufficiently large $n$, uniformly
+over $a=k/n\in[0,1/2]$, we have
+\begin{equation}\label{s:first}
+ \log\E \mathsf X_k=n F_d(a)+O_d(\log n).
+\end{equation}
+For $0\le a=k/n\le b=\ell/n\le a_6+1/n$,
+\begin{equation}\label{s:second}
+ \E[\mathsf X_k\mathsf X_\ell]\le \exp\bigl(n(F_d(a)+F_d(b))+O_d(\log n)\bigr).
+\end{equation}
+Restricting the product count in \eqref{s:second} to pairs with overlap
+$zn$ improves the upper bound by a factor $\exp(-cn(z-ab)^2)$ for an
+absolute constant $c>0$. In particular, for $r\in\{s,s'\}$,
+\[
+ \E \mathsf X_r\ge e^{3r},\qquad
+ \frac{\E \mathsf X_r^2}{(\E \mathsf X_r)^2}\le \exp\bigl(O_d(\log n)\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+For a coloring of the vertices from a fixed finite alphabet, let $\rho$
+be its empirical color distribution and $Q$ the joint distribution of the
+colors at the ends of a uniformly oriented edge. Thus $Q$ is symmetric with
+marginals $\rho$. For any feasible $(\rho,Q)$, the expected number of
+colorings of this type is
+\begin{equation}\label{s:types}
+ \exp\left\{n\left[(1-d)\mathsf H(\rho)+\frac d2\mathsf H(Q)\right]
+            +O_d(\log n)\right\}.
+\end{equation}
+Indeed, writing $M=dn$, the exact expectation is
+\[
+ \frac{n!}{\prod_x(n\rho_x)!}
+ \frac{\prod_x(M\rho_x)!}
+ {(M-1)!!\,\prod_{x<y}(M Q_{xy})!\,
+     \prod_x 2^{M Q_{xx}/2}(M Q_{xx}/2)!}.
+\]
+For each color, partition the half-edges according to the color of their
+partners. Match the two classes for each pair of distinct colors by a
+bijection, and pair the half-edges of each diagonal class internally.
+Dividing by the number of pairings gives the formula.
+Stirling's bounds give \eqref{s:types} uniformly, including types with zero cells.
+
+For the indicator of an independent $k$-set, the only type is $(\pi_a,Q_a)$.
+It is feasible since $k\le n/2$ and $dn$ is even, giving \eqref{s:first}.
+Expanding
+\[
+ F_d(a)=\mathsf H(\pi_a)+d\left[(1-a)\log(1-a)
+                   -\tfrac12(1-2a)\log(1-2a)\right]
+\]
+at $a=a_j$ for $j\in\{6,8\}$ gives
+\[
+ \frac{F_d(a)}a
+  =\log(1/a)+1-\frac{da}{2}+O(a+da^2)
+  =1-\log 2+\frac j2+o_d(1)>3 .
+\]
+This strict bound persists after rounding for large $n$.
+
+To prove \eqref{s:second}, assume $a>0$, since $\mathsf X_0=1$.
+Color each vertex by its membership indicators in an ordered pair of
+independent sets of sizes $k,\ell$. Now $\rho$ is a distribution on
+$\{0,1\}^2$ with marginals $\pi_a,\pi_b$. Under $Q$, the endpoint colors
+$x,y$ each have law $\rho$, and $(x_1,y_1)$ and $(x_2,y_2)$ have laws
+$Q_a$ and $Q_b$, respectively. Write $z=\rho(1,1)$, $\Delta=z-ab$, and let
+\begin{align*}
+ D&=\mathrm{KL}(\rho\Vert \pi_a\otimes\pi_b)
+    =\mathsf H(\pi_a)+\mathsf H(\pi_b)-\mathsf H(\rho),\\
+ D_e&=\mathrm{KL}(Q\Vert Q_a\otimes Q_b)
+    =\mathsf H(Q_a)+\mathsf H(Q_b)-\mathsf H(Q),
+\end{align*}
+where $(Q_a\otimes Q_b)(x,y)=Q_a(x_1,y_1)Q_b(x_2,y_2)$ and
+$\mathrm{KL}$ denotes relative entropy. Subtracting $F_d(a)+F_d(b)$
+from the exponent per vertex in \eqref{s:types} leaves $(d-1)D-dD_e/2$.
+
+To compare $D_e$ and $D$, put
+\[
+ f(x)=\frac{\rho(x)}{\pi_a(x_1)\pi_b(x_2)}
+     =1+\Delta\frac{(x_1-a)(x_2-b)}{ab(1-a)(1-b)}.
+\]
+Reweight $Q_a\otimes Q_b$ by $f(x)f(y)$ and normalize. By nonnegativity
+of the relative entropy of $Q$ with respect to the resulting law,
+\[
+ D_e\ge 2D-\log \E_{Q_a\otimes Q_b}[f(x)f(y)]
+       =2D-\log\left(1+\frac{\Delta^2}{(1-a)^2(1-b)^2}\right).
+\]
+Indeed, under the product law the two coordinate pairs are independent
+and their endpoint covariances are $-a^2$ and $-b^2$. Thus
+\begin{equation}\label{s:entropy}
+ (d-1)D-\frac d2D_e\le -D+\frac{d\Delta^2}{2(1-a)^2(1-b)^2}.
+\end{equation}
+
+It remains to bound the cost of the overlap $z$. Grouping the cells
+according to whether $x=(1,1)$ and applying the log-sum inequality gives
+\begin{align*}
+ D&\ge z\log\frac{z}{ab}+(1-z)\log\frac{1-z}{1-ab}\\
+  &\ge z\log\frac{z}{ab}-z+ab
+   =\Delta^2\int_0^1\frac{1-u}{ab+u\Delta}\,du
+   \ge \Delta^2\frac{\log(1/b)-1+b}{a(1-b)^2}.
+\end{align*}
+The integral identity follows from Taylor's formula and extends to $z=0$
+by continuity. The integral decreases in $z$, so the last inequality uses
+$z\le a$. Now
+\[
+ (1-a)^2\bigl(\log(1/b)-1+b\bigr)-\frac{da}{2}
+\]
+decreases in both arguments. At $a=b=a_6$ it equals
+$2-\log 2+o_d(1)>0$, so it remains positive for $a=b=a_6+1/n$
+when $n$ is large. In fact, for $d$ and then $n$ large enough the
+expression is at least $1/2$ throughout the range. Hence the right
+side of \eqref{s:entropy} is at most
+$-\Delta^2/(2a(1-a)^2(1-b)^2)\le-\Delta^2/2$. Summing
+\eqref{s:types} over the polynomially many types gives \eqref{s:second}
+and the stated improvement at a prescribed overlap.
+\end{proof}
+
+\subsection{The boundary around a planted independent set}
+
+For disjoint $S,T$, let $b_H(S,T)$ be the number of vertices of $S$
+adjacent to at least one vertex of $T$. For every $s$-set $S$, define
+\begin{equation}\label{s:boundary}
+ B_H(S)=
+ \sum_{\substack{T\subseteq V\setminus S\\ |T|=t}}
+       \lambda_0^t(1+\lambda_0)^{-b_H(S,T)} .
+\end{equation}
+When $S$ is independent, $(1+\lambda_0)^s B_H(S)$ bounds the weight at
+$\lambda_0$ of all independent sets with exactly $t$ vertices outside $S$.
+Indeed, each $T$ leaves at most $s-b_H(S,T)$ sites available inside $S$,
+and we have included even those $T$ that are not independent.
+
+\begin{lemma}\label{s:planted}
+For every fixed $s$-set $S$, all sufficiently large $d$ depending on
+$\varepsilon$, and all sufficiently large $n$ depending on $d,\varepsilon$,
+\[
+ \E[B_H(S)\mid S\in\cI(H)]\le e^{-16t}.
+\]
+\end{lemma}
+
+\begin{proof}
+Conditional on $S$ being independent, the $ds$ half-edges in $S$ are
+matched by a uniform injection into the $d(n-s)$ outside half-edges,
+since every injection has the same number of completions.
+Fix an outside $t$-set $T$ and independently retain each vertex of $S$
+with probability $p_0=\lambda_0/(1+\lambda_0)$ to form a set $D$.
+Given $H$, the probability that $D$ has no edge to $T$ is
+$(1+\lambda_0)^{-b_H(S,T)}$. Given $D$, exposing the partners of its
+half-edges without replacement bounds the same probability by
+\[
+ \prod_{i=0}^{d|D|-1}
+      \left(1-\frac{dt}{d(n-s)-i}\right)
+ \le \left(1-\frac{t}{n-s}\right)^{d|D|}
+ \le e^{-dt|D|/n}.
+\]
+Averaging over $D$ and summing over $T$ gives
+\[
+ \E[B_H(S)\mid S\in\cI(H)]
+ \le \left(\frac{en\lambda_0}{t}\right)^t
+          \bigl(1-p_0(1-e^{-dt/n})\bigr)^s .
+\]
+As $n\to\infty$ with $d$ fixed, the logarithm of this upper bound divided
+by $t$ tends to
+\begin{align*}
+ &L+\log L+1+\log\lambda_0
+    +(2L-2\log L-8)L\log\bigl(1-p_0(1-e^{-1/L})\bigr)\\
+ &\hspace{1em}= L+\log L-(2L-2\log L-8)p_0+O(1)
+  =-\frac{\varepsilon}{2}\log L+O_\varepsilon(1).
+\end{align*}
+Here we used
+$p_0=\tfrac12+(1+\varepsilon/4)(\log L)/L+
+ O_\varepsilon((\log L)^2/L^2)$.
+Taking $d$ sufficiently large makes the limit strictly less than $-16$.
+\end{proof}
+
+Call an independent $s$-set $S$ good if $B_H(S)\le e^{-8t}$.
+Consider the events
+\[
+ \mathcal E_1=\{H\text{ contains a good set}\},\qquad
+ \mathcal E_2=\{\mathsf X_{s'}\ge e^{2s'}\}.
+\]
+By Lemma~\ref{s:planted} and Markov's inequality, the expected number
+of good sets is at least $(1-e^{-8t})\E \mathsf X_s$. Its second moment is at
+most $\E \mathsf X_s^2$. Cauchy--Schwarz and Lemma~\ref{s:moments} imply that
+$\Prob(\mathcal E_1)\ge\exp(-O_d(\log n))$. The same lower bound for
+$\Prob(\mathcal E_2)$ follows from the Paley--Zygmund inequality and
+$\E \mathsf X_{s'}\ge e^{3s'}$.
+
+\subsection{Transfer to a typical simple graph}
+
+A switch replaces two pairs of half-edges by a different pairing of those
+four half-edges. Write $\operatorname{dist}(H,\mathcal E)$ for the
+minimum number of switches taking the sampled pairing to one in
+$\mathcal E$. We identify $H$ with its pairing when measuring this distance.
+
+\begin{lemma}\label{s:switch}
+If $\Prob(\mathcal E)\ge \exp(-o(n))$ for fixed $d$, then for each fixed
+$b>0$,
+\[
+ \Prob\bigl(\operatorname{dist}(H,\mathcal E)>bn\bigr)
+ \le \exp(-\Omega_{b,d}(n)).
+\]
+\end{lemma}
+
+\begin{proof}
+Expose the partner of the first unpaired half-edge in a fixed order until
+the pairing is complete. At each step the completions corresponding to any
+two choices of partner are in bijection by one switch. Indeed, to change
+the partner of $i$ from $j$ to $k$, replace the pairs $ij,ku$ by $ik,ju$,
+where $u$ was the partner of $k$. This preserves all previously exposed
+pairs. Since $D=\operatorname{dist}(H,\mathcal E)$ changes by at most one
+under a switch, the conditional means for different partner choices differ
+by at most one. Azuma's inequality for the exposure martingale gives
+\[
+ \Prob(|D-\E D|\ge x)\le 2\exp(-x^2/(dn)).
+\]
+The lower bound on $\Prob(D=0)$ implies $\E D=o(n)$. Applying the same
+tail bound with $x=bn-\E D$ proves the claim.
+\end{proof}
+
+Take $r=\lfloor t/100\rfloor$. Since $r/n\to 1/(100dL)>0$,
+Lemma~\ref{s:switch} gives, except with exponentially small probability,
+pairings $H_1\in\mathcal E_1$ and $H_2\in\mathcal E_2$ each within $r$
+switches of $H$. This uses the two events separately and requires no
+lower bound on their intersection. For fixed $d$ the probability of
+simplicity tends to $\exp(-(d^2-1)/4)>0$ by \cite{Bollobas}. Conditional
+on simplicity the graph is uniform, since each labeled simple graph
+has $(d!)^n$ pairings. Thus with high probability $G$ admits both
+comparisons, each affecting at most $4r$ vertices. The two comparison
+graphs may have loops and multiple edges.
+
+\subsection{Conductance and exit times}
+
+\begin{proof}[Proof of Theorem~\ref{thm:slow}]
+On the event just obtained, take a good set $S$ in $H_1$. In $G$ define
+\[
+ \mathcal A=\{I\in\cI(G):|I\setminus S|\le t\},\qquad
+ \mathcal A_t=\{I\in\cI(G):|I\setminus S|=t\}.
+\]
+We show that simultaneously for all $\lambda\ge\lambda_0$,
+\begin{equation}\label{s:ratios}
+ \frac{\mu_\lambda(\mathcal A_t)}{\mu_\lambda(\mathcal A)}\le e^{-7t},
+ \qquad
+ \mu_\lambda(\mathcal A)\le e^{-s}.
+\end{equation}
+
+Write $Z_\lambda(\mathcal B)=\sum_{I\in\mathcal B}\lambda^{|I|}$.
+Although $S$ may contain edges in $G$, deleting the affected vertices
+leaves an independent set. Thus $Z_\lambda(\mathcal A)\ge(1+\lambda)^{s-4r}$.
+Also $b_G(S,T)\ge b_{H_1}(S,T)-4r$ for every outside $t$-set $T$, so
+\[
+ \frac{Z_\lambda(\mathcal A_t)}{Z_\lambda(\mathcal A)}
+ \le\sum_{\substack{T\subseteq V\setminus S\\ |T|=t}}
+      \lambda^t (1+\lambda)^{-[b_{H_1}(S,T)-8r]} .
+\]
+Each summand of $B_{H_1}(S)$ in \eqref{s:boundary} is at most $e^{-8t}$.
+Since $1<\lambda_0\le 2$ for large $d$, this gives
+$b_{H_1}(S,T)\ge 8t/\log 3$ and hence $b_{H_1}(S,T)-8r\ge 2t$.
+For $b\ge 2t$ the logarithmic derivative $t/\lambda-b/(1+\lambda)$
+of $\lambda^t(1+\lambda)^{-b}$ is nonpositive on $[1,\infty)$.
+Evaluating the last display at $\lambda_0$ therefore bounds the ratio
+by $(1+\lambda_0)^{8r}B_{H_1}(S)\le e^{-7t}$.
+
+For the second bound in \eqref{s:ratios}, delete the vertices affected
+in the comparison with $H_2$. The induced graphs on the remaining
+vertices agree, and adding a vertex multiplies the partition function
+by at most $1+\lambda$. It follows that
+\[
+ Z_G(\lambda)\ge (1+\lambda)^{-4r}Z_{H_2}(\lambda)
+            \ge 2^{-4r}e^{2s'}\lambda^{s'-4r}.
+\]
+On the other hand,
+\[
+ Z_\lambda(\mathcal A)
+ \le 2^s\lambda^{s+t}\sum_{j=0}^t\binom nj
+ \le 2^s\lambda^{s+t}(en/t)^t.
+\]
+The last bound follows by weighting the binomial sum by $(t/n)^{j-t}$.
+Since $s'-s=2n/d+O(1)$, we have $s'-4r\ge s+t$. Consequently
+\[
+ \mu_\lambda(\mathcal A)
+ \le \exp\bigl((s+4r)\log 2+t\log(en/t)-2s'\bigr)\le e^{-s},
+\]
+where $t\log(en/t)/s=O(1/L)$ for large $d$ and then large $n$.
+
+Finally, start a stationary chain $(I_i)_{i\ge 0}$ and condition on
+$I_0\in\mathcal A$. An exit by step $m$ requires a visit to $\mathcal A_t$
+at one of the times $0,\ldots,m-1$. By stationarity before conditioning,
+\[
+ \Prob\bigl(I_i\notin\mathcal A\text{ for some }i\le m
+                 \mid I_0\in\mathcal A\bigr)
+ \le m\frac{\mu_\lambda(\mathcal A_t)}{\mu_\lambda(\mathcal A)}
+ \le m e^{-7t}.
+\]
+At $m=\lfloor e^{5t}\rfloor$ the conditional law of $I_m$ assigns
+probability at least $1-e^{-2t}$ to $\mathcal A$. By averaging, some
+deterministic initial state in $\mathcal A$ has at least this probability
+of lying in $\mathcal A$ at time $m$. Its total variation distance from
+stationarity is at least $1-e^{-2t}-e^{-s}>1/4$. Since
+$m\ge \exp(n/(dL))$ for large $n$, the theorem follows.
+\end{proof}
+
+\subsection{Escape from the empty set}
+
+The empty set belongs to $\mathcal A$. The next observation shows why
+the above lower bound gives little information about this initial state.
+
+\begin{lemma}\label{s:escape}
+Let $G$ be any simple graph of maximum degree at most $d$, and let
+$S$ be any set of at most $s$ vertices chosen before running the chain.
+For $s,t$ as in \eqref{s:scales}, all sufficiently large $d$, all sufficiently
+large $n$ depending on $d$, and every $\lambda\ge 1$,
+\[
+ \Prob_{\varnothing}(|I_{4t}\setminus S|\le t)\le e^{-t/200}.
+\]
+\end{lemma}
+
+\begin{proof}
+Put $Y_i=|I_i\setminus S|$. Up to time $4t$ there are at most $4t$
+occupied vertices. At least $n-s-4t(d+1)$ vertices outside $S$ are
+vacant with no occupied neighbor. Since $\lambda\ge1$, the conditional
+drift of $Y_i$ given the past is at least
+\[
+ \frac12\left(1-\frac sn-\frac{4t(d+1)}n\right)-\frac{4t}n
+ \ge\frac25
+\]
+for sufficiently large $d$. Subtracting these conditional drifts from
+the increments gives martingale differences bounded by two in absolute
+value. On $\{Y_{4t}\le t\}$ their sum is at most $-3t/5$. The one-sided
+Azuma bound is $\exp(-(3t/5)^2/(32t))\le e^{-t/200}$.
+\end{proof}
+
+For the same region, a chain started from $\mu_\lambda(\cdot\mid\mathcal A)$
+has probability at most $4t e^{-7t}$ of leaving by time $4t$ when
+$\lambda\ge\lambda_0$. Lemma~\ref{s:escape} concerns a single region at
+one early time. It gives no control over later returns or over visits
+to other such regions.
+
+\section{A spectral gap criterion}\label{sec:rapid}
+
+We first work with a fixed simple $d$-regular graph $G=(V,E)$, with adjacency
+matrix $A$. Write $p=d/(n-1)$, $\zeta=1-p$ and $L=\log d$. For $S\subseteq V$ let
+\[
+ U(S)=V\setminus(S\cup N_G(S)),\qquad m(S)=|U(S)|,
+\]
+where $N_G(S)$ is the union of the neighborhoods of vertices in $S$.
+If $I$ is independent, $U(I)$ consists of the vertices available for insertion.
+We write $I+u=I\cup\{u\}$ and $I-u=I\setminus\{u\}$.
+
+Our first hypothesis concerns the ordered edge count
+$e(X,Y)=\mathbf 1_X^\top A\mathbf 1_Y$. For all $X,Y\subseteq V$,
+possibly overlapping, with $x=|X|$ and $y=|Y|$, assume that
+\begin{equation}\label{r:cut}
+ |e(X,Y)-pxy|\le C_0\big(\sqrt{pxy(x+y)L}+(x+y)L\big).
+\end{equation}
+Here $C_0$ is a fixed absolute constant. Taking $X=Y$ to be an independent
+set or a clique of size $s$ and dividing by $s$ bounds $ps$ or $|\zeta s-1|$,
+respectively, by $C_0(\sqrt{2psL}+2L)$. Thus for some $A_0\ge 1$
+depending only on $C_0$, the independence and clique numbers satisfy
+\begin{equation}\label{r:clique}
+ \alpha(G)\le A_0 L/p,\qquad \omega(G)\le A_0 L/\zeta^2\quad(\zeta>0).
+\end{equation}
+Our second hypothesis controls the size of the available set. For every
+$S\subseteq V$ of size $s\le A_0 L/p$, assume that
+\begin{equation}\label{r:available}
+ \tfrac18 n\zeta^s-b_0\le m(S)\le 2n\zeta^s+b_0,\qquad b_0=L^4/p.
+\end{equation}
+
+\begin{proposition}\label{r:criterion}
+Suppose that $d$ is sufficiently large, $\zeta>0$ and
+\eqref{r:cut} and \eqref{r:available} hold. There is a constant $c>0$
+depending only on $C_0$ such that
+\[
+ \gap(P_\lambda)\ge \frac{1}{4n}
+ \qquad\text{for every }0<\lambda\le c \zeta^3/L^4.
+\]
+\end{proposition}
+
+We use $\lesssim$ in this section for inequalities up to constants
+depending only on $C_0$. The proof combines an identity for the generator
+with a decomposition of the edges in certain induced subgraphs.
+
+\subsection{The integrated Bochner identity}
+Write $\mu=\mu_\lambda$. For a real function $f$ on $\cI(G)$ let
+$g_u(I)=f(I+u)-f(I)$ if $u\in U(I)$ and $g_u(I)=0$ otherwise. Set
+$g(I)=(g_u(I))_{u\in V}$, $T(I)=\|g(I)\|_2^2$ and
+\[
+ D_1=\E_\mu T(I),\qquad
+ D_2=\lambda\E_\mu\sum_{u\in U(I)}\sum_{w\in U(I+u)}
+       \big(g_u(I+w)-g_u(I)\big)^2 .
+\]
+The summation in $D_2$ is over ordered pairs of distinct nonadjacent vertices
+in $U(I)$. Consider the generator
+\[
+ \mathcal L f(I)=\lambda\sum_{u\in U(I)}g_u(I)
+   +\sum_{w\in I}\big(f(I-w)-f(I)\big)
+   =n(1+\lambda)(P_\lambda-\Id)f(I).
+\]
+Since $\mu(I+u)=\lambda\mu(I)$ for $u\in U(I)$, pairing each insertion
+with its reverse gives
+\begin{equation}\label{r:ibp}
+ \langle f,-\mathcal L h\rangle_\mu
+  =\lambda\E_\mu\sum_{u\in U(I)} g_u(I)\big(h(I+u)-h(I)\big).
+\end{equation}
+In particular $\mathcal L$ is self-adjoint and
+$\langle f,-\mathcal L f\rangle_\mu=\lambda D_1$.
+
+\begin{lemma}[Integrated Bochner identity, cf.\ \cite{GJMPPS}]\label{r:bochner}
+For every $f$,
+\begin{equation}\label{r:identity}
+ \lambda^{-1}\|\mathcal L f\|_{L^2(\mu)}^2
+   =(1+\lambda)D_1+D_2+\lambda\E_\mu\big[g(I)^\top A g(I)\big].
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $\mathcal L_u$ be the generator on the graph obtained by deleting
+$u$ and all its neighbors. For $u\in U(I)$,
+\[
+ \mathcal L f(I+u)-\mathcal L f(I)
+   =\mathcal L_u g_u(I)-(1+\lambda)g_u(I)
+       -\lambda\sum_{v\in N_G(u)\cap U(I)}g_v(I).
+\]
+The first term comes from the moves available in both configurations,
+the second from the moves at $u$, and the last from the insertions
+blocked by $u$. Apply \eqref{r:ibp} with $h=-\mathcal L f$.
+Conditionally on $u\in U(I)$, the law of $I$ is the hard-core measure
+on the graph for $\mathcal L_u$. Applying \eqref{r:ibp} on this graph yields
+\[
+ -\sum_{I:\,u\in U(I)}\mu(I)g_u(I)\mathcal L_u g_u(I)
+ =\lambda\sum_{I:\,u\in U(I)}\mu(I)\sum_{w\in U(I+u)}
+       \big(g_u(I+w)-g_u(I)\big)^2 .
+\]
+Summing over $u$ now gives \eqref{r:identity}.
+\end{proof}
+
+Using the least eigenvalue of $A$ in \eqref{r:identity} and dropping $D_2$
+recovers the spectral criterion of \cite{CCCYZ,GJMPPS}. We retain $D_2$ to
+control the cost of moving a first difference from $I$ to $I+w$.
+This will allow us to estimate the quadratic form on average even when
+most of $D_1$ comes from configurations of small probability.
+
+\subsection{Decomposing the available graph}
+\begin{lemma}\label{r:split}
+Under \eqref{r:cut}, for every $W\subseteq V$ we can partition the edges
+of $G[W]$ into two graphs with adjacency matrices $B_W,F_W$ such that
+\begin{equation}\label{r:reg}
+ z^\top B_Wz\ge -C L^{3/2}\sqrt{p|W|+L}\,\|z\|_2^2
+ \qquad (z\in\mathbb R^W),
+\end{equation}
+and the edges of $F_W$ admit an orientation of maximum outdegree
+at most $K=\lceil C L\rceil$.
+\end{lemma}
+\begin{proof}
+Put $k=p|W|+L$. For $X,Y\subseteq W$, the arithmetic-geometric mean
+inequality in \eqref{r:cut} gives
+$e(X,Y)\le C_1(kx+Ly)$. Make a left and a right copy of $W$,
+and for every ordered edge $(u,v)$ of $G[W]$ join the left copy of $u$
+to the right copy of $v$. Assign each such edge to one of its endpoints,
+with capacities $\lceil C_1 k\rceil$ on the left and $\lceil C_1 L\rceil$
+on the right. Indeed, giving each endpoint one slot per unit of capacity,
+any collection of ordered edges with endpoint sets $X,Y$ has size at most
+$e(X,Y)$, hence at most the number of incident slots. Hall's theorem
+gives the assignment.
+
+Put an undirected edge into $F_W$ if either order was assigned to a right
+endpoint, and orient it from one such endpoint. The outdegree bound follows
+from the right capacities. Every edge of the remaining graph $B_W$ was
+assigned in both orders to left endpoints, so its maximum degree is at most
+$\lceil C_1 k\rceil$.
+
+Write $M=B_W-p\mathbf 1\mathbf 1^\top$. Its absolute row sums are $O(k)$.
+At most $K(x+y)$ ordered edges of the cut were deleted, by counting
+their tails. Consequently
+\begin{equation}\label{r:disc}
+ |\mathbf 1_X^\top M\mathbf 1_Y|
+ \lesssim\min\{k\min(x,y),\sqrt{pxy(x+y)L}+L(x+y)\}
+ \lesssim\sqrt{kLxy}.
+\end{equation}
+For the last bound assume $x\le y$. Use the first estimate when
+$y\ge kx/L$ and the second otherwise, observing that $p(x+y)\le 2k$.
+
+Group the nonzero coordinates of $z$ by sign and by magnitude in
+$[2^i,2^{i+1})$, $i\in\mathbb Z$. For each class $X_i$ put
+$b(X_i)=2^i\sqrt{|X_i|}$. For two such classes,
+\[
+ \left|\sum_{u\in X_i,\,v\in Y_j}z_u M_{uv}z_v\right|
+ \lesssim \sqrt{kL}\,b(X_i)b(Y_j).
+\]
+Indeed, express $|z_u|$ as the integral of
+$\mathbf 1_{\{|z_u|>t\}}$ over $[0,2^{i+1}]$ and similarly for $|z_v|$,
+then apply \eqref{r:disc} inside the double integral.
+For $h=\lceil\log_2 d\rceil$, each class has at most $2(2h+1)$ partners
+with $|i-j|\le h$. Summing over these pairs costs
+$O(h\sqrt{kL})\|z\|_2^2$ by $2ab\le a^2+b^2$ and
+$\sum_{X_i} b(X_i)^2\le\|z\|_2^2$. In the remaining pairs the smaller
+magnitude is at most $2^{-h}$ times the larger. Counting by the larger
+coordinate bounds the contribution by
+$2^{1-h}\sum_u z_u^2\sum_v|M_{uv}|\lesssim\|z\|_2^2$, since $k\le 3d$.
+Adding the positive semidefinite matrix $p\mathbf 1\mathbf 1^\top$
+proves \eqref{r:reg}.
+\end{proof}
+
+\subsection{Marking the occupied vertices}
+For now assume $0<\lambda\le L^{-4}$. Sample $I\sim\mu$ and mark each
+vertex of $I$ independently with probability $1-\eta$, where $\eta=\zeta/L$.
+Write $R$ for the set of marked vertices. The joint law is
+\[
+ \pi(I,R)=\mu(I)(1-\eta)^{|R|}\eta^{|I|-|R|}\qquad (R\subseteq I).
+\]
+Fix a decomposition and an orientation from Lemma~\ref{r:split} for
+each $W\subseteq V$, and take $W=U(R)$. Since $U(I)\subseteq W$, we have
+\begin{equation}\label{r:splitform}
+ g^\top A g=g^\top B_W g+g^\top F_W g,
+\end{equation}
+where $g=g(I)$ and restriction to $W$ is implicit.
+An insertion of an unmarked vertex leaves $W$ and its orientation
+unchanged, and satisfies
+\begin{equation}\label{r:mark}
+ \pi(I+w,R)=\eta\lambda\,\pi(I,R)\qquad (w\in U(I)).
+\end{equation}
+
+We first bound $|W|$ with the weight $T(I)$. By \eqref{r:clique},
+$s=|I|$ satisfies $ps\le A_0L$. Thus \eqref{r:available} and the binomial
+formula give
+\[
+ \E_\pi[|W|\mid I]\le 2n(\eta+(1-\eta)\zeta)^s+b_0
+ =2n\zeta^s(1+p/L)^s+b_0\le 2e^{A_0}n\zeta^s+b_0.
+\]
+For each $u\in U(I)$, the lower bound in \eqref{r:available} applies
+to $I+u$, so
+\begin{equation}\label{r:weight}
+ \E_\pi[|W|\mid I]\lesssim \zeta^{-1}\big(m(I+u)+b_0\big).
+\end{equation}
+Using $I+u$ here ensures that every vertex counted by $m(I+u)$ can be
+inserted while keeping $u$ available. By $a^2\le 2(a-b)^2+2b^2$,
+\begin{align*}
+ \lambda\E_\mu\sum_{u\in U(I)} m(I+u)g_u(I)^2
+ &\le 2D_2+2\lambda\E_\mu\sum_{u\in U(I)}\sum_{w\in U(I+u)}g_u(I+w)^2\\
+ &=2D_2+2\E_\mu[|I|T(I)]\le 2D_2+2\alpha(G)D_1.
+\end{align*}
+For the equality, put $J=I+w$. Given $J$ and $u\in U(J)$, each
+$w\in J$ is a possible last insertion and $\mu(J)=\lambda\mu(I)$.
+Multiplying \eqref{r:weight} by $pg_u(I)^2$, summing and averaging gives
+\[
+ p\E_\pi[|W|T(I)]
+ \lesssim \zeta^{-1}\left(\frac p\lambda D_2+
+       \left(\frac{p\alpha(G)}\lambda+pb_0\right)D_1\right).
+\]
+Since $pb_0=L^4\le 1/\lambda$, \eqref{r:clique} yields
+\begin{equation}\label{r:WT}
+ \E_\pi[(p|W|+L)T(I)]\lesssim\frac{L}{\lambda \zeta}(D_1+D_2).
+\end{equation}
+By \eqref{r:reg}, Cauchy--Schwarz and \eqref{r:WT}, we obtain
+\begin{equation}\label{r:B}
+ \lambda\E_\pi[g^\top B_Wg]
+ \ge -C\lambda L^{3/2}\sqrt{D_1\E_\pi[(p|W|+L)T(I)]}
+ \ge -C' L^2\sqrt{\lambda/\zeta}\,(D_1+D_2).
+\end{equation}
+
+\subsection{Controlling incoming edges}
+Write $u\to v$ for the chosen orientation of an edge in $F_W$. For each
+$v\in U(I)$ let $X_v=\{u\in U(I):u\to v\}$ and
+$a_v=\sum_{u\in X_v}|g_u(I)|$. By Cauchy--Schwarz,
+\begin{equation}\label{r:F}
+ \lambda\E_\pi|g^\top F_Wg|
+ \le 2\lambda\sqrt{D_1\,\E_\pi\sum_{v\in U(I)}a_v^2}.
+\end{equation}
+To bound $a_v^2$ without an indegree bound we use the elementary
+Motzkin--Straus inequality~\cite{MS}. For any $X\subseteq V$ and $b_u\ge 0$,
+\begin{equation}\label{r:MS}
+ \left(\sum_{u\in X}b_u\right)^2\le
+ \omega(G)\left(\sum_{u\in X}b_u^2+
+          \sum_{\substack{u,w\in X\\u\ne w,\,uw\notin E}} b_ub_w\right).
+\end{equation}
+Indeed, while two nonadjacent vertices have positive mass, move all their
+mass to one of them without decreasing the ordered edge sum. This is possible
+since the edge sum varies linearly under the transfer. The final support is
+a clique, where the sum of squares is at least the squared total mass
+divided by $\omega(G)$. Subtracting the ordered edge sum from the squared
+total mass gives \eqref{r:MS}.
+
+Let $\mathcal A(I,R)$ be the set of ordered triples $(v,u,w)$ with
+$v\in U(I)$ and $u,w\in X_v$ distinct and nonadjacent. By \eqref{r:MS},
+$2|g_ug_w|\le g_u^2+g_w^2$ and the outdegree bound,
+\[
+ \E_\pi\sum_{v\in U(I)}a_v^2
+ \le \omega(G)\left(KD_1+\E_\pi\sum_{(v,u,w)\in\mathcal A(I,R)}
+ g_u(I)^2\right).
+\]
+Split $g_u(I)^2$ as before into an upper bound of
+$2(g_u(I+w)-g_u(I))^2+2g_u(I+w)^2$. Each compatible pair $(u,w)$
+has at most $K$ common outgoing targets. Hence the expected sum of the
+squared differences is at most $KD_2/\lambda$.
+
+For the other squares, put $(J,R)=(I+w,R)$. Now $u\in U(J)$,
+the edge $u\to v$ is unchanged, and $N_G(v)\cap J=\{w\}$ since
+$v\in U(I)$ and $w\to v$. Given $J,R,u$, there are at most $K$ choices
+of $v$, each determining $w$ uniquely. By \eqref{r:mark},
+\[
+ \E_\pi\sum_{(v,u,w)\in\mathcal A(I,R)}g_u(I+w)^2
+ \le \frac{K}{\eta\lambda}D_1.
+\]
+It follows that $\E_\pi\sum_{v\in U(I)}a_v^2
+\lesssim\omega(G)K(D_1+D_2)/(\eta\lambda)$. Substituting into
+\eqref{r:F} and using \eqref{r:clique}, $K\lesssim L$ and $\eta=\zeta/L$
+gives
+\begin{equation}\label{r:Ffinal}
+ \lambda\E_\pi|g^\top F_Wg|\lesssim
+ \sqrt{\lambda\omega(G)K/\eta}\,(D_1+D_2)
+ \lesssim L^{3/2}\sqrt{\lambda/\zeta^3}\,(D_1+D_2).
+\end{equation}
+
+\begin{proof}[Proof of Proposition~\ref{r:criterion}]
+Combining \eqref{r:splitform}, \eqref{r:B} and \eqref{r:Ffinal} gives
+\[
+ \lambda\E_\mu[g^\top A g]\ge -C L^2\sqrt{\lambda/\zeta^3}\,(D_1+D_2).
+\]
+Choose $c\le 1$ with $C\sqrt c\le 1/2$. For $\lambda\le c\zeta^3/L^4$,
+\eqref{r:identity} yields
+$\|\mathcal L f\|_{L^2(\mu)}^2\ge \tfrac12\langle f,-\mathcal L f\rangle_\mu$.
+The chain is irreducible via the empty set. Evaluating the inequality
+on each nonconstant eigenfunction shows that every nonzero eigenvalue
+of $-\mathcal L$ is at least $1/2$. Consequently
+$\gap(P_\lambda)\ge 1/[2n(1+\lambda)]\ge 1/(4n)$.
+\end{proof}
+
+\section{Random graph estimates and rapid mixing}\label{sec:regular}
+
+We verify \eqref{r:cut} and \eqref{r:available} directly in the uniform
+simple model. We use size-biased couplings as in the study of regular
+graph discrepancy by Cook, Goldstein and Johnson~\cite{CGJ}. The following
+switching will serve both estimates.
+
+\begin{lemma}\label{r:switch}
+Fix $v$ and two $d$-sets $D,D'\subseteq V\setminus\{v\}$. A graph
+uniform given $N_G(v)=D$ can be coupled to one uniform given
+$N_G(v)=D'$ by $|D\setminus D'|$ switches, each replacing two edges by
+two others on the same four vertices.
+\end{lemma}
+\begin{proof}
+It suffices to exchange $i\in D$ for $j\notin D\cup\{v\}$. Choose
+$w$ uniformly from $N_G(j)\setminus(N_G(i)\cup\{i\})$ and replace
+$vi,jw$ by $vj,iw$. The choice set and
+$N_G(i)\setminus(N_G(j)\cup\{j\})$ both have size
+$d-|N_G(i)\cap N_G(j)|-\mathbf 1_{\{ij\in E\}}$. The latter set
+contains $v$, so a choice exists. The four vertices are distinct and
+neither new edge was present. The common neighbors of $i,j$ and the
+status of $ij$ are unchanged, so the switch and its inverse have the
+same probability. Thus each column of the transition matrix sums to
+one by considering the reverse transition. The two neighborhood classes
+are equinumerous by relabeling, hence the output is uniform. Iterate
+along any fixed sequence of exchanges.
+\end{proof}
+
+\subsection{Uniform edge counts}
+Fix $X,Y$ and put $Z=e(X,Y)$, $b=\E Z=p(xy-|X\cap Y|)$. Assume $b>0$.
+Choose a uniform ordered pair of distinct vertices $(i,j)\in X\times Y$
+and sample a graph conditional on $ij\in E$. Its count $Z^*$ has
+the size-biased law, since for any $h$,
+\[
+ \E[Zh(Z)]=p\sum_{\substack{(i,j)\in X\times Y\\ i\ne j}}
+     \E[h(Z)\mid ij\in E]=b\E h(Z^*).
+\]
+To couple the graphs, if $j$ is missing from $N_G(i)$, replace a
+uniform neighbor of $i$ by $j$. By symmetry the new neighborhood
+is uniform subject to containing $j$. Apply Lemma~\ref{r:switch}
+conditionally on both neighborhoods. This uses at most one switch,
+so $|Z^*-Z|\le 4$, as each of the two edges added or removed has
+weight at most two.
+
+For $M(t)=\E e^{tZ}$ we have $M'(t)=b\E e^{tZ^*}$.
+Thus $(\log M)'(t)\le be^{4t}$ for $t\ge 0$, with the reverse inequality
+for $t\le 0$. Integrating from zero gives
+$\log M(t)\le b(e^{4t}-1)/4$ for all real $t$. It follows that
+\begin{equation}\label{r:tail}
+ \Prob(|Z-b|\ge u)\le 2\exp\left(-\frac{u^2}{8(b+u)}\right)
+ \quad(u>0),\qquad
+ \Prob(Z\ge r)\le (eb/r)^{r/4}\quad(r\ge b).
+\end{equation}
+Indeed, take $4t=\log(r/b)$ in the exponential Markov bound at $r$
+for the appropriate tail, with $r=0$ obtained by a limit. The exponent
+is $-[r\log(r/b)-r+b]/4$ and the bracket is at least
+$(r-b)^2/(2\max(r,b))$ by its second derivative. If $b=0$ the count
+vanishes identically.
+
+For $s=x+y$ there are at most $\binom{2n}s\le(2en/s)^s$ pairs.
+We may take $x,y>0$. If $s\ge n/d^2$, apply \eqref{r:tail} with
+$u=320(\sqrt{bsL}+sL)$. Then $u^2/(8(b+u))\ge 20sL$ and
+$\log(2en/s)\le 2L+2$. The total failure probability is bounded by
+$2\sum_{s\ge\max(2,n/d^2)}e^{-15sL}=o(1)$.
+
+If $s<n/d^2$, take $r=320sL$. We have $b\le ds^2/n<s$ and
+$\log(r/(eb))\ge\log(n/(ds))\ge \frac12\log(n/s)$ when $b>0$.
+The probability that any such pair at this $s$ has $Z\ge r$ is at most
+$(2en/s)^s(s/n)^{40sL}\le(s/n)^{2s}$. This is at most $n^{-s}$ for
+$s\le\sqrt n$ and at most $d^{-4s}$ for larger $s<n/d^2$. The sum
+is again $o(1)$. Since $|b-pxy|\le s$, both ranges together imply
+\eqref{r:cut} with high probability for an absolute $C_0$.
+
+\subsection{Uniform availability}
+Assume $\zeta\ge d^{-1/6}$. Fix $S$ of size $s\le A_0L/p$ and put
+$M_0=n-1$, $Y=m(S)$. The neighborhood of any $v\notin S$ is
+a uniform $d$-subset of $V\setminus\{v\}$, so
+\begin{equation}\label{r:mean}
+ b=\E Y=(n-s)\frac{\binom{M_0-s}{d}}{\binom{M_0}{d}}
+ =(n-s)\zeta^s\prod_{j=0}^{s-1}\left(1-\frac{pj}{\zeta(M_0-j)}\right).
+\end{equation}
+Since $s/(\zeta M_0)\le A_0L/(d\zeta)$ and
+$ps^2/(\zeta M_0)\le A_0^2L^2/(d\zeta)$, for all sufficiently large $d$
+we have $s<\zeta M_0$, $n-s\ge n/2$ and the sum of the subtracted
+fractions is at most $1/2$. In particular $n\zeta^s/4\le b\le n\zeta^s$.
+
+Choose $v$ uniformly outside $S$ and sample $G^*$ conditionally on
+$v\in U(S)$. Summing over $v\notin S$ gives
+$\E[Yh(Y)]=b\E h(Y^*)$ for $Y^*=m_{G^*}(S)$.
+Independently of $v,G^*$ draw $J$ with law
+\[
+ \Prob(J=j)=\frac{\binom{s}{j}\binom{M_0-s}{d-j}}{\binom{M_0}{d}}.
+\]
+Starting from $D=N_{G^*}(v)$, replace a uniform $J$-subset of $D$ by
+a uniform $J$-subset of $S$. Given $J,v$, the resulting neighborhood
+is uniform among those with $J$ elements in $S$, by symmetry within
+the two parts. Thus its law given $v$ is the unconditional neighborhood
+law. Given both neighborhoods, the graph $G^*$ is still uniform given
+$D$. Applying Lemma~\ref{r:switch} gives an unconditional graph $G$
+in $J$ switches. Each switch affects availability only at its four
+endpoints. We have therefore coupled $Y$ and $Y^*$ so that
+\[
+ |Y-Y^*|\le 4J,\qquad J\text{ is independent of }Y^* .
+\]
+
+For $a\ge 0$, writing $\xi_i$ for membership of $i\in S$ in a uniform
+sample of $d$ out of $M_0$ elements, we obtain
+\[
+ \E e^{aJ}=\E\prod_{i\in S}(1+(e^a-1)\xi_i)
+ \le (1+p(e^a-1))^s\le\exp\{ps(e^a-1)\}.
+\]
+Indeed, any $j$ specified elements all belong to the sample with
+probability at most $p^j$. With $t_0=1/[32(1+ps)]$ this gives
+$\E e^{4t_0J}\le 2$, while $\E e^{-4t_0J}\ge 1/2$ by Jensen's
+inequality. Using independence and $M'(t)=b\E e^{tY^*}$ for
+$M(t)=\E e^{tY}$ gives, for $|t|\le t_0$,
+\[
+ \tfrac12\E e^{tY^*}\le M(t)\le 2\E e^{tY^*},\qquad
+ \tfrac12b\le(\log M)'(t)\le 2b.
+\]
+Integrating from zero and applying Markov's inequality at $\pm t_0$ yields
+\[
+ \Prob\big(Y\notin[b/2-b_0,2b+b_0]\big)\le 2e^{-t_0 b_0}.
+\]
+Here $t_0 b_0\gtrsim L^3/p$, while the number of eligible sets is at most
+$\sum_{j\le k}\binom nj\le (en/k)^k=\exp(O(L^2/p))$ for
+$k=\lfloor A_0 L/p\rfloor<n/2$. For sufficiently large $d$ the
+union bound tends to zero since $L^3/p\to\infty$. This proves
+\eqref{r:available} by the bounds on $b$ following \eqref{r:mean}.
+
+\subsection{From the spectral gap to total variation}
+\begin{proof}[Proof of Theorem~\ref{thm:rapid}]
+Both graph estimates are independent of $\lambda$, so
+Proposition~\ref{r:criterion} gives the stated simultaneous gap bound.
+We first show that wherever this bound applies,
+$t_{\rm mix}(G,\lambda)=O(n^2)$ uniformly down to arbitrarily small
+positive fugacities.
+
+Each heat-bath operator at a fixed vertex is a conditional expectation,
+hence an orthogonal projection in $L^2(\mu_\lambda)$. Their average
+$P_\lambda$ is positive semidefinite, with norm at most $1-1/(4n)$
+on mean-zero functions. From any state run $t_0=\lceil n\log(8n)\rceil$
+steps. The probability of missing a vertex is at most
+$ne^{-t_0/n}\le 1/8$. Condition on any sequence of chosen sites visiting
+every vertex, and use independent occupancy proposals even at blocked
+sites, where they are ignored. To finish at $J$, each vertex in $J$
+must have received a successful proposal at its last update. These
+proposals are distinct, so the conditional law $\nu$ satisfies
+\[
+ \nu(J)\le\left(\frac{\lambda}{1+\lambda}\right)^{|J|}
+ \le Z_G(\lambda)\mu_\lambda(J)\le 2^n\mu_\lambda(J),
+\]
+where $\lambda\le 1$. The same holds after averaging over covering
+sequences. By reversibility and Cauchy--Schwarz,
+\[
+ \|\nu P_\lambda^t-\mu_\lambda\|_{\TV}
+ \le \tfrac12 e^{-t/(4n)}\|\nu/\mu_\lambda-1\|_{L^2(\mu_\lambda)}
+ \le \tfrac12 e^{-t/(4n)}2^{n/2}.
+\]
+Taking $t=\lceil4n(\log 4+(n/2)\log 2)\rceil$ makes this at most $1/8$,
+as desired after adding the probability of a missed vertex.
+
+Fix $\delta>0$ and put $\gamma=\min(\delta,1)/6$. For $\zeta\ge d^{-\gamma}$
+we have $\zeta\ge d^{-1/6}$ and $d^{-\delta}L^4/\zeta^3\le d^{-\delta/2}L^4\le c$
+once $d$ is sufficiently large. This includes every sufficiently large
+fixed $d$ as $n\to\infty$.
+
+It remains to consider $\zeta<d^{-\gamma}$. Let $h=\lceil 2+8/\gamma\rceil$.
+An independent $h$-set is a clique in the complement, a uniform simple
+$(n-1-d)$-regular graph. Apply \eqref{r:tail} in the complement with
+$r=h(h-1)$ and $b=\zeta r$, then take a union bound to obtain
+\[
+ \Prob\big(\alpha(G)\ge h\big)
+ \le n^h(e\zeta)^{h(h-1)/4}=o(1),
+\]
+since $d\ge(n-1)/2$ here for large $d$ and $\gamma(h-1)>4$.
+If $\zeta=0$ the event is impossible. When $\alpha(G)<h$, from each state
+prescribe $h$ updates visiting every occupied vertex and always proposing
+vacancy. This reaches the empty set with probability at least
+$\rho=(2n)^{-h}$ for every $\lambda\le 1$. Hence every row of
+$P_\lambda^h$ dominates $\rho\delta_\varnothing$, so total variation
+distance contracts by a factor at most $1-\rho$ per block.
+Thus $h\lceil\rho^{-1}\log 4\rceil=O_\delta(n^h)$ steps suffice.
+\end{proof}
+
+\section{Open questions}\label{sec:open}
+At $\lambda=1$ the hard-core law is uniform on independent sets.
+This case lies between \eqref{eq:rapid} and \eqref{eq:slow}. Can one
+prove rapid mixing for every fixed $\lambda<1$? At $\lambda=1$ the
+restricted law occupies half of a planted independent set on average.
+This leaves too much entropy in the outside layer for
+Lemma~\ref{s:planted}. Is the correction of order $\log\log d/\log d$
+in the slow-mixing bound intrinsic?
+
+At $\lambda=2$, does the chain mix in polynomial time from $\varnothing$
+at constant fugacity? Lemma~\ref{s:escape} controls the early behavior
+for one region. The difficulty is to control subsequent visits to the
+many possible regions and relate the resulting law to a reweighting by
+size as in \eqref{eq:warm}.
+
+At the Kesten--Stigum equality $D\theta^2=1$ the contraction in
+Lemma~\ref{lem:nb} loses its strict margin. Can one still obtain
+local relaxation when the tree is non-reconstructible at equality?
+More generally, does efficient sampling extend further into the
+regime where approximate counting is possible~\cite{CWZ}?
+
+\clearpage
+\pdfbookmark[1]{References}{bibliography}
+\begingroup
+\small
+\begin{thebibliography}{99}
+\raggedright
+\setlength{\itemsep}{3pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{BST}
+N. Bhatnagar, A. Sly and P. Tetali.
+Decay of correlations for the hardcore model on the $d$-regular random graph.
+\emph{Electron. J. Probab.} \textbf{21} (2016), 1--42.
+\arxiv{1405.6160}.
+
+\bibitem{BGGSVY}
+A. Blanca, A. Galanis, L. A. Goldberg, D. \v{S}tefankovi\v{c},
+E. Vigoda and K. Yang.
+Sampling in uniqueness from the Potts and random-cluster models on
+random regular graphs. \emph{SIAM J. Discrete Math.} \textbf{34} (2020), 742--793.
+\arxiv{1804.08111}.
+
+\bibitem{Bollobas}
+B. Bollob\'as.
+A probabilistic proof of an asymptotic formula for the number of labelled
+regular graphs. \emph{European J. Combin.} \textbf{1} (1980), 311--316.
+
+\bibitem{Bordenave}
+C. Bordenave. A new proof of Friedman's second eigenvalue theorem
+and its extension to random lifts. \emph{Ann. Sci. \'Ec. Norm. Sup\'er.}
+\textbf{53} (2020), 1393--1439. \arxiv{1502.04482}.
+
+\bibitem{CCCYZ}
+X. Chen, Z. Chen, Z. Chen, Y. Yin and X. Zhang.
+Rapid mixing on random regular graphs beyond uniqueness.
+\arxiv{2504.03406v2}, 2025.
+
+\bibitem{CLV}
+Z. Chen, K. Liu and E. Vigoda.
+Optimal mixing of Glauber dynamics: entropy factorization via
+high-dimensional expansion. \arxiv{2011.02075}, 2020.
+
+\bibitem{CWZ}
+Z. Chen, C. Wang and X. Zhang.
+Zero-freeness for random regular graphs up to the replica symmetry
+breaking threshold. \arxiv{2610.40510v2}, 2026.
+
+\bibitem{CGJ}
+N. Cook, L. Goldstein and T. Johnson.
+Size biased couplings and the spectral gap for random regular graphs.
+\emph{Ann. Probab.} \textbf{46} (2018), 72--125.
+
+\bibitem{DT}
+E. Davies and B. Tan.
+Large independent sets via neighborhood block dynamics, Glauber
+dynamics, and local occupancy. \arxiv{2611.02483}, 2026.
+
+\bibitem{Friedman}
+J. Friedman.
+A proof of Alon's second eigenvalue conjecture and related problems.
+\emph{Mem. Amer. Math. Soc.} \textbf{195} (2008), no.~910.
+\arxiv{cs/0405020}.
+
+\bibitem{GS}
+A. Galanis and D. \v{S}tefankovi\v{c}.
+Low-temperature sampling via equilibrium disagreements.
+\arxiv{2611.08416}, 2026.
+
+\bibitem{GZ}
+A. Galanis and X. Zhang.
+Sampling colourings of $G(n,d/n)$ down to non-reconstruction.
+\arxiv{2611.40185}, 2026.
+
+\bibitem{GJMPPS}
+A. G\"obel, M. Jenssen, M. Michelen, M. Pappik, W. Perkins and L. Schiller.
+A simple proof of rapid mixing on random regular graphs beyond uniqueness.
+\arxiv{2606.27545}, 2026.
+
+\bibitem{KOT}
+N. Kocurek, S. Oveis Gharan and D. Tjowasi.
+Sampling from the hardcore model on random regular bipartite graphs
+above the uniqueness threshold. \arxiv{2604.21847}, 2026.
+
+\bibitem{KMMS}
+M. Krivelevich, T. M\'esz\'aros, P. Michaeli and C. Shikhelman.
+Greedy maximal independent sets via local limits.
+\emph{Random Structures Algorithms} \textbf{64} (2024), 986--1015.
+\arxiv{1907.07216}.
+
+\bibitem{MS}
+T. S. Motzkin and E. G. Straus.
+Maxima for graphs and a new proof of a theorem of Tur\'an.
+\emph{Canad. J. Math.} \textbf{17} (1965), 533--540.
+
+\bibitem{NP}
+I. Narang and W. Perkins.
+The hard-core model on bipartite spectral expanders: counting and
+sampling at all fugacities. \arxiv{2608.03848}, 2026.
+
+\end{thebibliography}
+\endgroup
+\end{document}
