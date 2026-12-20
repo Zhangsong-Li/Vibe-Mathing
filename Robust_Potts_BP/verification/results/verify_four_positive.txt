@@ -1,0 +1,217 @@
+Region (0, 'base') y up to 1.215 face ratio 0.932302699 transition steps 2 field tests 653
+Checked chart coverage 0 (0.0, 0.0125)
+Region (1, 'base') y up to 1.215 face ratio 0.916441401 transition steps 1 field tests 767
+Checked chart coverage 1 (0.0125, 0.025)
+Region (2, 'base') y up to 1.215 face ratio 0.923272182 transition steps 1 field tests 653
+Checked chart coverage 2 (0.025, 0.0375)
+Region (3, 'base') y up to 1.215 face ratio 0.924283225 transition steps 1 field tests 653
+Checked chart coverage 3 (0.0375, 0.05)
+Region (4, 'base') y up to 1.215 face ratio 0.984748324 transition steps 2 field tests 729
+Checked chart coverage 4 (0.05, 0.0625)
+Region (5, 'base') y up to 1.215 face ratio 0.924618017 transition steps 1 field tests 729
+Checked chart coverage 5 (0.0625, 0.075)
+Region (6, 'base') y up to 1.215 face ratio 0.964609193 transition steps 2 field tests 729
+Checked chart coverage 6 (0.075, 0.09)
+Region (7, 'base') y up to 1.215 face ratio 0.960491280 transition steps 2 field tests 672
+Checked chart coverage 7 (0.09, 0.105)
+Region (8, 'base') y up to 1.215 face ratio 0.977933432 transition steps 2 field tests 672
+Checked chart coverage 8 (0.105, 0.12)
+Region (9, 'base') y up to 1.215 face ratio 0.967955920 transition steps 2 field tests 672
+Checked chart coverage 9 (0.12, 0.14)
+Region (10, 'base') y up to 1.215 face ratio 0.931158577 transition steps 2 field tests 672
+Checked chart coverage 10 (0.14, 0.16)
+Region (11, 'base') y up to 1.215 face ratio 0.932876262 transition steps 2 field tests 720
+Checked chart coverage 11 (0.16, 0.18)
+Region (12, 'base') y up to 1.215 face ratio 0.974013315 transition steps 2 field tests 672
+Checked chart coverage 12 (0.18, 0.2)
+Region (13, 'base') y up to 1.215 face ratio 0.905798968 transition steps 2 field tests 577
+Checked chart coverage 13 (0.2, 0.225)
+Region (14, 'base') y up to 1.215 face ratio 0.939750204 transition steps 2 field tests 577
+Checked chart coverage 14 (0.225, 0.25)
+Region (15, 'base') y up to 1.215 face ratio 0.960939528 transition steps 2 field tests 558
+Checked chart coverage 15 (0.25, 0.275)
+Region (16, 'base') y up to 1.215 face ratio 0.951887489 transition steps 2 field tests 558
+Checked chart coverage 16 (0.275, 0.3)
+Region (17, 'base') y up to 1.215 face ratio 0.954287201 transition steps 2 field tests 482
+Checked chart coverage 17 (0.3, 0.325)
+Region (18, 'base') y up to 1.215 face ratio 0.943969748 transition steps 2 field tests 482
+Checked chart coverage 18 (0.325, 0.35)
+Region (19, 'base') y up to 1.215 face ratio 0.955566323 transition steps 2 field tests 387
+Checked chart coverage 19 (0.35, 0.38)
+Region (20, 'base') y up to 1.215 face ratio 0.949730611 transition steps 2 field tests 387
+Checked chart coverage 20 (0.38, 0.41)
+Region (21, 'base') y up to 1.405 face ratio 0.995254063 transition steps 2 field tests 406
+Checked chart coverage 21 (0.41, 0.445)
+Region (22, 'base') y up to 1.405 face ratio 0.987567104 transition steps 2 field tests 406
+Checked chart coverage 22 (0.445, 0.48)
+Region (23, 'base') y up to 1.405 face ratio 0.985708598 transition steps 2 field tests 406
+Checked chart coverage 23 (0.48, 0.515)
+Region (24, 'base') y up to 1.625 face ratio 0.982642665 transition steps 2 field tests 305
+Checked chart coverage 24 (0.515, 0.55)
+Region (25, 'base') y up to 1.625 face ratio 0.988657058 transition steps 2 field tests 305
+Checked chart coverage 25 (0.55, 0.585)
+Region (26, 'base') y up to 1.88 face ratio 0.991014837 transition steps 2 field tests 318
+Checked chart coverage 26 (0.585, 0.62)
+Region (27, 'base') y up to 1.88 face ratio 0.967804581 transition steps 2 field tests 318
+Checked chart coverage 27 (0.62, 0.655)
+Region (28, 'base') y up to 2.17 face ratio 0.964440530 transition steps 2 field tests 331
+Checked chart coverage 28 (0.655, 0.69)
+Region (29, 'base') y up to 2.5 face ratio 0.979056556 transition steps 2 field tests 344
+Checked chart coverage 29 (0.69, 0.73)
+Region (30, 'base') y up to 2.9 face ratio 0.992723023 transition steps 2 field tests 357
+Checked chart coverage 30 (0.73, 0.77)
+Region (31, 'base') y up to 3.4 face ratio 0.993039998 transition steps 2 field tests 370
+Checked chart coverage 31 (0.77, 0.81)
+Region (32, 'base') y up to 4.0 face ratio 0.992609358 transition steps 2 field tests 383
+Region (32, 'base_0') y up to 4.7 face ratio 0.926267297 transition steps 0 field tests 29
+Checked chart coverage 32 (0.81, 0.85)
+Region (33, 'base') y up to 4.7 face ratio 0.985278470 transition steps 2 field tests 396
+Region (33, 'base_0') y up to 5.5 face ratio 0.990302504 transition steps 0 field tests 13
+Region (33, 'base_0_0') y up to 6.5 face ratio 0.977842838 transition steps 0 field tests 13
+Checked chart coverage 33 (0.85, 0.89)
+Region (34, 'base') y up to 5.5 face ratio 0.990648678 transition steps 2 field tests 409
+Region (34, 'base_0') y up to 6.5 face ratio 0.929567846 transition steps 0 field tests 13
+Region (34, 'base_0_0') y up to 7.6 face ratio 0.939829347 transition steps 0 field tests 13
+Region (34, 'base_1') y up to 6.5 face ratio 0.945050943 transition steps 0 field tests 13
+Region (34, 'base_1_0') y up to 7.6 face ratio 0.944410029 transition steps 0 field tests 13
+Region (34, 'base_1_0_0') y up to 9.0 face ratio 0.958676563 transition steps 0 field tests 13
+Region (34, 'base_1_0_0_0') y up to 10.75 face ratio 0.921084034 transition steps 0 field tests 13
+Checked chart coverage 34 (0.89, 0.93)
+Region (35, 'base') y up to 7.6 face ratio 0.995029443 transition steps 2 field tests 461
+Region (35, 'base_0') y up to 9.0 face ratio 0.986640308 transition steps 0 field tests 13
+Region (35, 'base_0_0') y up to 10.75 face ratio 0.913652374 transition steps 0 field tests 13
+Region (35, 'base_0_0_0') y up to 12.8 face ratio 0.895766120 transition steps 0 field tests 13
+Region (35, 'base_0_1') y up to 10.75 face ratio 0.917741335 transition steps 0 field tests 13
+Region (35, 'base_0_1_0') y up to 12.8 face ratio 0.907604083 transition steps 0 field tests 13
+Region (35, 'base_0_1_0_0') y up to 15.2 face ratio 0.912186155 transition steps 0 field tests 13
+Region (35, 'base_1') y up to 9.0 face ratio 0.932082385 transition steps 0 field tests 13
+Region (35, 'base_1_0') y up to 10.75 face ratio 0.905106317 transition steps 0 field tests 13
+Region (35, 'base_1_0_0') y up to 12.8 face ratio 0.907564180 transition steps 0 field tests 13
+Region (35, 'base_1_0_0_0') y up to 15.2 face ratio 0.930660515 transition steps 0 field tests 13
+Region (35, 'base_1_0_0_0_0') y up to 18.1 face ratio 0.920542655 transition steps 0 field tests 13
+Region (35, 'base_1_1') y up to 10.75 face ratio 0.904376525 transition steps 0 field tests 13
+Region (35, 'base_1_1_0') y up to 12.8 face ratio 0.900116044 transition steps 0 field tests 13
+Region (35, 'base_1_1_0_0') y up to 15.2 face ratio 0.919614840 transition steps 0 field tests 13
+Region (35, 'base_1_1_0_0_0') y up to 18.1 face ratio 0.945202599 transition steps 0 field tests 13
+Region (35, 'base_1_1_0_0_0_0') y up to 21.5 face ratio 0.913037259 transition steps 0 field tests 13
+Checked chart coverage 35 (0.93, 0.965)
+Region (36, 'base') y up to 10.75 face ratio 0.991965139 transition steps 2 field tests 461
+Region (36, 'base_0') y up to 12.8 face ratio 0.946350277 transition steps 0 field tests 13
+Region (36, 'base_0_0') y up to 15.2 face ratio 0.894687988 transition steps 0 field tests 13
+Region (36, 'base_0_0_0') y up to 18.1 face ratio 0.911343459 transition steps 0 field tests 13
+Region (36, 'base_0_0_0_0') y up to 21.5 face ratio 0.925251163 transition steps 0 field tests 13
+Region (36, 'base_0_0_0_0_0') y up to 25.5 face ratio 0.907506704 transition steps 0 field tests 13
+Region (36, 'base_0_1') y up to 15.2 face ratio 0.887337388 transition steps 0 field tests 13
+Region (36, 'base_0_1_0') y up to 18.1 face ratio 0.896694808 transition steps 0 field tests 13
+Region (36, 'base_0_1_0_0') y up to 21.5 face ratio 0.911850266 transition steps 0 field tests 13
+Region (36, 'base_0_1_0_0_0') y up to 25.5 face ratio 0.921238952 transition steps 0 field tests 13
+Region (36, 'base_0_1_0_0_0_0') y up to 30.0 face ratio 0.919029998 transition steps 0 field tests 13
+Region (36, 'base_0_1_0_0_0_0_0') y up to 36.0 face ratio 0.914198515 transition steps 0 field tests 13
+Region (36, 'base_1') y up to 12.8 face ratio 0.947224808 transition steps 0 field tests 13
+Region (36, 'base_1_0') y up to 15.2 face ratio 0.887687378 transition steps 0 field tests 13
+Region (36, 'base_1_0_0') y up to 18.1 face ratio 0.883851814 transition steps 0 field tests 13
+Region (36, 'base_1_0_0_0') y up to 21.5 face ratio 0.896744530 transition steps 0 field tests 13
+Region (36, 'base_1_0_0_0_0') y up to 25.5 face ratio 0.906841458 transition steps 0 field tests 13
+Region (36, 'base_1_0_0_0_0_0') y up to 30.0 face ratio 0.894342875 transition steps 0 field tests 13
+Region (36, 'base_1_0_0_0_0_0_0') y up to 36.0 face ratio 0.901324844 transition steps 0 field tests 13
+Region (36, 'base_1_0_0_0_0_0_0_0') y up to 43.0 face ratio 0.900552984 transition steps 0 field tests 13
+Region (36, 'base_1_0_0_0_0_1') y up to 30.0 face ratio 0.885900734 transition steps 0 field tests 13
+Region (36, 'base_1_0_0_0_0_1_0') y up to 36.0 face ratio 0.890958654 transition steps 0 field tests 13
+Region (36, 'base_1_0_0_0_0_1_0_0') y up to 43.0 face ratio 0.902036504 transition steps 0 field tests 13
+Region (36, 'base_1_1') y up to 15.2 face ratio 0.881838569 transition steps 0 field tests 13
+Region (36, 'base_1_1_0') y up to 18.1 face ratio 0.875590224 transition steps 0 field tests 13
+Region (36, 'base_1_1_0_0') y up to 21.5 face ratio 0.876270063 transition steps 0 field tests 13
+Region (36, 'base_1_1_0_0_0') y up to 25.5 face ratio 0.886240572 transition steps 0 field tests 13
+Region (36, 'base_1_1_0_0_0_0') y up to 30.0 face ratio 0.883637703 transition steps 0 field tests 13
+Region (36, 'base_1_1_0_0_0_0_0') y up to 36.0 face ratio 0.886330611 transition steps 0 field tests 13
+Region (36, 'base_1_1_0_0_0_0_0_0') y up to 43.0 face ratio 0.889866797 transition steps 0 field tests 13
+Region (36, 'base_1_1_0_0_0_0_0_0_0') y up to 51.0 face ratio 0.895923261 transition steps 0 field tests 13
+Region (36, 'base_1_1_0_0_0_0_0_0_0_0') y up to 61.0 face ratio 0.889545449 transition steps 0 field tests 13
+Region (36, 'base_1_1_0_0_0_1') y up to 30.0 face ratio 0.872463464 transition steps 0 field tests 13
+Region (36, 'base_1_1_0_0_0_1_0') y up to 36.0 face ratio 0.874805735 transition steps 0 field tests 13
+Region (36, 'base_1_1_0_0_0_1_0_0') y up to 43.0 face ratio 0.880033408 transition steps 0 field tests 13
+Region (36, 'base_1_1_0_0_0_1_0_0_0') y up to 51.0 face ratio 0.887287759 transition steps 0 field tests 13
+Region (36, 'base_1_1_0_0_0_1_0_0_0_0') y up to 61.0 face ratio 0.883464497 transition steps 0 field tests 13
+Region (36, 'base_1_1_0_0_0_1_0_0_0_1') y up to 61.0 face ratio 0.873512113 transition steps 0 field tests 13
+Region (36, 'base_1_1_0_0_0_1_0_0_0_1_0') y up to 73.0 face ratio 0.869083596 transition steps 0 field tests 13
+Region (36, 'base_2') y up to 12.8 face ratio 0.965522593 transition steps 0 field tests 13
+Region (36, 'base_2_0') y up to 15.2 face ratio 0.886922944 transition steps 0 field tests 13
+Region (36, 'base_2_0_0') y up to 18.1 face ratio 0.874286787 transition steps 0 field tests 13
+Region (36, 'base_2_0_0_0') y up to 21.5 face ratio 0.876434301 transition steps 0 field tests 13
+Region (36, 'base_2_0_0_0_0') y up to 25.5 face ratio 0.879219797 transition steps 0 field tests 13
+Region (36, 'base_2_0_0_0_0_0') y up to 30.0 face ratio 0.874057192 transition steps 0 field tests 13
+Region (36, 'base_2_0_0_0_0_0_0') y up to 36.0 face ratio 0.869392299 transition steps 0 field tests 13
+Region (36, 'base_2_0_0_0_0_0_0_0') y up to 43.0 face ratio 0.872439309 transition steps 0 field tests 13
+Region (36, 'base_2_0_0_0_0_0_0_0_0') y up to 51.0 face ratio 0.875655032 transition steps 0 field tests 13
+Region (36, 'base_2_0_0_0_0_0_0_0_0_0') y up to 61.0 face ratio 0.875441182 transition steps 0 field tests 13
+Region (36, 'base_2_0_0_0_0_0_0_0_0_0_0') y up to 73.0 face ratio 0.871110956 transition steps 0 field tests 13
+Region (36, 'base_2_0_0_0_0_0_0_0_0_0_0_0') y up to 87.0 face ratio 0.872042412 transition steps 0 field tests 13
+Region (36, 'base_2_0_0_0_0_0_0_0_0_1') y up to 61.0 face ratio 0.872392113 transition steps 0 field tests 13
+Region (36, 'base_2_0_0_0_0_0_0_0_0_1_0') y up to 73.0 face ratio 0.872192803 transition steps 0 field tests 13
+Region (36, 'base_2_0_0_0_0_0_0_0_0_1_0_0') y up to 87.0 face ratio 0.880329781 transition steps 0 field tests 13
+Region (36, 'base_2_0_0_0_0_0_0_0_0_1_0_0_0') y up to 105.0 face ratio 0.884203828 transition steps 0 field tests 13
+Region (36, 'base_2_0_0_0_0_1') y up to 30.0 face ratio 0.869971374 transition steps 0 field tests 13
+Region (36, 'base_2_0_0_0_0_1_0') y up to 36.0 face ratio 0.867953239 transition steps 0 field tests 13
+Region (36, 'base_2_0_0_0_0_1_0_0') y up to 43.0 face ratio 0.867976415 transition steps 0 field tests 13
+Region (36, 'base_2_0_0_0_0_1_0_0_0') y up to 51.0 face ratio 0.871338788 transition steps 0 field tests 13
+Region (36, 'base_2_0_0_0_0_1_0_0_0_0') y up to 61.0 face ratio 0.869914998 transition steps 0 field tests 13
+Region (36, 'base_2_0_0_0_0_1_0_0_0_0_0') y up to 73.0 face ratio 0.867441354 transition steps 0 field tests 13
+Region (36, 'base_2_0_0_0_0_1_0_0_0_0_0_0') y up to 87.0 face ratio 0.873721588 transition steps 0 field tests 13
+Region (36, 'base_2_0_0_0_0_1_0_0_0_0_0_0_0') y up to 105.0 face ratio 0.888054976 transition steps 0 field tests 13
+Region (36, 'base_2_0_0_0_0_1_0_0_0_0_0_0_0_0') y up to 126.0 face ratio 0.881923981 transition steps 0 field tests 13
+Region (36, 'base_2_0_0_0_0_1_0_0_0_1') y up to 61.0 face ratio 0.874859595 transition steps 0 field tests 13
+Region (36, 'base_2_0_0_0_0_1_0_0_0_1_0') y up to 73.0 face ratio 0.867193055 transition steps 0 field tests 13
+Region (36, 'base_2_0_0_0_0_1_0_0_0_1_0_0') y up to 87.0 face ratio 0.868513823 transition steps 0 field tests 13
+Region (36, 'base_2_0_0_0_0_1_0_0_0_1_0_0_0') y up to 105.0 face ratio 0.878501638 transition steps 0 field tests 13
+Region (36, 'base_2_0_0_0_0_1_0_0_0_1_0_0_0_0') y up to 126.0 face ratio 0.873963438 transition steps 0 field tests 13
+Region (36, 'base_2_0_0_0_0_1_0_0_0_1_0_0_0_1') y up to 126.0 face ratio 0.869685866 transition steps 0 field tests 13
+Region (36, 'base_2_1') y up to 15.2 face ratio 0.878618366 transition steps 0 field tests 13
+Region (36, 'base_2_1_0') y up to 18.1 face ratio 0.874463114 transition steps 0 field tests 13
+Region (36, 'base_2_1_0_0') y up to 21.5 face ratio 0.874167183 transition steps 0 field tests 13
+Region (36, 'base_2_1_0_0_0') y up to 25.5 face ratio 0.876278851 transition steps 0 field tests 13
+Region (36, 'base_2_1_0_0_0_0') y up to 30.0 face ratio 0.871774612 transition steps 0 field tests 13
+Region (36, 'base_2_1_0_0_0_0_0') y up to 36.0 face ratio 0.868016543 transition steps 0 field tests 13
+Region (36, 'base_2_1_0_0_0_0_0_0') y up to 43.0 face ratio 0.866960537 transition steps 0 field tests 13
+Region (36, 'base_2_1_0_0_0_0_0_0_0') y up to 51.0 face ratio 0.870542245 transition steps 0 field tests 13
+Region (36, 'base_2_1_0_0_0_0_0_0_0_0') y up to 61.0 face ratio 0.866167569 transition steps 0 field tests 13
+Region (36, 'base_2_1_0_0_0_0_0_0_0_0_0') y up to 73.0 face ratio 0.864524556 transition steps 0 field tests 13
+Region (36, 'base_2_1_0_0_0_0_0_0_0_0_0_0') y up to 87.0 face ratio 0.866662864 transition steps 0 field tests 13
+Region (36, 'base_2_1_0_0_0_0_0_0_0_0_0_0_0') y up to 105.0 face ratio 0.871586090 transition steps 0 field tests 13
+Region (36, 'base_2_1_0_0_0_0_0_0_0_0_0_0_0_0') y up to 126.0 face ratio 0.866626718 transition steps 0 field tests 13
+Region (36, 'base_2_1_0_0_0_0_0_0_0_0_0_0_0_1') y up to 126.0 face ratio 0.868306189 transition steps 0 field tests 13
+Region (36, 'base_2_1_0_0_0_0_0_0_0_1') y up to 61.0 face ratio 0.869103012 transition steps 0 field tests 13
+Region (36, 'base_2_1_0_0_0_0_0_0_0_1_0') y up to 73.0 face ratio 0.866573676 transition steps 0 field tests 13
+Region (36, 'base_2_1_0_0_0_0_0_0_0_1_0_0') y up to 87.0 face ratio 0.869117277 transition steps 0 field tests 13
+Region (36, 'base_2_1_0_0_0_0_0_0_0_1_0_0_0') y up to 105.0 face ratio 0.874280485 transition steps 0 field tests 13
+Region (36, 'base_2_1_0_0_0_0_0_0_0_1_0_0_0_0') y up to 126.0 face ratio 0.865026909 transition steps 0 field tests 13
+Region (36, 'base_2_1_0_0_0_0_0_0_0_1_0_0_0_1') y up to 126.0 face ratio 0.865940632 transition steps 0 field tests 13
+Region (36, 'base_2_1_0_0_0_1') y up to 30.0 face ratio 0.867169742 transition steps 0 field tests 13
+Region (36, 'base_2_1_0_0_0_1_0') y up to 36.0 face ratio 0.868626045 transition steps 0 field tests 13
+Region (36, 'base_2_1_0_0_0_1_0_0') y up to 43.0 face ratio 0.871789337 transition steps 0 field tests 13
+Region (36, 'base_2_1_0_0_0_1_0_0_0') y up to 51.0 face ratio 0.876029888 transition steps 0 field tests 13
+Region (36, 'base_2_1_0_0_0_1_0_0_0_0') y up to 61.0 face ratio 0.867762720 transition steps 0 field tests 13
+Region (36, 'base_2_1_0_0_0_1_0_0_0_0_0') y up to 73.0 face ratio 0.869896423 transition steps 0 field tests 13
+Region (36, 'base_2_1_0_0_0_1_0_0_0_0_0_0') y up to 87.0 face ratio 0.873335260 transition steps 0 field tests 13
+Region (36, 'base_2_1_0_0_0_1_0_0_0_0_0_0_0') y up to 105.0 face ratio 0.879366203 transition steps 0 field tests 13
+Region (36, 'base_2_1_0_0_0_1_0_0_0_1') y up to 61.0 face ratio 0.869475529 transition steps 0 field tests 13
+Region (36, 'base_2_1_0_0_0_1_0_0_0_1_0') y up to 73.0 face ratio 0.875195900 transition steps 0 field tests 13
+Region (36, 'base_2_1_0_0_0_1_0_0_0_1_0_0') y up to 87.0 face ratio 0.880148882 transition steps 0 field tests 13
+Region (36, 'base_2_1_0_0_0_1_0_0_0_1_0_0_0') y up to 105.0 face ratio 0.888437817 transition steps 0 field tests 13
+Checked chart coverage 36 (0.965, 1.0)
+Grid 0 controls 85880 sec 42.39
+Grid 0 controls 1030560 sec 288.95
+Grid 0 controls 2027100 sec 473.54
+Grid 0 controls 3043220 sec 612.42
+Grid 0 controls 4051180 sec 751.37
+Grid 0 controls 5017900 sec 799.46
+Grid 0 controls 6027068 sec 829.77
+Grid 0 passed 65824 tests on 6720699 controls before local refinements in 834.02 s
+Grid 1 controls 23400 sec 58.31
+Grid 1 controls 1008128 sec 241.89
+Grid 1 controls 2008128 sec 405.69
+Grid 1 controls 3007136 sec 566.38
+Grid 1 controls 4004236 sec 669.50
+Grid 1 controls 5011448 sec 773.73
+Grid 1 controls 6004455 sec 867.98
+Grid 1 passed 20631 tests on 6162657 controls before local refinements in 872.60 s
+Passed 37 of 37 bands and 163 charts.

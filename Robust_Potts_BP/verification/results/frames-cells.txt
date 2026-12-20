@@ -1,0 +1,17 @@
+through 0.00390625 ok 25 outside 0 splits 24 attempts 26 gaps 0 steps 216 depth 7 sec 0.03
+through 0.0078125 ok 937 outside 0 splits 935 attempts 1151 gaps 0 steps 254 depth 15 sec 7.18
+through 0.015625 ok 1849 outside 0 splits 1846 attempts 2276 gaps 0 steps 254 depth 15 sec 14.81
+through 0.03125 ok 2761 outside 0 splits 2757 attempts 3401 gaps 0 steps 254 depth 15 sec 23.19
+through 0.0625 ok 3672 outside 0 splits 3667 attempts 4524 gaps 0 steps 254 depth 15 sec 32.23
+through 0.125 ok 4581 outside 0 splits 4575 attempts 5643 gaps 0 steps 254 depth 15 sec 41.94
+through 0.25 ok 5485 outside 0 splits 5478 attempts 6752 gaps 0 steps 254 depth 15 sec 52.45
+through 0.5 ok 6376 outside 0 splits 6368 attempts 7835 gaps 0 steps 254 depth 15 sec 63.52
+through 1 ok 7240 outside 0 splits 7231 attempts 8864 gaps 0 steps 254 depth 15 sec 74.45
+through 2 ok 7991 outside 10 splits 7991 attempts 9700 gaps 0 steps 254 depth 15 sec 82.85
+through 4 ok 8613 outside 23 splits 8625 attempts 10322 gaps 0 steps 254 depth 15 sec 87.86
+through 8 ok 9189 outside 48 splits 9225 attempts 10898 gaps 0 steps 254 depth 15 sec 92.49
+through 16 ok 9697 outside 82 splits 9766 attempts 11406 gaps 0 steps 254 depth 15 sec 97.03
+through 32 ok 10159 outside 124 splits 10269 attempts 11868 gaps 0 steps 254 depth 15 sec 102.18
+through 64 ok 10497 outside 243 splits 10725 attempts 12206 gaps 0 steps 254 depth 15 sec 107.26
+through 72 ok 10515 outside 275 splits 10774 attempts 12224 gaps 0 steps 254 depth 15 sec 107.44
+products and edge projections 17517534

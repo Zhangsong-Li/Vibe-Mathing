@@ -1,0 +1,64 @@
+small v bounds [13, 12, 13, 9, 7, 7, 5]
+small generator (Fraction(117, 50), Fraction(1893, 100), Fraction(817, 100), Fraction(77, 10), Fraction(227, 50), Fraction(721, 100))
+q 6 {'boxes': 2579, 'proved': 1290, 'maxdepth': 18} reference calls 2426
+initial pairs 15
+band 1 51/500 117/1000 54 cumulative mesh 81 567
+band 2 117/1000 67/500 70 cumulative mesh 188 1316
+band 3 67/500 77/500 105 cumulative mesh 403 2821
+band 4 77/500 167/1000 76 cumulative mesh 561 3927
+band 5 167/1000 9/50 79 cumulative mesh 735 5145
+band 6 9/50 199/1000 126 cumulative mesh 1049 7343
+band 7 199/1000 109/500 119 cumulative mesh 1357 10731
+band 8 109/500 237/1000 124 cumulative mesh 1682 14306
+band 9 237/1000 32/125 139 cumulative mesh 2059 18453
+band 10 32/125 11/40 147 cumulative mesh 2464 22908
+band 11 11/40 147/500 162 cumulative mesh 2916 27880
+band 12 147/500 313/1000 171 cumulative mesh 3398 37520
+band 13 313/1000 83/250 235 cumulative mesh 4077 51100
+band 14 83/250 683/2000 95 cumulative mesh 4309 55740
+band 15 683/2000 351/1000 95 cumulative mesh 4539 60340
+band 16 351/1000 721/2000 102 cumulative mesh 4793 65420
+band 17 721/2000 37/100 110 cumulative mesh 5071 70980
+band 18 37/100 48/125 187 cumulative mesh 5589 81340
+band 19 48/125 199/500 238 cumulative mesh 6261 94780
+band 20 199/500 103/250 136 cumulative mesh 6607 101700
+band 21 103/250 213/500 129 cumulative mesh 6933 110176
+band 22 213/500 11/25 137 cumulative mesh 7295 119588
+band 23 11/25 227/500 146 cumulative mesh 7687 129780
+band 24 227/500 117/250 155 cumulative mesh 8101 140544
+band 25 117/250 241/500 163 cumulative mesh 8532 151750
+band 26 241/500 62/125 175 cumulative mesh 8993 163736
+band 27 62/125 51/100 153 cumulative mesh 9406 181908
+band 28 51/100 131/250 160 cumulative mesh 9837 200872
+band 29 131/250 269/500 177 cumulative mesh 10323 222256
+band 30 269/500 69/125 193 cumulative mesh 10829 244520
+band 31 69/125 283/500 200 cumulative mesh 11376 268588
+band 32 283/500 29/50 212 cumulative mesh 11947 293712
+band 33 29/50 59/100 155 cumulative mesh 12338 342978
+band 34 59/100 151/250 228 cumulative mesh 12960 421350
+band 35 151/250 309/500 232 cumulative mesh 13583 499848
+band 36 309/500 79/125 217 cumulative mesh 14153 571668
+band 37 79/125 323/500 214 cumulative mesh 14704 641094
+band 38 323/500 33/50 212 cumulative mesh 15260 711150
+band 39 33/50 337/500 258 cumulative mesh 15961 799476
+band 40 337/500 86/125 247 cumulative mesh 16620 882510
+band 41 86/125 351/500 288 cumulative mesh 17398 980538
+band 42 351/500 179/250 556 cumulative mesh 18943 1175208
+band 43 179/250 723/1000 134 cumulative mesh 19253 1214268
+band 44 723/1000 73/100 121 cumulative mesh 19524 1250040
+band 45 73/100 37/50 225 cumulative mesh 20108 1327128
+band 46 37/50 3/4 177 cumulative mesh 20522 1381776
+band 47 3/4 19/25 170 cumulative mesh 20930 1478472
+band 48 19/25 77/100 199 cumulative mesh 21389 1587255
+band 49 77/100 39/50 277 cumulative mesh 22057 1745571
+band 50 39/50 787/1000 250 cumulative mesh 22728 1904598
+band 51 787/1000 397/500 2207 cumulative mesh 29025 3396987
+band 52 397/500 4/5 347 cumulative mesh 29939 3613605
+band 53 4/5 161/200 550 cumulative mesh 31443 3970053
+band 54 161/200 323/400 258 cumulative mesh 32076 4120074
+band 55 323/400 81/100 307 cumulative mesh 32859 4305645
+band 56 81/100 13/16 327 cumulative mesh 33677 4499511
+band 57 13/16 163/200 458 cumulative mesh 34861 4780119
+band 58 163/200 327/400 555 cumulative mesh 36316 5124954
+band 59 327/400 41/50 783 cumulative mesh 38441 5628579
+coverage 59 bands 14522 boxes 14949 mass tests 38441 mesh calls 5628579 prior shapes

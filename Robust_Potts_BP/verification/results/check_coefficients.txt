@@ -1,0 +1,9 @@
+q= 3   pair coefficient =   -1/2   triple coefficient =    -3/4   all checks passed
+q= 4   pair coefficient =      0   triple coefficient =   -14/9   all checks passed
+q= 5   pair coefficient =    1/4   triple coefficient =  -23/16   all checks passed
+q= 6   pair coefficient =    2/5   triple coefficient =    -6/5   all checks passed
+q= 7   pair coefficient =    1/2   triple coefficient =  -35/36   all checks passed
+q= 8   pair coefficient =    4/7   triple coefficient =  -38/49   all checks passed
+q= 9   pair coefficient =    5/8   triple coefficient =  -39/64   all checks passed
+q=10   pair coefficient =    2/3   triple coefficient =  -38/81   all checks passed
+q=20   pair coefficient =  16/19   triple coefficient =  82/361   all checks passed

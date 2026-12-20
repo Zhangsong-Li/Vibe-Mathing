@@ -1,0 +1,10 @@
+negative q through 20 {'boxes': 112, 'accepted': 56, 'weighted': 6, 'radial': 56}
+negative q through 19 {'boxes': 236, 'accepted': 118, 'weighted': 11, 'radial': 118}
+negative q through 18 {'boxes': 376, 'accepted': 188, 'weighted': 15, 'radial': 188}
+negative q through 17 {'boxes': 488, 'accepted': 244, 'weighted': 17, 'radial': 244}
+negative q through 16 {'boxes': 682, 'accepted': 341, 'weighted': 24, 'radial': 341}
+negative q through 15 {'boxes': 964, 'accepted': 482, 'weighted': 34, 'radial': 482}
+negative q through 14 {'boxes': 1358, 'accepted': 679, 'weighted': 53, 'radial': 679}
+negative q through 13 {'boxes': 1822, 'accepted': 911, 'weighted': 72, 'radial': 911}
+negative q through 12 {'boxes': 2682, 'accepted': 1341, 'weighted': 112, 'radial': 1341}
+largest certified ratio at most 999995494 / 1000000000

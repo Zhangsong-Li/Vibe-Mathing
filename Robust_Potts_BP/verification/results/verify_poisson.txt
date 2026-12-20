@@ -1,0 +1,4 @@
+10 bounds (Fraction(159, 50), Fraction(803, 25), Fraction(1443, 100), Fraction(731, 50), Fraction(43, 5), Fraction(349, 25))
+q 10 {'boxes': 1019, 'proved': 510, 'maxdepth': 9} reference calls 510
+9 bounds (Fraction(151, 50), Fraction(3117, 100), Fraction(49, 4), Fraction(2061, 100), Fraction(971, 100), Fraction(1899, 100))
+q 9 {'boxes': 2107, 'proved': 1054, 'maxdepth': 11} reference calls 1110

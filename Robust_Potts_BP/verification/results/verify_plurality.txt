@@ -1,0 +1,2 @@
+q >= 150, cells 28 steps 13
+All q >= 64, cells 1307 steps 14

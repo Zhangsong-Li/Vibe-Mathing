@@ -1,0 +1,241 @@
+Running c++ -O3 -std=c++17 -Wall -Wextra tree_core.cpp -o tree_core
+Passed in 1.7 seconds
+
+Running c++ -O3 -std=c++17 -Wall -Wextra three_field.cpp -o three_field
+Passed in 0.7 seconds
+
+Running c++ -O3 -std=c++17 -Wall -Wextra coloring/grid.cpp -o coloring/grid
+Passed in 0.5 seconds
+
+Running c++ -O3 -std=c++17 -Wall -Wextra coloring/profile.cpp -o coloring/profile
+Passed in 0.3 seconds
+
+Running c++ -O3 -std=c++17 -Wall -Wextra coloring/matrices.cpp -o coloring/matrices
+Passed in 0.3 seconds
+
+Running c++ -O3 -std=c++17 -Wall -Wextra -ffp-contract=fast disassortative/makegrid.cpp -o disassortative/makegrid
+Passed in 0.6 seconds
+
+Running c++ -O3 -std=c++17 -Wall -Wextra -ffp-contract=fast disassortative/faces.cpp -o disassortative/faces
+Passed in 0.3 seconds
+
+Running c++ -O3 -std=c++17 -Wall -Wextra -ffp-contract=fast disassortative/normals.cpp -o disassortative/normals
+Passed in 0.3 seconds
+
+Running c++ -O3 -std=c++17 -Wall -Wextra -ffp-contract=fast disassortative/compare.cpp -o disassortative/compare
+Passed in 0.4 seconds
+
+Running c++ -O3 -std=c++17 -Wall -Wextra -ffp-contract=off frames/cells.cpp -o frames/cells
+Passed in 0.4 seconds
+
+Running c++ -O3 -std=c++17 -Wall -Wextra -ffp-contract=off augmented/cells.cpp -o augmented/cells
+Passed in 0.6 seconds
+
+Running c++ -O3 -std=c++17 -Wall -Wextra -ffp-contract=off poisson/reference.cpp -o poisson/reference
+Passed in 0.3 seconds
+
+Running c++ -O3 -std=c++17 -Wall -Wextra -ffp-contract=off poisson/mass.cpp -o poisson/mass
+Passed in 0.2 seconds
+
+Running c++ -O3 -std=c++17 -Wall -Wextra -ffp-contract=off hybrid/check.cpp -o hybrid/check
+Passed in 0.3 seconds
+
+Running c++ -O3 -std=c++17 -Wall -Wextra -ffp-contract=off hybrid/mesh.cpp -o hybrid/mesh
+Passed in 0.3 seconds
+
+Running c++ -O3 -std=c++17 -Wall -Wextra -ffp-contract=off tilted/bound.cpp -o tilted/bound
+Passed in 0.6 seconds
+
+Running c++ -O3 -std=c++17 -Wall -Wextra -ffp-contract=off tilted/mesh.cpp -o tilted/mesh
+tilted/mesh.cpp:175:19: warning: unused parameter 'c' [-Wunused-parameter]
+  175 |  void calc(double c){
+      |                   ^
+1 warning generated.
+Passed in 0.4 seconds
+
+Running c++ -O3 -std=c++17 -Wall -Wextra -ffp-contract=off cascade/recur.cpp -o cascade/recur
+Passed in 0.3 seconds
+
+Running c++ -O3 -std=c++17 -Wall -Wextra -ffp-contract=off cascade/powers.cpp -o cascade/powers
+Passed in 0.3 seconds
+
+Running c++ -O3 -std=c++17 -Wall -Wextra -ffp-contract=off cascade/field.cpp -o cascade/field
+Passed in 0.4 seconds
+
+Running c++ -O3 -std=c++17 -Wall -Wextra -ffp-contract=off cascade/major.cpp -o cascade/major
+Passed in 0.6 seconds
+
+Running c++ -O3 -std=c++17 -Wall -Wextra -ffp-contract=off cascade/radial.cpp -o cascade/radial
+Passed in 0.3 seconds
+
+Running c++ -O3 -std=c++17 -Wall -Wextra -ffp-contract=off cascade/transfer.cpp -o cascade/transfer
+cascade/transfer.cpp:130:19: warning: unused parameter 'c' [-Wunused-parameter]
+  130 |  void calc(double c){
+      |                   ^
+1 warning generated.
+Passed in 0.5 seconds
+
+Running c++ -O3 -std=c++17 -Wall -Wextra -fno-fast-math -ffp-contract=off -fPIC -shared tetrad/scanner.cpp -o tetrad/determinants.so
+Passed in 0.2 seconds
+
+Running c++ -O3 -std=c++17 -Wall -Wextra -fno-fast-math -ffp-contract=off boundary/grid.cpp -o boundary/grid
+Passed in 0.4 seconds
+
+Running python3 -m unittest -v test_robust_potts test_graph_only test_tree_bounds test_extension test_three_positive test_coloring test_disassortative test_frames test_symmetric test_hybrid test_tilted test_cascade test_tetrad test_boundary
+test_depth_two_by_enumeration (test_robust_potts.PostprocessingTests.test_depth_two_by_enumeration) ... ok
+test_deterministic_rounding (test_robust_potts.PostprocessingTests.test_deterministic_rounding) ... ok
+test_distance_rule (test_robust_potts.PostprocessingTests.test_distance_rule) ... ok
+test_kernel (test_robust_potts.PostprocessingTests.test_kernel) ... ok
+test_orientation (test_robust_potts.PostprocessingTests.test_orientation) ... ok
+test_pairs (test_robust_potts.PostprocessingTests.test_pairs) ... ok
+test_parameter_inversion (test_robust_potts.PostprocessingTests.test_parameter_inversion) ... ok
+test_scalar_calibration (test_robust_potts.PostprocessingTests.test_scalar_calibration) ... ok
+test_scalar_moments (test_robust_potts.PostprocessingTests.test_scalar_moments) ... ok
+test_scalar_procedure (test_robust_potts.PostprocessingTests.test_scalar_procedure) ... ok
+test_trim_vertex_edits (test_robust_potts.PostprocessingTests.test_trim_vertex_edits) ... ok
+test_triples (test_robust_potts.PostprocessingTests.test_triples) ... ok
+test_whole_procedure (test_robust_potts.PostprocessingTests.test_whole_procedure) ... ok
+test_Hessian_form (test_graph_only.GraphOnlyTests.test_Hessian_form) ... ok
+test_center_and_cutoff (test_graph_only.GraphOnlyTests.test_center_and_cutoff) ... ok
+test_polynomials (test_graph_only.GraphOnlyTests.test_polynomials) ... ok
+test_selection (test_graph_only.GraphOnlyTests.test_selection) ... ok
+test_sketch (test_graph_only.GraphOnlyTests.test_sketch) ... ok
+test_smoke_graph_only (test_graph_only.GraphOnlyTests.test_smoke_graph_only) ... ok
+test_walk_counts (test_graph_only.GraphOnlyTests.test_walk_counts) ... ok
+test_walk_to_edge_identity (test_graph_only.GraphOnlyTests.test_walk_to_edge_identity) ... ok
+test_depth_one_coloring (test_tree_bounds.CompiledChannelTests.test_depth_one_coloring) ... ok
+test_gap_and_curvature (test_tree_bounds.CompiledChannelTests.test_gap_and_curvature) ... ok
+test_noiseless (test_tree_bounds.CompiledChannelTests.test_noiseless) ... ok
+test_tiny_exact_products (test_tree_bounds.CompiledChannelTests.test_tiny_exact_products) ... ok
+test_hard_and_soft_moments (test_tree_bounds.TreeArithmeticTests.test_hard_and_soft_moments) ... ok
+test_poisson_subprobabilities (test_tree_bounds.TreeArithmeticTests.test_poisson_subprobabilities) ... ok
+test_coverage (test_extension.FieldTests.test_coverage) ... ok
+test_integer_matrix_check (test_extension.FieldTests.test_integer_matrix_check) ... ok
+test_polynomial_rejection (test_extension.FieldTests.test_polynomial_rejection) ... ok
+test_three_four_five_direct_substitution (test_extension.FieldTests.test_three_four_five_direct_substitution) ... ok
+test_variable_alphabet (test_extension.FieldTests.test_variable_alphabet) ... ok
+test_all_columns (test_three_positive.TestPositive.test_all_columns) ... ok
+test_proof_inputs (test_three_positive.TestPositive.test_proof_inputs) ... ok
+test_scalar_rejections (test_three_positive.TestPositive.test_scalar_rejections) ... ok
+test_tangent_bounds (test_three_positive.TestPositive.test_tangent_bounds) ... ok
+test_charts_and_hessians (test_coloring.TestColoring.test_charts_and_hessians) ... seeds 889 tiles 9 rows 3249 dim 55
+nodes 18 norm 187417.51924511656 Lebesgue 2.969013039477053 product 1.5135444392249708e-11
+9 tiles, 110 columns. 0.050 s
+nodes 55 intervals 3 seeds 1137 ctrl 3249
+tile 1 0.028 s
+9 tiles, 441 columns. 0.215 s
+ok
+test_exponential_identity (test_coloring.TestColoring.test_exponential_identity) ... ok
+test_scalar_control (test_coloring.TestColoring.test_scalar_control) ... nodes 12 norm 2938.9962581419427 Lebesgue 2.8206945031780095 product 6.837355655624409e-08
+ok
+test_slope_correction (test_coloring.TestColoring.test_slope_correction) ... ok
+test_small_moment_expansion (test_coloring.TestColoring.test_small_moment_expansion) ... ok
+test_directional_moments (test_disassortative.TestDisassortative.test_directional_moments) ... rule 21 norm 1457230.2720287242 Lebesgue 3.01338456091134 product 2.383112315230308e-13
+9 tiles 0.072 seconds
+9 tiles 0.183 seconds
+9 tiles 0.043 seconds
+9 tiles 0.236 seconds
+ok
+test_sectors (test_disassortative.TestDisassortative.test_sectors) ... ok
+test_conditional_grams (test_frames.TestFrames.test_conditional_grams) ... ok
+test_directed_votes (test_frames.TestFrames.test_directed_votes) ... ok
+test_affine_minimum_right_endpoint (test_symmetric.TestSymmetric.test_affine_minimum_right_endpoint) ... ok
+test_count_moment (test_symmetric.TestSymmetric.test_count_moment) ... ok
+test_fisher_comparison (test_symmetric.TestSymmetric.test_fisher_comparison) ... ok
+test_integer_slacks (test_symmetric.TestSymmetric.test_integer_slacks) ... ok
+test_lifted_matrix (test_symmetric.TestSymmetric.test_lifted_matrix) ... ok
+test_quadrature (test_symmetric.TestSymmetric.test_quadrature) ... ok
+test_shift_and_linear (test_symmetric.TestSymmetric.test_shift_and_linear) ... ok
+test_bernstein (test_hybrid.MixedTests.test_bernstein) ... ok
+test_integer_mix (test_hybrid.MixedTests.test_integer_mix) ... ok
+test_mixed_generator (test_hybrid.MixedTests.test_mixed_generator) ... ok
+test_mixed_integral (test_hybrid.MixedTests.test_mixed_integral) ... ok
+test_rounding_minorant (test_hybrid.MixedTests.test_rounding_minorant) ... ok
+test_tails (test_hybrid.MixedTests.test_tails) ... ok
+test_dual_bounds (test_tilted.TestTilted.test_dual_bounds) ... ok
+test_homogeneous_source (test_tilted.TestTilted.test_homogeneous_source) ... ok
+test_polynomial_and_secant (test_tilted.TestTilted.test_polynomial_and_secant) ... ok
+test_products_at_arbitrary_priors (test_tilted.TestTilted.test_products_at_arbitrary_priors) ... ok
+test_reference (test_tilted.TestTilted.test_reference) ... ok
+test_univariate_substitution (test_tilted.TestTilted.test_univariate_substitution) ... ok
+test_coverage (test_cascade.Five.test_coverage) ... ok
+test_direct_summation (test_cascade.Five.test_direct_summation) ... ok
+test_higher_precision (test_cascade.Five.test_higher_precision) ... ok
+test_majority_identity (test_cascade.Five.test_majority_identity) ... ok
+test_radial (test_cascade.Five.test_radial) ... ok
+test_trace (test_cascade.Five.test_trace) ... ok
+test_two_interpolation_bounds (test_cascade.Five.test_two_interpolation_bounds) ... ok
+test_affine_constraints (test_tetrad.Four.test_affine_constraints) ... ok
+test_complex_pairing (test_tetrad.Four.test_complex_pairing) ... ok
+test_correlation_coverage (test_tetrad.Four.test_correlation_coverage) ... ok
+test_field_table (test_tetrad.Four.test_field_table) ... ok
+test_matrix_scanner (test_tetrad.Four.test_matrix_scanner) ... ok
+test_radial_restriction (test_tetrad.Four.test_radial_restriction) ... ok
+test_scalar_table (test_tetrad.Four.test_scalar_table) ... ok
+test_small_size_and_critical_limit (test_tetrad.Four.test_small_size_and_critical_limit) ... ok
+test_threshold_for_terminal_face (test_tetrad.Four.test_threshold_for_terminal_face) ... ok
+testConstants (test_boundary.CheckBoundary.testConstants) ... ok
+testJets (test_boundary.CheckBoundary.testJets) ... ok
+testMaxima (test_boundary.CheckBoundary.testMaxima) ... ok
+testPropagation (test_boundary.CheckBoundary.testPropagation) ... Initial contradiction bound < -0.5314704215463805
+Bulk contradiction on 74 intervals using 755 supports and 412 steps
+Orders and numbers of supports [(0, 755), (2, 28), (4, 113), (6, 1)]
+ok
+testRadial (test_boundary.CheckBoundary.testRadial) ... ok
+testRegular (test_boundary.CheckBoundary.testRegular) ... ok
+
+----------------------------------------------------------------------
+Ran 86 tests in 22.428s
+
+OK
+Passed in 22.7 seconds
+
+Running python3 check_outliers.py
+Truncated path identity passed.
+Passed in 0.2 seconds
+
+Running python3 example_sbm.py
+q=3   d=14   lambda=0.74   vertices=12000   edges=84075
+  relative invariant-space residual 6.17e-15
+  30 edge edits   squared subspace error 0.00162
+  direct one-shot accuracy 0.9387
+  fitted parameters d=14.012  lambda=0.7417
+  clean    depth 4   accuracy 0.9988   chance 0.3333   alpha 1.003
+  edited   depth 4   accuracy 0.9988   chance 0.3333   alpha 1.003
+  plug-in   depth 4   accuracy 0.9988   chance 0.3333   alpha 1.001
+q=4   d=18   lambda=0.77   vertices=12000   edges=108132
+  relative invariant-space residual 2.4e-15
+  30 edge edits   squared subspace error 0.00174
+  direct one-shot accuracy 0.9458
+  fitted parameters d=18.022  lambda=0.7684
+  clean    depth 4   accuracy 0.9999   chance 0.2500   alpha 0.998
+  edited   depth 4   accuracy 0.9999   chance 0.2500   alpha 0.998
+  plug-in   depth 4   accuracy 0.9999   chance 0.2500   alpha 1.001
+q=3   d=27   lambda=-0.5   vertices=12000   edges=161957
+  relative invariant-space residual 2.48e-14
+  30 edge edits   squared subspace error 0.00086
+  direct one-shot accuracy 0.9353
+  fitted parameters d=26.993  lambda=-0.4999
+  clean    depth 4   accuracy 1.0000   chance 0.3333   alpha 1.001
+  edited   depth 4   accuracy 1.0000   chance 0.3333   alpha 1.001
+  plug-in   depth 4   accuracy 1.0000   chance 0.3333   alpha 1.001
+q=3   d=8   lambda=0.5   vertices=12000   edges=48014
+  relative invariant-space residual 4.16e-05
+  30 edge edits   squared subspace error 0.00432
+  direct one-shot accuracy 0.7153
+  fitted parameters d=8.002  lambda=0.4989
+  clean    depth 3   accuracy 0.7967   chance 0.3333   alpha 0.976
+  edited   depth 3   accuracy 0.7945   chance 0.3333   alpha 0.979
+  plug-in   depth 3   accuracy 0.7947   chance 0.3333   alpha 0.983
+scalar score   q=3   d=14   lambda=0.74   vertices=12000
+  clean frame residual 3.26e-15   edits 30   squared sine error 0.00133
+  nodes [-0.5955  0.0056  0.6365]   determinant 0.008219   theta 0.0625   accuracy 0.9983
+Passed in 3.2 seconds
+
+Running python3 example_graph_only.py
+q=3, n=2000, d=12.0, lambda=0.7, edited edges=100
+Eigenvalues of fitted quadratic form [-0.5038 -0.4163]
+Accuracy after best permutation 0.9945, chance 0.3333
+Passed in 2.7 seconds
+
+All requested checks passed.

@@ -1,0 +1,21 @@
+Channel bands 18 cells 203
+Passed scalar and coverage checks
+Moment certificates {'boxes': 166578, 'accepted': 83294, 'weighted': 44569, 'radial': 83294} largest ratio at most 999998997 / 1000000000
+Fields through 1/10 cumulative matrices 19369056 seconds 8.3
+Fields through 1/5 cumulative matrices 35971104 seconds 16.7
+Fields through 3/10 cumulative matrices 55340160 seconds 25.3
+Fields through 2/5 cumulative matrices 74709216 seconds 34.0
+Fields through 1/2 cumulative matrices 96845280 seconds 42.8
+Fields through 3/5 cumulative matrices 118981344 seconds 51.5
+Fields through 13/20 cumulative matrices 141117408 seconds 60.4
+Fields through 7/10 cumulative matrices 166020480 seconds 69.4
+Fields through 3/4 cumulative matrices 190923552 seconds 78.4
+Fields through 4/5 cumulative matrices 237296472 seconds 91.8
+Fields through 17/20 cumulative matrices 287885112 seconds 103.9
+Fields through 9/10 cumulative matrices 346905192 seconds 116.0
+Fields through 37/40 cumulative matrices 391177320 seconds 125.5
+Fields through 189/200 cumulative matrices 438216456 seconds 134.9
+Fields through 24/25 cumulative matrices 482488584 seconds 144.3
+Fields through 97/100 cumulative matrices 526760712 seconds 153.5
+Fields through 197/200 cumulative matrices 571032840 seconds 162.2
+Fields through 1 cumulative matrices 613007784 seconds 168.7

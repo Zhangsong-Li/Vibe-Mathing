@@ -1,0 +1,5 @@
+B 1 1.0 exact (1) + (0) sqrt(226)
+B 2 0.0 exact (0) + (0) sqrt(226)
+B 3 0.0 exact (0) + (0) sqrt(226)
+B 4 -0.0732032529414644 exact (12488/48735) + (-356/16245) sqrt(226)
+Verified exact quartic coefficient, negative sign and centering identities.

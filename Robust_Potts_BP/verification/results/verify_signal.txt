@@ -1,0 +1,3 @@
+{'analytic': 375, 'Hellinger': 2026, 'Hellinger after plurality': 245, 'plurality': 110, 'erasure': 219}
+certified boxes: 2975 max depth: 11
+minimum margin in units of 2^-80: 7072257196454243598

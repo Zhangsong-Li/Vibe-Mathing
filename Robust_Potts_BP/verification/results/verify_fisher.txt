@@ -1,0 +1,6 @@
+initial 4
+initial h 1
+5 9999/10000 1 Counter({'H': 1}) steps 56 calls 299
+6 41/50 1 Counter({'E': 82, 'H': 18}) steps 30 calls 14966
+7 13/20 49/50 Counter({'E': 42, 'H': 3}) steps 21 calls 18285
+8 49/100 31/50 Counter({'E': 27}) steps 13 calls 19517

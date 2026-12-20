@@ -1,0 +1,39 @@
+PASS q >= 5, k = 32, D_a(0), D_b(0) > 1/200
+PASS q >= 5, b > 0.55 and h_* < 0.16
+PASS q >= 5, both increments positive
+PASS q >= 28, k = 8, D_a(0), D_b(0) > 1/200
+PASS q >= 28, b > 0.55 and h_* < 0.16
+PASS q >= 28, both increments positive
+PASS unscaled slack > h^2/300
+PASS negative, q = 3
+PASS negative, q = 4
+PASS positive, power improvement >= 0.11
+PASS j <= 4, q = 3
+PASS j <= 4, q = 4
+PASS minimum of j_* >= 100
+PASS F(4/5)/(wu) > 36/25 at s_0 = 3/2
+PASS F(4/5)/(wu) > 52/25 at s_0 = 9/8
+PASS F(4/5)/(wu) > 12/5 at s_0 = 51/50
+PASS tangent coefficient gives 0.5/u
+PASS tangent factor
+PASS row 1, bracket and slope
+PASS row 1, supremum < 0.63
+PASS row 2, bracket and slope
+PASS row 2, supremum < 0.89
+PASS row 3, bracket and slope
+PASS row 3, supremum < 0.996
+PASS row 4, bracket and slope
+PASS row 4, supremum < 0.90
+PASS u = 1, A < 0.17 and mu A < 17/20
+PASS u = 4/3, A < 0.17 and mu A < 1/2
+PASS small y tail
+PASS large y tail
+PASS entropy totals
+PASS q = 21 quadratic estimate
+PASS q = 21 bootstrap at 18/25
+PASS q = 21 bootstrap at 9/10
+PASS beta = 0 endpoint
+PASS beta = 0.6 endpoint
+PASS four-coloring, 2.17 <= T <= 2.25
+PASS four-coloring, T >= 2.25
+All article endpoint checks passed.

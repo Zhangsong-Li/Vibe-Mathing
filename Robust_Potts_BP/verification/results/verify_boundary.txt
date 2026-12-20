@@ -1,0 +1,14 @@
+nodes 18 norm 187417.51924511656 Lebesgue 2.969013039477053 product 1.5135444392249708e-11
+Initial contradiction bound < -0.5314704215463805
+Bulk contradiction on 74 intervals using 755 supports and 412 steps
+Orders and numbers of supports [(0, 755), (2, 28), (4, 113), (6, 1)]
+Radial controls 41154
+Regular controls 27436 seconds 0.2
+Regular controls 5514636 seconds 22.5
+Regular controls 11001836 seconds 44.6
+Regular controls 16489036 seconds 66.8
+Regular controls 21976236 seconds 88.9
+Regular controls 27463436 seconds 111.0
+Regular controls 32950636 seconds 133.1
+Regular controls 33691408 seconds 136.0
+Four-coloring passed 33732562 controls in 155.1 seconds

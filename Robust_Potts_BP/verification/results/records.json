@@ -1,0 +1,254 @@
+[
+  {
+    "program": "python3 run_checks.py --build --examples",
+    "reference": "Code",
+    "description": "C++ builds, 86 unit tests, outlier identity and both examples",
+    "transcript": "build-and-examples.txt",
+    "sha256": "2b642a96fc2dff4a4e9148113ed5b05ccd14a4e2603e1368788b87e0e9756720",
+    "source": "release",
+    "status": "passed"
+  },
+  {
+    "program": "python3 check_coefficients.py",
+    "reference": "9, 14",
+    "description": "Small-posterior expansion",
+    "transcript": "check_coefficients.txt",
+    "sha256": "4faa1123fe03c20fcbe4bbe826d3336ae96476e510c71db1ecdb0cc87f5f4ca9",
+    "source": "release",
+    "status": "passed"
+  },
+  {
+    "program": "python3 verify_quartic.py",
+    "reference": "14",
+    "description": "Four-state quartic term",
+    "transcript": "verify_quartic.txt",
+    "sha256": "3bd7b5c54c35f557e0fc2eb70364956dbab1cdd2fd99d7f440a95fc1cc8ab6f8",
+    "source": "release",
+    "status": "passed"
+  },
+  {
+    "program": "python3 verify_gaussian.py",
+    "reference": "A",
+    "description": "Gaussian slope",
+    "transcript": "verify_gaussian.txt",
+    "sha256": "67984d8f4d0fe72208edfe345cf78ecd02bf727615536485d510697c8e9d4f28",
+    "source": "release",
+    "status": "passed"
+  },
+  {
+    "program": "python3 verify_three.py",
+    "reference": "B",
+    "description": "Three-state two-observation polynomial",
+    "transcript": "verify_three.txt",
+    "sha256": "4febb2fd5263e43e84fb6c10710036b220a84f258450db211bea29a3e1464686",
+    "source": "release",
+    "status": "passed"
+  },
+  {
+    "program": "python3 verify_signal.py",
+    "reference": "C",
+    "description": "High-signal inequalities",
+    "transcript": "verify_signal.txt",
+    "sha256": "8fc8d1e5498ba0047361c43b972e5c3e06ca64d6256796684c4710bda6d95a7f",
+    "source": "release",
+    "status": "passed"
+  },
+  {
+    "program": "python3 verify_curvature.py",
+    "reference": "D",
+    "description": "Curvature bounds",
+    "transcript": "verify_curvature.txt",
+    "sha256": "b9c20d49393c324ceff94722e8708c1b6fdf9ce3beab8c811f2147a855d0b9d1",
+    "source": "release",
+    "status": "passed"
+  },
+  {
+    "program": "python3 verify_counts.py",
+    "reference": "D",
+    "description": "Count estimates",
+    "transcript": "verify_counts.txt",
+    "sha256": "b32ec98c1d30355951d57a9343a964f5a7e8d4eee10c70cfc25d06e98621521e",
+    "source": "release",
+    "status": "passed"
+  },
+  {
+    "program": "python3 verify_features.py",
+    "reference": "D",
+    "description": "Polynomial witnesses",
+    "transcript": "verify_features.txt",
+    "sha256": "e8df15291e8d81bf013986b729d42b13892d78e026e126136e1dcf6163d91b5d",
+    "source": "earlier full run",
+    "status": "passed"
+  },
+  {
+    "program": "python3 verify_negative.py",
+    "reference": "D",
+    "description": "Negative-channel witnesses",
+    "transcript": "verify_negative.txt",
+    "sha256": "cb86b4aa885070d85dd1dae0bee30182fa4932eb8cec7332b806abf98f8ef87b",
+    "source": "earlier full run",
+    "status": "passed"
+  },
+  {
+    "program": "python3 verify_trees.py",
+    "reference": "G",
+    "description": "Finite tree bounds",
+    "transcript": "verify_trees.txt",
+    "sha256": "4a89afdc6246bbba7e4d03c63f685ef25ccbbd21f6e3e88c2a2600dc5c828a78",
+    "source": "earlier full run",
+    "status": "passed"
+  },
+  {
+    "program": "python3 verify_extension.py",
+    "reference": "H",
+    "description": "Signal interval [3/2, 8/5]",
+    "transcript": "verify_extension.txt",
+    "sha256": "3fcd184ac71c271798b7a4220a183f0a529da50b6235dd572e4af6dac3fbfda3",
+    "source": "earlier full run",
+    "status": "passed"
+  },
+  {
+    "program": "python3 verify_three_positive.py",
+    "reference": "I",
+    "description": "Three states, positive",
+    "transcript": "verify_three_positive.txt",
+    "sha256": "d57251a18980000c57bd4111a187f3cc1a0248cd30a68527c0ed531b87ad93e7",
+    "source": "earlier full run",
+    "status": "passed"
+  },
+  {
+    "program": "python3 verify_three_coloring.py",
+    "reference": "J",
+    "description": "Three-coloring",
+    "transcript": "verify_three_coloring.txt",
+    "sha256": "966015f4b14829f9de410397c495a18048bf82b70a35c88419b141890da5cd33",
+    "source": "earlier full run",
+    "status": "passed"
+  },
+  {
+    "program": "python3 verify_plurality.py",
+    "reference": "L",
+    "description": "Plurality bounds",
+    "transcript": "verify_plurality.txt",
+    "sha256": "224af3f073f9d6e895323769de9db8a3d7ae93091c8a471a8da7b732f23e858e",
+    "source": "release",
+    "status": "passed"
+  },
+  {
+    "program": "python3 verify_three_negative.py",
+    "reference": "K",
+    "description": "Three states, negative",
+    "transcript": "verify_three_negative.txt",
+    "sha256": "9217ff58a6fb802d7acb2bf297672ede4ad7c0dbcf3ebb52886b8cadbd5591ec",
+    "source": "earlier full run",
+    "status": "passed"
+  },
+  {
+    "program": "python3 verify_augmented.py",
+    "reference": "M",
+    "description": "Augmented estimators",
+    "transcript": "verify_augmented.txt",
+    "sha256": "3e4504a4881e9e1dedb1c185b0ba2fda285d5e9c1f2c0e3e0d77937a51872628",
+    "source": "release",
+    "status": "passed"
+  },
+  {
+    "program": "python3 verify_symmetric.py",
+    "reference": "N",
+    "description": "Symmetric polynomial bounds",
+    "transcript": "verify_symmetric.txt",
+    "sha256": "63e64fc48dda6bb6e57f4013f1e98626e309ca1ffbc8599a2bd256bec4bbecde",
+    "source": "release",
+    "status": "passed"
+  },
+  {
+    "program": "python3 verify_poisson.py",
+    "reference": "O",
+    "description": "Poisson comparison",
+    "transcript": "verify_poisson.txt",
+    "sha256": "9c8285ddc32fea8ca054c111a30ca586a7f7885650732ade33d99c9941600cf2",
+    "source": "release",
+    "status": "passed"
+  },
+  {
+    "program": "python3 verify_fisher.py",
+    "reference": "P",
+    "description": "Fisher comparison",
+    "transcript": "verify_fisher.txt",
+    "sha256": "1fbe6936f16fefac2b2bac85f339c2110a3581118264d4bc3496872d65f38fcc",
+    "source": "release",
+    "status": "passed"
+  },
+  {
+    "program": "python3 verify_hybrid.py",
+    "reference": "Q",
+    "description": "Seven and eight states, negative",
+    "transcript": "verify_hybrid.txt",
+    "sha256": "921235392256cbbf6c9fbf3c33baf87e2f570e884666b25ee08db72937a086db",
+    "source": "release",
+    "status": "passed"
+  },
+  {
+    "program": "python3 verify_tilted.py",
+    "reference": "R",
+    "description": "Six states, negative",
+    "transcript": "verify_tilted.txt",
+    "sha256": "aa88377125b03e8c5f60c74bc9753d0f16c8e407487d25320d7feff579f0fdb4",
+    "source": "release",
+    "status": "passed"
+  },
+  {
+    "program": "python3 verify_cascade.py",
+    "reference": "S",
+    "description": "Five states, negative",
+    "transcript": "verify_cascade.txt",
+    "sha256": "840a449510b27a9e6b9ae7f173e798891e3119984519d11568678037949e8f8c",
+    "source": "release",
+    "status": "passed"
+  },
+  {
+    "program": "python3 verify_four_positive.py",
+    "reference": "T",
+    "description": "Four states, positive",
+    "transcript": "verify_four_positive.txt",
+    "sha256": "2e162db2b0a90cc89fca575ab7a10663e83f4d184a4beccf8135df09d4016cdf",
+    "source": "four-state positive",
+    "status": "passed"
+  },
+  {
+    "program": "python3 verify_boundary.py",
+    "reference": "U–V",
+    "description": "Four-coloring and its one-sided neighborhood",
+    "transcript": "verify_boundary.txt",
+    "sha256": "f14a4878c827b8f264138fddc79f122f9a80f0cdca0f90ac265e9e5537227ae2",
+    "source": "release",
+    "status": "passed"
+  },
+  {
+    "program": "./frames/cells",
+    "reference": "L",
+    "description": "Rectangle checks for q ≥ 96",
+    "transcript": "frames-cells.txt",
+    "sha256": "7b227b127ed676b97e595fd9ad1729944056e0eaf098a389514d14383ff64eee",
+    "source": "earlier full run",
+    "status": "passed"
+  },
+  {
+    "program": "./augmented/cells",
+    "reference": "M",
+    "description": "Rectangle checks down to q = 35",
+    "transcript": "augmented-cells.txt",
+    "sha256": "8f936e52ac39d2cad448a1f1e00c82ffa0c558e0a6e847c4ea87e4263d201b49",
+    "source": "earlier full run",
+    "status": "passed"
+  },
+  {
+    "program": "python3 verify_article_constants.py",
+    "reference": "Article §§6, 7, 9",
+    "description": "Rational endpoint checks in the article",
+    "transcript": "article-constants.txt",
+    "sha256": "b52264521026774b90ec8ba234d66cf3907d9053273a3112a288c3054f9b0380",
+    "source": "release",
+    "status": "passed"
+  }
+]

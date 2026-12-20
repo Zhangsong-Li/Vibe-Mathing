@@ -1,0 +1,6 @@
+Curvature boxes [3345, 2804, 248, 160, 58]
+discrete through 8/5 2 {'boxes': 17342, 'accepted': 8704, 'weighted': 2291, 'radial': 8567}
+all through 8/5 2 {'boxes': 61954, 'accepted': 31012, 'weighted': 15916, 'radial': 8567}
+discrete through 2 4 {'boxes': 62732, 'accepted': 31434, 'weighted': 15927, 'radial': 8966}
+all through 2 4 {'boxes': 64096, 'accepted': 32118, 'weighted': 16062, 'radial': 8966}
+largest certified ratio at most 999998967 / 1000000000

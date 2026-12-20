@@ -1,0 +1,7 @@
+q=3, d=4.8, lambda=-1/2, interval [0.8618145, 0.8636387], test Hellinger
+d Z upper bound 0.997451942
+q=3, d=3, lambda=0.7, interval [0.7305755, 0.7340674], test entropy
+q=3, d=2, lambda=0.8, interval [0.6356284, 0.6427562], test entropy
+q=4, d=2.5, lambda=0.72, interval [0.6137969, 0.6351787], test entropy
+q=5, d=2.5, lambda=0.72, interval [0.5921742, 0.6482505], test entropy
+q=3, d=2, lambda=0.75, interval [0.5208375, 0.5470536], test None

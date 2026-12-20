@@ -1,0 +1,36 @@
+Checking plurality
+compact boxes 669 max updates 32
+seed boxes 42 max updates 19
+Checking negative
+three-color negative boxes {'entropy': 152, 'Hellinger': 8}
+Checking outer
+remaining fixed alphabets through 11
+{'boxes': 20602, 'accepted': 10322, 'weighted': 6382, 'radial': 10101} largest ratio at most 999998893 / 1000000000
+Checking variable
+reciprocal interval 1/1024 1/11 channel 0 1/8
+{'boxes': 726, 'accepted': 364, 'weighted': 50, 'radial': 364} largest ratio at most 999874140 / 1000000000
+reciprocal interval 0 1/1024 channel 1/1024 1/8
+{'boxes': 754, 'accepted': 379, 'weighted': 50, 'radial': 379} largest ratio at most 999874140 / 1000000000
+reciprocal interval 0 1/11 channel 1/8 3/4
+{'boxes': 20364, 'accepted': 10185, 'weighted': 7322, 'radial': 10185} largest ratio at most 999998468 / 1000000000
+reciprocal interval 0 1/11 channel 3/4 9/10
+{'boxes': 25484, 'accepted': 12738, 'weighted': 9106, 'radial': 12738, 'entropy': 8} largest ratio at most 999998866 / 1000000000
+Checking moment3
+moment tests, q = 3
+{'boxes': 36362, 'accepted': 7461, 'weighted': 4544, 'radial': 7461, 'geometric': 10357, 'entropy': 382} largest ratio at most 999998962 / 1000000000
+Checking moment4
+moment tests, q = 4
+{'boxes': 8972, 'accepted': 4238, 'weighted': 2753, 'radial': 4238, 'geometric': 288} largest ratio at most 999998849 / 1000000000
+Checking moment5
+moment tests, q = 5
+{'boxes': 5108, 'accepted': 2581, 'weighted': 613, 'radial': 2581} largest ratio at most 999998519 / 1000000000
+Checking fields
+field through 3 -3/40 checks 100872
+field through 4 -9/200 checks 1202412
+field through 4 7/200 checks 2004156
+field through 4 3/20 checks 3389934
+field through 4 2/5 checks 5902518
+field through 5 17/100 checks 4046130
+field through 5 27/100 checks 17717214
+field intervals {3: 19, 4: 40, 5: 27} matrix tests {3: 145344, 4: 5902518, 5: 26348160}
+Passed requested Appendix H checks

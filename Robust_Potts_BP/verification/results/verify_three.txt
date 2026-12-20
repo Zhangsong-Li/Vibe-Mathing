@@ -1,0 +1,3 @@
+v   bidegree (11, 11)   positive coefficients 5521   negative coefficients 0
+H   bidegree (24, 24)   positive coefficients 100558   negative coefficients 0
+Both polynomial certificates passed.

@@ -1,0 +1,499 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.02in,top=1.05in,bottom=1.04in,headheight=15pt,headsep=21pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{iftex}
+\ifXeTeX
+  \usepackage[no-math]{fontspec}
+  \IfFontExistsTF{Palatino}{\setmainfont{Palatino}[Scale=0.97]}{}
+  \IfFontExistsTF{Menlo}{\setmonofont{Menlo}[Scale=0.89]}{}
+  \IfFontExistsTF{Avenir Next}{\setsansfont{Avenir Next}[Scale=0.96,BoldFont={Avenir Next Demi Bold}]}{}
+\fi
+\usepackage{microtype,xcolor,booktabs,enumitem,fancyhdr}
+\usepackage[hyphens]{url}
+\usepackage[unicode,colorlinks=true]{hyperref}
+\definecolor{ink}{HTML}{142E4A}
+\definecolor{accent}{HTML}{08695F}
+\definecolor{slate}{HTML}{435973}
+\hypersetup{linkcolor=accent,citecolor=accent,urlcolor=accent,
+  pdftitle={Robust BP for symmetric block models with q communities},
+  pdfauthor={Research note},pdfsubject={A q-community extension of Theorem 4.2}}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.35pt}
+\fancyhead[L]{\sffamily\small\color{slate}Symmetric stochastic block models}
+\fancyhead[R]{\sffamily\small\color{slate}Robust belief propagation}
+\fancyfoot[L]{\sffamily\small\color{slate}Short proof\quad / \quad December 2026}
+\fancyfoot[R]{\sffamily\small\color{ink}\thepage}
+\fancypagestyle{opening}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\setlength{\parindent}{1.35em}
+\setlength{\parskip}{1.2pt}
+\setlength{\emergencystretch}{1.5em}
+\setlist{itemsep=2.8pt,topsep=4pt,leftmargin=1.65em}
+\raggedbottom
+\allowdisplaybreaks[2]
+\newtheoremstyle{notethm}{8pt}{6pt}{\itshape}{}{\color{ink}\bfseries}{.}{.55em}{}
+\theoremstyle{notethm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\sig}{\sigma^\star}
+\newcommand{\Sh}{\widehat\sigma}
+\newcommand{\OP}{\mathrm{OPT}}
+\newcommand{\acc}{\operatorname{acc}}
+\newcommand{\ov}{\operatorname{ov}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\ran}{\operatorname{ran}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\Pois}{\operatorname{Pois}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\Frob}{\mathrm{F}}
+\newcommand{\de}{\vec E}
+\newcommand{\T}{\mathcal T}
+\newcommand{\Bp}{\mathcal B}
+\newcommand{\F}{\mathcal F}
+\newcommand{\Sg}{\mathcal S}
+\newcommand{\bigs}{S}
+\newcommand{\snr}{\rho}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\sm}{\mathfrak S}
+\newcommand{\wt}{\widetilde}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\pord}{\preceq}
+\newcommand{\sord}{\succeq}
+\newcommand{\st}{\colon}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\oo}{o_{\mathbb P}(1)}
+\newcommand{\cl}{\operatorname{clip}}
+\newcommand{\cmark}[1]{\textcolor{accent}{\textbf{#1}}}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-2.1ex \@plus -.6ex \@minus -.2ex}{1.1ex \@plus .2ex}{\normalfont\Large\sffamily\bfseries\color{ink}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-1.7ex \@plus -.5ex \@minus -.2ex}{.6ex \@plus .2ex}{\normalfont\large\sffamily\bfseries\color{ink}}}
+\makeatother
+\begin{document}
+\thispagestyle{opening}
+\noindent{\sffamily\small\bfseries\color{accent}SHORT PROOF\qquad / \qquad COMMUNITY DETECTION}\par
+\vspace{9pt}
+\noindent{\sffamily\bfseries\color{ink}\fontsize{23}{27}\selectfont
+Robust BP for symmetric block models\\ with three or more communities\par}
+\vspace{7pt}
+\noindent{\large An analogue of Theorem 4.2 of
+\href{https://arxiv.org/abs/2611.25157v1}{Hopkins, Hua, Mohanty, Rajaraman and Steurer}}\par
+\vspace{4pt}
+\noindent\textcolor{slate}{\rule{\linewidth}{.5pt}}\par
+\vspace{4pt}
+
+\noindent
+The binary initialization has an unknown sign. With \(q\) communities the
+signal has dimension \(r=q-1\), and an orthonormal basis has an unknown
+rotation or reflection. We recover the color directions from three
+distinct outgoing branches at a time. This gives a robust linear-time
+postprocessor above Kesten--Stigum. The comparison with optimal clean
+recovery depends on a second question about tree reconstruction.
+
+\section{The statement}
+Draw independent uniform colors \(\sigma_v\in[q]\) and independent
+edges given the colors, with fixed parameters
+\[
+ p_{ij}=\frac dn(1+\lambda(q\one_{i=j}-1)),\qquad
+ -1/r\le\lambda<1,\qquad \rho=d\lambda^2>1.
+\]
+On the clean graph \(G\), let \((Bz)_{u\to v}=\sum_{w\sim v,\,w\ne u}z_{v\to w}\).
+Let \(P\) be the orthogonal projector onto the real right invariant
+space for the \(r\) eigenvalues of \(B\) near \(d\lambda\). Use zero padding
+on ordered pairs absent from a graph. Write
+\(\acc=\max_{\pi\in\sm_q}n^{-1}\sum_v\one_{\Sh_v=\pi(\sigma_v)}\).
+The normalized overlap \((q\acc-1)/r\) gives the binary absolute overlap at \(q=2\).
+
+Broadcast a uniform color on a Poisson(\(d\)) tree through
+\(K_\lambda=\lambda I+(1-\lambda)\one\one^\top/q\). Let \(A_t(\theta)\) be
+Bayes root accuracy given the tree and independent \(K_\theta\) reports
+of generation \(t\), including extinct trees. Put
+\[
+ \gamma=1-1/\rho,\qquad
+ A_-=\lim_t A_t(\gamma),\qquad A_+=\lim_t A_t(1).
+\]
+\begin{theorem}
+For each \(\epsilon>0\) there are a fixed depth \(t\) and \(\eta>0\)
+such that with high probability over \((G,\sigma)\), simultaneously for every
+graph \(G'\) and frame \(Y\in\R^{\de(G')\times r}\) satisfying
+\[
+ |E(G')\triangle E(G)|\le\eta n,\qquad
+ Y^\top Y=I_r,\qquad \|(I-P)Y\|_{\Frob}^2\le\eta ,
+\]
+the algorithm on page 2, given \((G',Y)\), satisfies
+\(\E_{\rm alg}\acc\ge A_--\epsilon\) in \(O_{q,d,\lambda,\epsilon}(n)\)
+arithmetic operations. Also \(A_-\ge1-r/(q\rho)\). Whenever
+\(A_-=A_+\), this gives \(\OP-\epsilon\) for the clean Bayes optimum.
+\end{theorem}
+
+\noindent
+The frame condition becomes squared correlation at least \(1-\eta\)
+when \(r=1\). The clean projector only specifies the hypothesis.
+Pages 3--5 prove the theorem. Page 6 gives a sufficient condition for
+optimality requiring no computer-assisted inequalities.
+
+\paragraph{Why the replacement matters.}
+For \(q=3\), projecting the three corners of an equilateral triangle
+on the line through one corner sends the other two to the same point.
+A direction close to that line loses their distinction under a small
+adversarial perturbation. This is an obstruction for a fixed rank
+in the local class studied in Section 7 of the longer note. It leaves
+open the use of a deliberately chosen scalar projection, which can
+separate every pair.
+
+\newpage
+\section{An explicit initialization and update}
+Let \(v_i=\sqrt{q/r}\,(e_i-\one/q)\) in \(\one^\perp\simeq\R^r\).
+These unit vectors satisfy \(v_i^\top v_j=(q\one_{i=j}-1)/r\)
+and \(q^{-1}\sum_i v_i v_i^\top=I_r/r\). Set \(S=1/\gamma,\ R=2S\),
+and let \(C_R\) be Euclidean projection onto the radius-\(R\) ball.
+
+\paragraph{1. Scale and clip.}
+For every directed edge \(e=u\to v\) of \(G'\), regard the row as a column and form
+\[
+ z_e=\sqrt{dnS/r}\,Y_e,\qquad h_{uv}=C_R(z_e).
+\]
+\paragraph{2. Fit a simplex.}
+At each \(u\) of degree at least three, average
+\(h_{uw_1}\otimes h_{uw_2}\otimes h_{uw_3}\) over distinct ordered neighbors.
+Use zero for smaller degrees. Average the results over all \(n\) vertices
+and multiply by \(\sgn(\lambda)\), obtaining \(\widehat T\).
+Write \(T_0=q^{-1}\sum_i v_i^{\otimes3}\) and
+\(b=\Pp(\Pois(d)\ge3)|\lambda|^3\).
+Choose \((\widehat\alpha,\widehat O)\) minimizing
+\[
+ \|\widehat T-b a^3 U^{\otimes3}T_0\|_{\Frob}
+ \qquad\text{on a fixed \(\delta\)-net of }[1/2,3/2]\times O(r).
+\]
+The mesh is chosen small depending on the target error.
+Using pairs alone in this step would give a multiple of \(I_r\)
+in the population calculation, invariant under every rotation.
+The triple tensor remembers the simplex up to a permutation.
+\paragraph{3. Round independently, then reverse.}
+Take \(\theta=\gamma/(8r)\). Draw one report \(\tau_e\) per directed edge with
+\[
+ \Pp(\tau_e=j)=\frac{1+(r\theta/\widehat\alpha)
+               v_j^\top\widehat O^\top h_{uv}}q,\qquad
+ m_{v\to u}^{(0)}=(1-\theta)\one/q+\theta e_{\tau_e}.
+\]
+The probabilities sum to one and are at least \(1/(2q)\).
+The score on \(u\to v\) describes \(v\)'s branch with \(u\) excluded.
+It initializes the message \emph{from} \(v\) \emph{to} \(u\).
+
+\paragraph{4. Apply Potts BP.}
+For \(s=1,\ldots,t-1\) use the normalized product
+\[
+ m_{v\to u}^{(s)}(i)\ \propto\
+  \prod_{w\in\partial_{G'} v\setminus\{u\}}
+       \left(1-\lambda+q\lambda m_{w\to v}^{(s-1)}(i)\right).
+\]
+At each \(v\) take the same product over all neighbors for the final update
+and choose a maximizing color. Even at the coloring endpoint, all factors
+are positive. In this convention \(t\) counts the readout.
+
+\paragraph{Cost.}
+If \(s_0=\sum_j h_j\), the ordered triple sum equals
+\[
+ s_0^{\otimes3}
+ -3\,\mathrm{Sym}\!\left(\sum_j h_j^{\otimes2}\otimes s_0\right)
+ +2\sum_j h_j^{\otimes3},
+\]
+where \(\mathrm{Sym}\) averages over permutations of the factors.
+This costs linear time in the degree, as do the leave-one-out products
+using prefix and suffix products. Since \(|E(G')|=O(n)\) and the net
+is fixed, the total cost is linear, including for edited graphs with hubs.
+
+\newpage
+\section{Why the full subspace has a local description}
+For a clean \(e=u\to v\), let \(W_e^{(s)}\) be \((d\lambda)^{-s}\)
+times the sum of color vectors over endpoints of nonbacktracking
+continuations by \(s\) edges after \(e\). Set it to zero off the clean
+edges. For every fixed \(\ell\) there is an orthogonal \(O\) such that,
+uniformly over the inputs on page 1,
+\begin{equation}\label{approx}
+ D_\ell=\left(\frac1{dn}\sum_e\|z_e-O W_e^{(\ell)}\|^2\right)^{1/2}
+ \le\sqrt{2S\eta/r}+\sqrt{S\rho^{-\ell-1}}+\oo .
+\end{equation}
+Here is a proof using \href{https://arxiv.org/pdf/1501.06087}{Bordenave,
+Lelarge and Massouli\'e} (BLM, arXiv version). The simple-eigenvalue
+statement for individual eigenvectors would not justify \eqref{approx}.
+
+Let \(\phi_0=1,\ \phi_j(i)=\sqrt r(v_i)_j\) for \(1\le j\le r\).
+Let \(D=\diag(d,d\lambda,\ldots,d\lambda)\) with entries \(\mu_j\).
+Write \(J\) for edge reversal and put
+\(U_s(:,j)=\mu_j^{-s}B^s(\phi_j(\sigma_{\rm head}))/\sqrt{dn}\).
+For \(L=\lfloor c\log_d n\rfloor,\ c=1/400\), BLM Proposition 20 gives
+\[
+ \|B^L|_{\ran(JU_L)^\perp}\|_{\op}
+ \le(\log n)^C d^{L/2}=o(|d\lambda|^L).
+\]
+Use type proportions \(1/q+O(n^{-1/4})\), and note \(K_\lambda\)
+is primitive, even at \(\lambda=-1/r\). For \(s,t\in\{\ell,L,2L\}\),
+\[
+ U_s^\top U_t=\diag_j\left(\sum_{k=0}^{\min(s,t)}(d/\mu_j^2)^k\right)+\oo,
+ \qquad U_s^\top J U_t=D/d+\oo .
+\]
+Indeed summing outgoing edges at a tree root and dividing by \(d\)
+distinguishes one child, leaving independent Poisson offspring on both
+sides given the endpoint colors. The normalized generation sums are
+martingales. The inner product of increments for coordinates \(i,j\)
+at level \(k\) has expectation \(\one_{i=j}(d/\mu_j^2)^k\) by Poisson
+variance and orthonormality. Reversal uses the two independent sides
+and \(\E[\phi_i(X)\phi_j(X')]=\one_{i=j}\mu_j/d\) on a broadcast edge.
+
+For the growing radii truncate each vertex summand at magnitude
+\(n^{14c}\). By BLM Lemmas 29--30 the balls of radius \(2L+1\)
+have at most one cycle and size \(O(n^{2c}\log n)\) with high probability.
+There are at most three nonbacktracking paths per endpoint at a fixed
+length there, so the summands are at most a constant times the cube
+of ball size. Truncation changes nothing on that event. The tree bias
+is \(O(n^{-2c})\) by the sixth moment of ball size, and BLM Proposition 36
+gives error \(O(n^{15c-1/8}\sqrt{\log n})\) for the truncated averages.
+
+Set \(U=U_L,\ Q=(U^\top JU)^{-1}U^\top J,\ M=UD^LQ\).
+On the circle centered at \((d\lambda)^L\) of radius \(|d\lambda|^L/3\),
+\[
+ (B^L-M)(zI-M)^{-1}=(U_{2L}-U)D^L(zI-D^L)^{-1}Q+z^{-1}B^L(I-UQ).
+\]
+The right side is \(\oo\) in norm by the preceding estimates. The
+resolvent of \(M\) has norm \(O(|d\lambda|^{-L})\). Integration gives
+Riesz projectors differing by \(\oo\). BLM Theorem 4 excludes all
+other eigenvalues of \(B\) after powering. Thus the last \(r\) columns of
+\(U/\sqrt S\) are within \(\oo\) of a clean orthonormal frame \(X\).
+Indeed the model projector has rank \(r\), and projectors less than one
+apart in operator norm have equal rank, so no signal direction is lost.
+If \(s_i\) are the singular values of \(X^\top Y\), then
+\[
+ \min_O\|Y-XO^\top\|_{\Frob}^2=2\sum_i(1-s_i)
+ \le2\sum_i(1-s_i^2)\le 2\eta .
+\]
+Finally the mixed-depth Gram formula gives
+\(\|W^{(L)}-W^{(\ell)}\|_{\Frob}^2/(dn)=S\rho^{-\ell-1}+\oo\).
+This proves \eqref{approx}.
+\newpage
+\section{Orientation, calibration and robustness}
+On the broadcast tree let \(W_\ell\) be the normalized generation
+sum of the \(v_i\)'s. Conditional on root color \(i\), its mean is
+\(v_i\) and its second norm moment is
+\(S_\ell=\sum_{j=0}^\ell\rho^{-j}\le S\) by the same martingale calculation.
+Symmetry under permutations fixing \(i\), together with
+\(\|w-C_R(w)\|\le\|w\|^2/R\), gives
+\[
+ \E[C_R(W_\ell)\mid i]=\alpha_\ell v_i,\qquad
+ |\alpha_\ell-1|\le S/R=1/2.
+\]
+Thus a child branch has clipped mean \(\lambda\alpha_\ell v_i\)
+given the parent color. Three distinct branches are conditionally
+independent. Applying the fixed-radius local law to the unrotated
+clean scores and then rotating, we obtain
+\[
+ \|\widehat T-b\alpha_\ell^3 O^{\otimes3}T_0\|_{\Frob}
+ \le C(D_\ell+\eta)+\oo .
+\]
+Indeed, discard the at most \(2\eta n\) centers of edits at bounded
+cost per center. Elsewhere telescoping the product costs at most
+\(3R^2\) times the average input row error at the center. Sum and use
+Cauchy--Schwarz. This comparison is uniform even for data-dependent \(O\).
+
+\paragraph{Why the tensor fixes the orientation.}
+We have \(\|T_0\|_{\Frob}^2=(q-2)/r^2>0\). Extend \(U\in O(r)\)
+on \(\one^\perp\) to a matrix \(D_0=(a_{ij})\) fixing \(\one\).
+Expanding \((v_i^\top Uv_j)^3=((qa_{ij}-1)/r)^3\) gives
+\[
+ \|T_0-U^{\otimes3}T_0\|_{\Frob}^2
+ =\frac{2q}{r^3}\left(q-\sum_{i,j}a_{ij}^3\right).
+\]
+Since \((a_{ij}^2)\) is doubly stochastic, some permutation has inner
+product with \(D_0\) at least \(\sum a_{ij}^3\). The squared distance
+to it is at most \(2(q-\sum a_{ij}^3)\). Comparing the fitted tensor
+with a net point near \((\alpha_\ell,O)\), first by norm and then
+by this identity, gives a single permutation \(P_\pi v_i=v_{\pi(i)}\) with
+\[
+ |\widehat\alpha-\alpha_\ell|+\|\widehat O^\top O-P_\pi\|_{\Frob}
+ \le C(D_\ell+\eta+\delta)+\oo .
+\]
+\paragraph{Ideal reports.}
+Substitute \(P_\pi C_R(W_e^{(\ell)})\) and \(\alpha_\ell\) for the aligned
+clipped score and fitted coefficient on the clean graph. Given a boundary
+color \(i\) in the depth-\(t\) tree, the report has law \(K_\theta(\pi(i),\cdot)\)
+by the clipped mean formula. Boundary reports are independent conditional
+on these colors and the first \(t\) levels. The update is exact Bayes
+conditioning. Hence the ideal expected fraction correct against
+\(\pi(\sigma)\) is \(A_t(\theta)+\oo\), by the radius-\((t+\ell)\)
+local law simultaneously for the \(q!\) permutations.
+
+\paragraph{Transfer.}
+Couple reports maximally per common edge. Their mismatch probabilities
+\(a_e\) satisfy \(n^{-1/2}\|a\|_2\le C(D_\ell+\eta+\delta)+\oo\) by
+bounded Lipschitz clipping and the preceding fit. Let \(b_v\) be the size
+of the clean radius-\((t+1)\) ball at \(v\). The local law gives
+\(\sum_v b_v^3=O_t(n)\) with high probability. Roots meeting an edit
+lie within clean distance \(t\) of a first edited endpoint, numbering
+at most \(\sqrt{2\eta n\sum b_v^2}\). Elsewhere the expected loss in
+correct decisions is at most
+\(\sum_{u\to v}b_v a_{u\to v}\le(\sum b_v^3)^{1/2}\|a\|_2\).
+Consequently
+\[
+ \E_{\rm alg}\acc\ \ge\
+ A_t(\theta)-C_t(\sqrt\eta+\rho^{-(\ell+1)/2}+\delta)-\oo .
+\]
+Here \(C_t\) is independent of \(\ell\). The uniform error uses only
+the clean graph and colors. Even a permutation chosen from the input
+before rounding is covered. With any fixed extra slack, bounded
+differences on the unaffected roots gives exponentially small conditional
+failure probability per input, since \(\sum_v\deg_G(v)b_v^2=O_t(n)\).
+
+\newpage
+\section{The two tree limits and the clean optimum}
+For a color-symmetric experiment \(M\) about a uniform color, write \(p\)
+for its posterior, \(Y=\sum p_i v_i\) and
+\(v(M)=\E\|Y\|^2=(q\E\sum p_i^2-1)/r\).
+Let \(\F(M)\) observe the Poisson number of children and independent
+\(M\)-observations of their broadcast colors. Simulation by random
+postprocessing defines an order \(M\preceq N\) respected by \(\F\).
+Sampling one color from the posterior simulates \(K_{v(M)}\), since
+the accuracy is \(\E\sum p_i^2\).
+
+\paragraph{Regenerating a fixed signal.}
+Set \(v=v(M)>0\). Given parent color \(i\) and child count \(N\), the
+independent child estimates \(Y_j\) have mean \(\lambda v v_i\)
+and second norm moment \(v\), by symmetry and
+\(\E\ip{Y}{v_X}=\E\|Y\|^2\) for the input color \(X\).
+Linear regression on \(\sum_jY_j\), with its coefficient allowed to depend
+on \(N\), yields for \(w=\lambda^2 v\)
+\[
+ v(\F(M))\ge f(v):=\E\frac{Nw}{1+(N-1)w}
+  =\rho v\,\E\frac1{1+Nw}>\frac{\rho v}{1+\rho v}.
+\]
+Use the Poisson size-bias identity and strict Jensen. The increasing
+continuous \(f\) satisfies \(f(v)>v\) on \(0<v\le\gamma\).
+Its iterates cross \(\gamma\) in finite time and stay above.
+Thus \(\F^s(M)\succeq K_\gamma\) for all sufficiently large \(s\).
+
+For any continuous convex posterior test let \(b_t\) be its expectation
+under \(\F^t(K_\theta)\) for \(0<\theta\le\gamma\).
+Conditional Jensen gives \(b_{t+s}\ge b_t\) for all \(t\) and sufficiently
+large \(s\). Therefore \(\liminf b_t\ge\sup_t b_t\). Comparing two such
+\(\theta\)'s both ways gives the same limit. Exact labels give a
+decreasing sequence. These tests determine the posterior laws, since
+polynomials are differences of convex functions on the compact simplex.
+The limiting laws \(M_-\preceq M_+\) are fixed by continuity of \(\F\).
+Indeed, truncate the number of children and multiply each posterior test
+by its likelihood, extending by zero at zero likelihood. Order is closed
+by taking a limit of posterior couplings with \(\E[p_+\mid p_-]=p_-\).
+
+The test \(\max_i p_i\) gives the asserted limits.
+Since \(v(M_-)\ge\gamma\), taking \(\max_i p_i\ge\sum_i p_i^2\)
+gives \(A_-\ge1-r/(q\rho)\). Choose \(t\) with \(A_t(\theta)\)
+within \(\epsilon/3\) of \(A_-\). By \eqref{approx} and page 4 choose
+\(\ell\) large, then \(\eta,\delta\) small. This proves the lower bound.
+
+\paragraph{Clean upper bound.}
+A uniform independent sample of \(\lfloor\sqrt n\rfloor\) revealed labels
+allows alignment of any estimator with expected loss \(o(1)\), by the
+sampling variance bound for \(q!\) permutations. For a uniform root
+reveal also all labels at distance at least \(t\). The sample misses
+the interior with high probability. Restrict first to a tree ball of
+bounded size. Exterior counts \(n/q+o(n)\) give a nonedge likelihood
+\(e^{-d+o(1)}\) per interior vertex, uniformly over assignments.
+Present edges supply the \(K_\lambda\) factors up to a common constant.
+Thus the oracle accuracy tends to \(A_t(1)\) by local convergence and
+removing the size cutoff. Using the clean frame for the lower bound gives
+\[
+ A_-\le\liminf_n\OP_n\le\limsup_n\OP_n\le A_+,\qquad
+ \OP_n=\sup_{\Sh(G)}\E\acc(\Sh,\sigma).
+\]
+
+\paragraph{Exact balance.}
+If all classes must have size \(n/q\), leave the isolated vertices
+outside the ball and sample unrevealed. Their counts are
+\(ne^{-d}/q+o(n)\) per color. A bounded change in the interior shifts
+these counts by bounded integers summing to zero, so the ratios of
+numbers of assignments of the isolates tend to one. The product of
+all nonedge factors over \emph{all} pairs is constant at fixed counts.
+Only the odds on present edges remain, and their color dependence
+again tends to the tree product. The conditional spectral and local
+estimates used above hold for these proportions as well.
+
+\newpage
+\section{A sufficient condition for optimality}
+Here is one analytic test using the Bhattacharyya coefficient of
+\href{https://proceedings.mlr.press/v195/gu23a/gu23a.pdf}{Gu and Polyanskiy}.
+Put
+\[
+ (C,K)=
+ \begin{cases}
+ (2+(q-2)\lambda,\ \min\{q^2,\sqrt q\,\lambda^{-3/2}\}),&\lambda>0,\\
+ (2(1-\lambda),\ 2q^2),&\lambda<0 .
+ \end{cases}
+\]
+Then the following implication holds throughout the model on page 1.
+\[
+ \boxed{\quad \rho K\exp\left(-\frac{q(\rho-1)}{2C}\right)<1
+ \quad\Longrightarrow\quad M_-=M_+,\quad A_-=A_+=\OP .\quad}
+\]
+For example it covers \(q=3,d=14,\lambda=0.7\). The condition is
+sufficient and can be conservative. Independently, Theorem 1 and
+its proof in the cited paper give equality whenever
+\(\rho>1+56\max\{\lambda,1/q\}\log q\), since \(K_\gamma\) is a
+nontrivial fully symmetric channel.
+
+\paragraph{Proof.}
+Define \(z(p)=r^{-1}\sum_{i\ne j}\sqrt{p_i p_j}\),
+\(Z(M)=\E z(p)\), \(p'=K_\lambda p\), \(Z_\lambda(M)=\E z(p')\).
+By symmetry, \(Z\) equals the Bhattacharyya coefficient between any
+two different input colors. These coefficients multiply for independent
+observations. Averaging over the Poisson count gives
+\(Z(\F(M))=\exp(d(Z_\lambda(M)-1))\). Since \(p_i'+p_j'\le C/q\)
+for \(i\ne j\), we have
+\[
+ 1-Z_\lambda(M)
+ =\frac{\lambda^2}{r}\E\sum_{i<j}
+   \frac{(p_i-p_j)^2}{(\sqrt{p'_i}+\sqrt{p'_j})^2}
+ \ge \frac{\lambda^2 q}{2C}\,v(M).
+\]
+Thus \(Z(M_-)\le\exp(-q(\rho-1)/(2C))\).
+
+For any tangent \(h\) with \(\sum_i h_i=0\), put \(a(p)=\sum h_i^2/p_i^{3/2}\).
+For interior \(p\) differentiation gives
+\[
+ a(p)\le -2r D^2z(p)[h,h]
+ =\left(\sum_i\sqrt{p_i}\right)a(p)-\left(\sum_i h_i/\sqrt{p_i}\right)^2
+ \le\sqrt q\,a(p).
+\]
+For the first inequality project \((p_i^{1/4})\) orthogonally away from
+\((p_i^{3/4})\) before pairing it with \((h_i p_i^{-3/4})\), and use
+\(\sum p_i^{3/2}\le1\). For positive \(\lambda\), \(p_i'\ge
+\max(1/q,\lambda)p_i\). For negative \(\lambda\), \(p_i'\ge(1-p_i)/q\).
+All but at most one coordinate have \(1-p_i\ge p_i\). For the exception,
+\(h_i^2/(1-p_i)^{3/2}\le\sum_{j\ne i}h_j^2/p_j^{3/2}\)
+by Cauchy--Schwarz. Hence \(\lambda^2 K z(p)-z(p')\) is concave,
+extending continuously to the boundary. Conditional Jensen gives
+\[
+ 0\le Z_\lambda(M_-)-Z_\lambda(M_+)
+ \le\lambda^2 K\,[Z(M_-)-Z(M_+)].
+\]
+By the exponential identity the gap in \(Z\) is at most itself times
+\(\rho K Z(M_-)\). Under the boxed test it vanishes. Strict concavity
+of \(z\) on every face identifies the two posteriors in the coupling.
+
+\medskip
+\noindent\cmark{Beyond this test.}
+The companion note gives proposed proofs of optimality for every \(q\)
+at \(\rho\ge5\) by hand (Section 11.6) and \(\rho\ge3/2\) with integer
+checks (Section 11.5 and Appendices C, D, H). Appendices I--V cover
+all \(\rho>1\) for \(q=3\) or \(q\ge35\), for \(q=4\) with \(\lambda>0\)
+or \(\lambda\) near or equal to \(-1/3\), and for \(q\ge5,\lambda<0\). The note treats
+\(\lambda=1\), deterministic rounding and fixed ranks. In general the
+guarantee is \(A_--\epsilon\). By Appendix W, any remaining gap requires a jump
+of the smaller fixed point. Universal equality is left open.
+\end{document}

@@ -1,0 +1,13 @@
+small interval   q = 3   sixth derivative bound = 4922258848/1671525
+small interval   q = 4   sixth derivative bound = 39378070784/15043725
+quadrature nodes checked 1 of 213
+quadrature nodes checked 26 of 213
+quadrature nodes checked 51 of 213
+quadrature nodes checked 76 of 213
+quadrature nodes checked 101 of 213
+quadrature nodes checked 126 of 213
+quadrature nodes checked 151 of 213
+quadrature nodes checked 176 of 213
+quadrature nodes checked 201 of 213
+nodes 213 interval checks 801 minimum margin exceeds 37021 / 10^9
+All rational checks passed.

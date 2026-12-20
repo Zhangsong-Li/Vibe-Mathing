@@ -1,0 +1,19 @@
+Initialization 5
+Weak channels Counter({'n': 539, 'trials': 505, 'ok': 270})
+Strong channels Counter({'boxes': 201272, 'keys': 51317, 'tests': 57, 'bands': 18, 'hellinger': 15})
+Single mark through 1035 Counter({'controls': 3770, 'nodes': 2752, 'accepted': 1311, 'bands': 10}) 1771
+Single mark through 1885 Counter({'controls': 7703, 'nodes': 6804, 'accepted': 3207, 'bands': 20}) 5414
+Single mark through 2835 Counter({'controls': 13587, 'nodes': 12244, 'accepted': 5698, 'bands': 30}) 11731
+Single mark through 3722 Counter({'controls': 22937, 'nodes': 19042, 'accepted': 8646, 'bands': 40}) 20176
+Single mark through 4502 Counter({'controls': 33534, 'nodes': 26582, 'accepted': 11725, 'bands': 50}) 29002
+Single mark through 5076 Counter({'controls': 46910, 'nodes': 37894, 'accepted': 16521, 'bands': 60}) 43117
+One reference rate Counter({'priors': 10934606, 'controls': 49532, 'calls': 48783, 'nodes': 42080, 'accepted': 18435, 'bands': 62})
+Two marks through 5841 Counter({'nodes': 11084, 'accepted': 4930, 'controls': 746, 'bands': 10}) 6106
+Two marks through 6449 Counter({'nodes': 19474, 'accepted': 8578, 'controls': 1576, 'bands': 20}) 10838
+Two marks through 6954 Counter({'nodes': 26774, 'accepted': 11785, 'controls': 2508, 'bands': 30}) 15125
+Two marks through 7391 Counter({'nodes': 31956, 'accepted': 14067, 'controls': 3634, 'bands': 40}) 18277
+Two marks through 7819 Counter({'nodes': 35196, 'accepted': 15391, 'controls': 4968, 'bands': 50}) 20179
+Two marks through 8223 Counter({'nodes': 37462, 'accepted': 16297, 'controls': 6483, 'bands': 60}) 21536
+Two marks through 8575 Counter({'nodes': 39390, 'accepted': 17011, 'controls': 8281, 'bands': 70}) 22707
+Two reference rates Counter({'priors': 5972598, 'nodes': 41553, 'calls': 24071, 'accepted': 17821, 'controls': 10585, 'radial': 1027, 'bands': 79})
+Passed five colors, negative channel. 34251 12940

@@ -1,0 +1,7 @@
+11 0 14 polynomials 2 {'boxes': 119, 'proved': 60} {0: 59, 1: 1}
+10 20 14 polynomials 3 {'boxes': 115, 'proved': 58} {0: 53, 2: 4, 1: 1}
+9 35 18 polynomials 3 {'boxes': 133, 'proved': 67} {0: 59, 2: 5, 1: 3}
+8 62 14 polynomials 5 {'boxes': 93, 'proved': 47} {4: 1, 0: 33, 2: 10, 3: 2, 1: 1}
+7 98 14 polynomials 3 {'boxes': 19, 'excluded': 2, 'proved': 8} {2: 3, 1: 1, 0: 4}
+minimum 10 12 polynomials 1 {'boxes': 7, 'proved': 4}
+minimum 9 15 polynomials 5 {'boxes': 27, 'proved': 14}

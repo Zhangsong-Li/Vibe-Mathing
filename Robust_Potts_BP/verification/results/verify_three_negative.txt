@@ -1,0 +1,749 @@
+rule 21 norm 1457230.2720287242 Lebesgue 3.01338456091134 product 2.383112315230308e-13
+Three-color chart and error constants passed.
+Curvature boxes [357]
+Sectors 44 knots 3701 segments 15401 static rows 313220 faces 1332212
+1220 tiles 5.941 seconds
+2440 tiles 11.919 seconds
+3660 tiles 17.838 seconds
+4880 tiles 23.741 seconds
+1860 tiles 35.210 seconds
+3720 tiles 69.969 seconds
+5580 tiles 104.759 seconds
+7440 tiles 144.021 seconds
+9300 tiles 183.215 seconds
+11160 tiles 218.504 seconds
+13020 tiles 251.456 seconds
+14880 tiles 284.494 seconds
+16740 tiles 317.704 seconds
+17484 tiles 330.895 seconds
+Checking A00 ((5, Fraction(3, 4), Fraction(1, 1)), 26, 33, 79)
+nodes 12 norm 2938.9962581419427 Lebesgue 2.8206945031780095 product 6.837355655624409e-08
+verified 4108 faces, minimum 9.15295753173e-08
+366 tiles 1.756 seconds
+1716 normals, 3428531 triangle checks, margin 6.02585143712e-10, 6.356 s
+132 tiles 3.332 seconds
+12/93 tiles, 0 failures 1.26 s
+24/93 tiles, 0 failures 2.53 s
+36/93 tiles, 0 failures 3.72 s
+48/93 tiles, 0 failures 4.98 s
+60/93 tiles, 0 failures 6.18 s
+72/93 tiles, 0 failures 7.34 s
+84/93 tiles, 0 failures 8.60 s
+93/93 tiles, 0 failures 9.55 s
+bands 38, B 321565728 groups 29235294 triangles 190939 partial 3194 rectangular 3
+Passed A00 bands 38 in 23.8 seconds
+Checking A01 ((5, Fraction(9, 16), Fraction(3, 4)), 26, 34, 81)
+verified 4212 faces, minimum 1.04738290093e-07
+366 tiles 1.779 seconds
+1768 normals, 7302105 triangle checks, margin 8.14097120636e-10, 7.282 s
+132 tiles 3.278 seconds
+12/93 tiles, 0 failures 1.20 s
+24/93 tiles, 0 failures 2.45 s
+36/93 tiles, 0 failures 3.60 s
+48/93 tiles, 0 failures 4.82 s
+60/93 tiles, 0 failures 5.96 s
+72/93 tiles, 0 failures 7.14 s
+84/93 tiles, 0 failures 8.30 s
+93/93 tiles, 0 failures 9.22 s
+bands 39, B 330027984 groups 30004590 triangles 250754 partial 3065 rectangular 0
+Passed A01 bands 39 in 22.7 seconds
+Checking A02 ((6, Fraction(7, 16), Fraction(9, 16)), 26, 36, 96)
+verified 4992 faces, minimum 9.01824251303e-08
+427 tiles 2.075 seconds
+1872 normals, 9356004 triangle checks, margin 8.32727416585e-10, 8.156 s
+154 tiles 3.795 seconds
+12/93 tiles, 0 failures 1.32 s
+24/93 tiles, 0 failures 2.65 s
+36/93 tiles, 0 failures 3.94 s
+48/93 tiles, 0 failures 5.23 s
+60/93 tiles, 0 failures 6.48 s
+72/93 tiles, 0 failures 7.75 s
+84/93 tiles, 0 failures 9.04 s
+93/93 tiles, 0 failures 10.04 s
+bands 43, B 363877008 groups 33081774 triangles 320399 partial 1866 rectangular 3
+Passed A02 bands 43 in 25.4 seconds
+Checking A03 ((6, Fraction(11, 32), Fraction(7, 16)), 26, 40, 109)
+verified 5668 faces, minimum 1.04904908281e-07
+427 tiles 2.114 seconds
+2080 normals, 11069924 triangle checks, margin 8.32635601711e-10, 9.216 s
+154 tiles 3.792 seconds
+12/93 tiles, 0 failures 1.28 s
+24/93 tiles, 0 failures 2.60 s
+36/93 tiles, 0 failures 3.88 s
+48/93 tiles, 0 failures 5.17 s
+60/93 tiles, 0 failures 6.41 s
+72/93 tiles, 0 failures 7.67 s
+84/93 tiles, 0 failures 8.93 s
+93/93 tiles, 0 failures 9.88 s
+bands 44, B 372339264 groups 33851070 triangles 427842 partial 1835 rectangular 4
+Passed A03 bands 44 in 26.5 seconds
+Checking A04 ((6, Fraction(9, 32), Fraction(11, 32)), 26, 42, 122)
+verified 6344 faces, minimum 1.0485414305e-07
+427 tiles 2.075 seconds
+2184 normals, 12148294 triangle checks, margin 8.32511585608e-10, 9.800 s
+154 tiles 3.793 seconds
+12/93 tiles, 0 failures 1.30 s
+24/93 tiles, 0 failures 2.61 s
+36/93 tiles, 0 failures 3.89 s
+48/93 tiles, 0 failures 5.23 s
+60/93 tiles, 0 failures 6.46 s
+72/93 tiles, 0 failures 7.74 s
+84/93 tiles, 0 failures 9.01 s
+93/93 tiles, 0 failures 10.00 s
+bands 44, B 372339264 groups 33851070 triangles 481846 partial 17879 rectangular 18
+Passed A04 bands 44 in 27.3 seconds
+Checking A05v2 ((7, Fraction(7, 32), Fraction(9, 32)), 33, 44, 152)
+verified 10032 faces, minimum 5.50265053888e-08
+488 tiles 2.374 seconds
+2904 normals, 18874791 triangle checks, margin 7.03673886259e-10, 15.870 s
+176 tiles 4.332 seconds
+12/93 tiles, 0 failures 1.39 s
+24/93 tiles, 0 failures 2.81 s
+36/93 tiles, 0 failures 4.12 s
+48/93 tiles, 0 failures 5.48 s
+60/93 tiles, 0 failures 6.75 s
+72/93 tiles, 0 failures 8.07 s
+84/93 tiles, 0 failures 9.36 s
+93/93 tiles, 0 failures 10.46 s
+bands 45, B 380801520 groups 34620366 triangles 740680 partial 7207 rectangular 0
+Passed A05v2 bands 45 in 35.3 seconds
+Checking A06v2 ((7, Fraction(11, 64), Fraction(7, 32)), 33, 47, 160)
+verified 10560 faces, minimum 4.16638027203e-08
+488 tiles 2.391 seconds
+3102 normals, 20705093 triangle checks, margin 6.51710654093e-10, 16.922 s
+176 tiles 4.313 seconds
+12/93 tiles, 0 failures 1.34 s
+24/93 tiles, 0 failures 2.73 s
+36/93 tiles, 0 failures 4.01 s
+48/93 tiles, 0 failures 5.34 s
+60/93 tiles, 0 failures 6.60 s
+72/93 tiles, 0 failures 7.90 s
+84/93 tiles, 0 failures 9.22 s
+93/93 tiles, 0 failures 10.23 s
+bands 46, B 389263776 groups 35389662 triangles 811849 partial 3757 rectangular 0
+Passed A06v2 bands 46 in 36.2 seconds
+Checking A07v2 ((7, Fraction(9, 64), Fraction(11, 64)), 33, 47, 173)
+verified 11418 faces, minimum 3.94424838578e-08
+488 tiles 2.391 seconds
+3102 normals, 21238565 triangle checks, margin 6.44872201832e-10, 17.039 s
+176 tiles 4.378 seconds
+12/93 tiles, 0 failures 1.48 s
+24/93 tiles, 0 failures 2.87 s
+36/93 tiles, 0 failures 4.21 s
+48/93 tiles, 0 failures 5.59 s
+60/93 tiles, 0 failures 6.92 s
+72/93 tiles, 0 failures 8.26 s
+84/93 tiles, 0 failures 9.64 s
+93/93 tiles, 0 failures 10.65 s
+bands 46, B 389263776 groups 35389662 triangles 860608 partial 4208 rectangular 0
+Passed A07v2 bands 46 in 37.0 seconds
+Checking A08v2 ((8, Fraction(7, 64), Fraction(9, 64)), 33, 49, 175)
+verified 11550 faces, minimum 4.56666091187e-08
+549 tiles 2.669 seconds
+3234 normals, 24690507 triangle checks, margin 7.05041378966e-10, 18.578 s
+207 tiles 5.048 seconds
+12/93 tiles, 0 failures 1.41 s
+24/93 tiles, 0 failures 2.77 s
+36/93 tiles, 0 failures 4.09 s
+48/93 tiles, 0 failures 5.45 s
+60/93 tiles, 0 failures 6.74 s
+72/93 tiles, 0 failures 8.07 s
+84/93 tiles, 0 failures 9.36 s
+93/93 tiles, 0 failures 10.40 s
+bands 47, B 397726032 groups 36158958 triangles 926776 partial 4140 rectangular 0
+Passed A08v2 bands 47 in 39.3 seconds
+Checking A09v2 ((8, Fraction(11, 128), Fraction(7, 64)), 33, 49, 202)
+verified 13332 faces, minimum 4.94253150271e-08
+549 tiles 2.670 seconds
+3234 normals, 25579670 triangle checks, margin 8.32252993876e-10, 18.780 s
+207 tiles 5.054 seconds
+12/93 tiles, 0 failures 1.48 s
+24/93 tiles, 0 failures 3.00 s
+36/93 tiles, 0 failures 4.40 s
+48/93 tiles, 0 failures 5.86 s
+60/93 tiles, 0 failures 7.26 s
+72/93 tiles, 0 failures 8.70 s
+84/93 tiles, 0 failures 10.08 s
+93/93 tiles, 0 failures 11.15 s
+bands 49, B 414650544 groups 37697550 triangles 1007830 partial 4346 rectangular 0
+Passed A09v2 bands 49 in 40.6 seconds
+Checking A10 ((8, Fraction(9, 128), Fraction(11, 128)), 33, 55, 215)
+verified 14190 faces, minimum 1.01288847715e-07
+549 tiles 2.675 seconds
+3630 normals, 29340978 triangle checks, margin 7.35108571955e-10, 21.102 s
+207 tiles 5.049 seconds
+12/93 tiles, 0 failures 1.38 s
+24/93 tiles, 0 failures 2.78 s
+36/93 tiles, 0 failures 4.12 s
+48/93 tiles, 0 failures 5.46 s
+60/93 tiles, 0 failures 6.79 s
+72/93 tiles, 0 failures 8.13 s
+84/93 tiles, 0 failures 9.48 s
+93/93 tiles, 0 failures 10.50 s
+bands 48, B 406188288 groups 36928254 triangles 1008150 partial 4315 rectangular 0
+Passed A10 bands 48 in 42.4 seconds
+Checking A11 ((9, Fraction(7, 128), Fraction(9, 128)), 33, 59, 219)
+verified 14454 faces, minimum 4.16723094314e-08
+610 tiles 2.968 seconds
+3894 normals, 34020050 triangle checks, margin 6.36065636893e-10, 23.465 s
+230 tiles 5.587 seconds
+12/93 tiles, 0 failures 1.47 s
+24/93 tiles, 0 failures 3.01 s
+36/93 tiles, 0 failures 4.45 s
+48/93 tiles, 0 failures 5.90 s
+60/93 tiles, 0 failures 7.33 s
+72/93 tiles, 0 failures 8.77 s
+84/93 tiles, 0 failures 10.22 s
+93/93 tiles, 0 failures 11.31 s
+bands 49, B 414650544 groups 37697550 triangles 1065357 partial 3011 rectangular 0
+Passed A11 bands 49 in 46.5 seconds
+Checking A12 ((9, Fraction(11, 256), Fraction(7, 128)), 33, 63, 214)
+verified 14124 faces, minimum 3.34156069049e-08
+610 tiles 2.972 seconds
+4158 normals, 37409512 triangle checks, margin 6.12844571132e-10, 25.377 s
+230 tiles 5.593 seconds
+12/93 tiles, 0 failures 1.54 s
+24/93 tiles, 0 failures 3.09 s
+36/93 tiles, 0 failures 4.51 s
+48/93 tiles, 0 failures 5.95 s
+60/93 tiles, 0 failures 7.39 s
+72/93 tiles, 0 failures 8.85 s
+84/93 tiles, 0 failures 10.27 s
+93/93 tiles, 0 failures 11.36 s
+bands 49, B 414650544 groups 37697550 triangles 1116194 partial 2987 rectangular 0
+Passed A12 bands 49 in 48.4 seconds
+Checking A13v3 ((9, Fraction(9, 256), Fraction(11, 256)), 44, 96, 324)
+verified 28512 faces, minimum 8.6703512329e-08
+610 tiles 2.970 seconds
+8448 normals, 79005838 triangle checks, margin 6.04107880835e-10, 62.537 s
+230 tiles 5.599 seconds
+12/93 tiles, 0 failures 1.55 s
+24/93 tiles, 0 failures 3.10 s
+36/93 tiles, 0 failures 4.54 s
+48/93 tiles, 0 failures 6.00 s
+60/93 tiles, 0 failures 7.45 s
+72/93 tiles, 0 failures 8.93 s
+84/93 tiles, 0 failures 10.39 s
+93/93 tiles, 0 failures 11.49 s
+bands 49, B 414650544 groups 37697550 triangles 1158959 partial 5175 rectangular 0
+Passed A13v3 bands 49 in 88.0 seconds
+Checking A14v3 ((10, Fraction(7, 256), Fraction(9, 256)), 44, 102, 314)
+verified 27632 faces, minimum 4.79379379296e-08
+671 tiles 3.284 seconds
+8976 normals, 89184095 triangle checks, margin 6.20859404855e-10, 67.270 s
+253 tiles 6.139 seconds
+12/93 tiles, 0 failures 1.55 s
+24/93 tiles, 0 failures 3.12 s
+36/93 tiles, 0 failures 4.54 s
+48/93 tiles, 0 failures 6.01 s
+60/93 tiles, 0 failures 7.43 s
+72/93 tiles, 0 failures 8.88 s
+84/93 tiles, 0 failures 10.32 s
+93/93 tiles, 0 failures 11.43 s
+bands 49, B 414650544 groups 37697550 triangles 1200688 partial 4681 rectangular 0
+Passed A14v3 bands 49 in 93.3 seconds
+Checking A15v3 ((10, Fraction(5, 256), Fraction(7, 256)), 44, 97, 304)
+verified 26752 faces, minimum 1.04884977552e-07
+671 tiles 3.280 seconds
+8536 normals, 85943684 triangle checks, margin 6.24574817027e-10, 64.168 s
+253 tiles 6.136 seconds
+12/93 tiles, 0 failures 1.51 s
+24/93 tiles, 0 failures 3.09 s
+36/93 tiles, 0 failures 4.52 s
+48/93 tiles, 0 failures 6.02 s
+60/93 tiles, 0 failures 7.46 s
+72/93 tiles, 0 failures 8.94 s
+84/93 tiles, 0 failures 10.37 s
+93/93 tiles, 0 failures 11.50 s
+bands 49, B 414650544 groups 37697550 triangles 1276361 partial 5819 rectangular 0
+Passed A15v3 bands 49 in 90.2 seconds
+Checking A16v3 ((11, Fraction(15, 1024), Fraction(5, 256)), 44, 94, 315)
+verified 27720 faces, minimum 7.44049793395e-08
+732 tiles 3.563 seconds
+8272 normals, 88454431 triangle checks, margin 6.00050834231e-10, 64.639 s
+288 tiles 6.971 seconds
+12/93 tiles, 0 failures 1.58 s
+24/93 tiles, 0 failures 3.21 s
+36/93 tiles, 0 failures 4.66 s
+48/93 tiles, 0 failures 6.18 s
+60/93 tiles, 0 failures 7.61 s
+72/93 tiles, 0 failures 9.09 s
+84/93 tiles, 0 failures 10.54 s
+93/93 tiles, 0 failures 11.63 s
+bands 49, B 414650544 groups 37697550 triangles 1296796 partial 4648 rectangular 0
+Passed A16v3 bands 49 in 92.1 seconds
+Checking A17 ((11, Fraction(11, 1024), Fraction(15, 1024)), 44, 98, 308)
+verified 27104 faces, minimum 6.99387002166e-08
+732 tiles 3.568 seconds
+8624 normals, 92612543 triangle checks, margin 6.05918644466e-10, 66.877 s
+288 tiles 6.968 seconds
+12/93 tiles, 0 failures 1.52 s
+24/93 tiles, 0 failures 3.14 s
+36/93 tiles, 0 failures 4.60 s
+48/93 tiles, 0 failures 6.14 s
+60/93 tiles, 0 failures 7.60 s
+72/93 tiles, 0 failures 9.07 s
+84/93 tiles, 0 failures 10.56 s
+93/93 tiles, 0 failures 11.69 s
+bands 49, B 414650544 groups 37697550 triangles 1327010 partial 5155 rectangular 0
+Passed A17 bands 49 in 94.3 seconds
+Checking A18 ((11, Fraction(1, 128), Fraction(11, 1024)), 44, 96, 288)
+verified 25344 faces, minimum 5.22265804578e-08
+732 tiles 3.570 seconds
+8448 normals, 90997523 triangle checks, margin 6.46275691642e-10, 65.700 s
+288 tiles 6.981 seconds
+12/93 tiles, 0 failures 1.57 s
+24/93 tiles, 0 failures 3.15 s
+36/93 tiles, 0 failures 4.64 s
+48/93 tiles, 0 failures 6.18 s
+60/93 tiles, 0 failures 7.68 s
+72/93 tiles, 0 failures 9.18 s
+84/93 tiles, 0 failures 10.66 s
+93/93 tiles, 0 failures 11.77 s
+bands 49, B 414650544 groups 37697550 triangles 1465073 partial 5279 rectangular 0
+Passed A18 bands 49 in 92.9 seconds
+Checking B08b ((12, Fraction(3, 512), Fraction(1, 128)), 44, 98, 346)
+verified 30448 faces, minimum 6.71558066736e-08
+793 tiles 3.862 seconds
+8624 normals, 97589454 triangle checks, margin 6.00621161941e-10, 68.362 s
+312 tiles 7.535 seconds
+12/93 tiles, 0 failures 1.50 s
+24/93 tiles, 0 failures 3.04 s
+36/93 tiles, 0 failures 4.52 s
+48/93 tiles, 0 failures 6.01 s
+60/93 tiles, 0 failures 7.44 s
+72/93 tiles, 0 failures 8.85 s
+84/93 tiles, 0 failures 10.26 s
+93/93 tiles, 0 failures 11.33 s
+bands 48, B 406188288 groups 36928254 triangles 1516397 partial 4620 rectangular 0
+Passed B08b bands 48 in 96.8 seconds
+Checking B08a ((12, Fraction(1, 256), Fraction(3, 512)), 44, 98, 329)
+verified 28952 faces, minimum 2.54045404595e-08
+793 tiles 3.863 seconds
+8624 normals, 97556356 triangle checks, margin 6.00343072207e-10, 68.928 s
+312 tiles 7.638 seconds
+12/93 tiles, 0 failures 1.63 s
+24/93 tiles, 0 failures 3.39 s
+36/93 tiles, 0 failures 4.94 s
+48/93 tiles, 0 failures 6.50 s
+60/93 tiles, 0 failures 8.08 s
+72/93 tiles, 0 failures 9.66 s
+84/93 tiles, 0 failures 11.21 s
+93/93 tiles, 0 failures 12.39 s
+bands 52, B 440037312 groups 40005438 triangles 1757862 partial 7233 rectangular 1
+Passed B08a bands 52 in 98.3 seconds
+Checking B09b ((13, Fraction(3, 1024), Fraction(1, 256)), 44, 103, 347)
+verified 30536 faces, minimum 4.41843365208e-08
+854 tiles 4.250 seconds
+9064 normals, 106325971 triangle checks, margin 6.09779800718e-10, 73.805 s
+336 tiles 8.113 seconds
+12/93 tiles, 0 failures 1.58 s
+24/93 tiles, 0 failures 3.15 s
+36/93 tiles, 0 failures 4.62 s
+48/93 tiles, 0 failures 6.09 s
+60/93 tiles, 0 failures 7.56 s
+72/93 tiles, 0 failures 9.04 s
+84/93 tiles, 0 failures 10.50 s
+93/93 tiles, 0 failures 11.62 s
+bands 48, B 406188288 groups 36928254 triangles 1652616 partial 3717 rectangular 2
+Passed B09b bands 48 in 103.7 seconds
+Checking B09a ((13, Fraction(1, 512), Fraction(3, 1024)), 44, 105, 371)
+verified 32648 faces, minimum 4.17558124959e-08
+854 tiles 4.167 seconds
+9240 normals, 109326425 triangle checks, margin 6.07683391398e-10, 75.183 s
+336 tiles 8.108 seconds
+12/93 tiles, 0 failures 1.68 s
+24/93 tiles, 0 failures 3.42 s
+36/93 tiles, 0 failures 5.03 s
+48/93 tiles, 0 failures 6.62 s
+60/93 tiles, 0 failures 8.21 s
+72/93 tiles, 0 failures 9.83 s
+84/93 tiles, 0 failures 11.43 s
+93/93 tiles, 0 failures 12.65 s
+bands 52, B 440037312 groups 40005438 triangles 1864505 partial 5624 rectangular 6
+Passed B09a bands 52 in 106.2 seconds
+Checking B10b ((14, Fraction(3, 2048), Fraction(1, 512)), 44, 100, 329)
+verified 28952 faces, minimum 5.84094045737e-08
+915 tiles 4.472 seconds
+8800 normals, 108324303 triangle checks, margin 6.01761810553e-10, 73.124 s
+375 tiles 9.053 seconds
+12/93 tiles, 0 failures 1.68 s
+24/93 tiles, 0 failures 3.40 s
+36/93 tiles, 0 failures 5.05 s
+48/93 tiles, 0 failures 6.66 s
+60/93 tiles, 0 failures 8.29 s
+72/93 tiles, 0 failures 9.99 s
+84/93 tiles, 0 failures 11.56 s
+93/93 tiles, 0 failures 12.78 s
+bands 49, B 414650544 groups 37697550 triangles 1840645 partial 2566 rectangular 1
+Passed B10b bands 49 in 104.9 seconds
+Checking B10a ((14, Fraction(1, 1024), Fraction(3, 2048)), 44, 103, 368)
+verified 32384 faces, minimum 5.95958817687e-08
+915 tiles 4.460 seconds
+9064 normals, 111050836 triangle checks, margin 6.04893683152e-10, 75.316 s
+375 tiles 9.047 seconds
+12/93 tiles, 0 failures 1.74 s
+24/93 tiles, 0 failures 3.56 s
+36/93 tiles, 0 failures 5.21 s
+48/93 tiles, 0 failures 6.87 s
+60/93 tiles, 0 failures 8.52 s
+72/93 tiles, 0 failures 10.17 s
+84/93 tiles, 0 failures 11.79 s
+93/93 tiles, 0 failures 13.08 s
+bands 53, B 448499568 groups 40774734 triangles 2067832 partial 2977 rectangular 0
+Passed B10a bands 53 in 108.0 seconds
+Checking B11 ((15, Fraction(1, 2048), Fraction(1, 1024)), 44, 104, 443)
+verified 38984 faces, minimum 4.52163616519e-08
+976 tiles 4.822 seconds
+9152 normals, 114395523 triangle checks, margin 6.02030683405e-10, 84.476 s
+400 tiles 10.761 seconds
+12/93 tiles, 0 failures 1.82 s
+24/93 tiles, 0 failures 3.77 s
+36/93 tiles, 0 failures 5.62 s
+48/93 tiles, 0 failures 7.47 s
+60/93 tiles, 0 failures 9.40 s
+72/93 tiles, 0 failures 11.34 s
+84/93 tiles, 0 failures 13.23 s
+93/93 tiles, 0 failures 14.65 s
+bands 60, B 507735360 groups 46159806 triangles 2515166 partial 2487 rectangular 0
+Passed B11 bands 60 in 122.0 seconds
+Checking B12 ((16, Fraction(1, 4096), Fraction(1, 2048)), 44, 99, 494)
+verified 43472 faces, minimum 6.02604648165e-08
+1037 tiles 6.425 seconds
+8712 normals, 113792251 triangle checks, margin 6.03482321828e-10, 90.551 s
+425 tiles 11.271 seconds
+12/93 tiles, 0 failures 1.83 s
+24/93 tiles, 0 failures 3.66 s
+36/93 tiles, 0 failures 5.39 s
+48/93 tiles, 0 failures 7.07 s
+60/93 tiles, 0 failures 8.79 s
+72/93 tiles, 0 failures 10.47 s
+84/93 tiles, 0 failures 12.13 s
+93/93 tiles, 0 failures 13.43 s
+bands 52, B 440037312 groups 40005438 triangles 2305320 partial 1203 rectangular 0
+Passed B12 bands 52 in 131.6 seconds
+Checking B13 ((17, Fraction(1, 8192), Fraction(1, 4096)), 44, 97, 470)
+verified 41360 faces, minimum 5.91318782446e-08
+1098 tiles 5.834 seconds
+8536 normals, 113751544 triangle checks, margin 6.00032658776e-10, 77.147 s
+468 tiles 11.231 seconds
+12/93 tiles, 0 failures 1.96 s
+24/93 tiles, 0 failures 3.77 s
+36/93 tiles, 0 failures 5.49 s
+48/93 tiles, 0 failures 7.15 s
+60/93 tiles, 0 failures 8.87 s
+72/93 tiles, 0 failures 10.56 s
+84/93 tiles, 0 failures 12.24 s
+93/93 tiles, 0 failures 13.53 s
+bands 50, B 423112800 groups 38466846 triangles 2369934 partial 1004 rectangular 6
+Passed B13 bands 50 in 115.9 seconds
+Checking B14 ((18, Fraction(1, 16384), Fraction(1, 8192)), 44, 98, 450)
+verified 39600 faces, minimum 3.98693250247e-08
+1159 tiles 5.638 seconds
+8624 normals, 118282546 triangle checks, margin 6.10475126627e-10, 81.913 s
+494 tiles 13.573 seconds
+12/93 tiles, 0 failures 1.86 s
+24/93 tiles, 0 failures 3.78 s
+36/93 tiles, 0 failures 5.73 s
+48/93 tiles, 0 failures 7.56 s
+60/93 tiles, 0 failures 9.39 s
+72/93 tiles, 0 failures 11.16 s
+84/93 tiles, 0 failures 12.98 s
+93/93 tiles, 0 failures 14.33 s
+bands 49, B 414650544 groups 37697550 triangles 2473089 partial 640 rectangular 0
+Passed B14 bands 49 in 122.8 seconds
+Checking B15 ((19, Fraction(1, 32768), Fraction(1, 16384)), 44, 98, 443)
+verified 38984 faces, minimum 5.86758317358e-08
+1220 tiles 6.400 seconds
+8624 normals, 118546763 triangle checks, margin 6.02610413996e-10, 99.840 s
+520 tiles 17.210 seconds
+12/93 tiles, 0 failures 1.98 s
+24/93 tiles, 0 failures 4.20 s
+36/93 tiles, 0 failures 6.27 s
+48/93 tiles, 0 failures 8.25 s
+60/93 tiles, 0 failures 10.27 s
+72/93 tiles, 0 failures 12.24 s
+84/93 tiles, 0 failures 14.31 s
+93/93 tiles, 0 failures 15.85 s
+bands 49, B 414650544 groups 37697550 triangles 2622164 partial 373 rectangular 0
+Passed B15 bands 49 in 147.6 seconds
+Checking B16 ((20, Fraction(1, 65536), Fraction(1, 32768)), 44, 103, 503)
+verified 44264 faces, minimum 5.74494878687e-08
+1220 tiles 7.106 seconds
+1281 tiles 7.442 seconds
+9064 normals, 127329258 triangle checks, margin 6.0470690801e-10, 103.996 s
+540 tiles 14.232 seconds
+567 tiles 14.915 seconds
+12/93 tiles, 0 failures 1.82 s
+24/93 tiles, 0 failures 3.71 s
+36/93 tiles, 0 failures 5.50 s
+48/93 tiles, 0 failures 7.29 s
+60/93 tiles, 0 failures 9.05 s
+72/93 tiles, 0 failures 10.82 s
+84/93 tiles, 0 failures 12.55 s
+93/93 tiles, 0 failures 13.87 s
+bands 49, B 414650544 groups 37697550 triangles 2792982 partial 524 rectangular 0
+Passed B16 bands 49 in 151.6 seconds
+Checking B17 ((21, Fraction(1, 131072), Fraction(1, 65536)), 44, 104, 482)
+verified 42416 faces, minimum 6.1757037094e-08
+1220 tiles 6.105 seconds
+1342 tiles 6.733 seconds
+9152 normals, 131964195 triangle checks, margin 6.02065148315e-10, 88.732 s
+540 tiles 13.542 seconds
+594 tiles 14.860 seconds
+12/93 tiles, 0 failures 1.93 s
+24/93 tiles, 0 failures 4.01 s
+36/93 tiles, 0 failures 5.89 s
+48/93 tiles, 0 failures 7.68 s
+60/93 tiles, 0 failures 9.49 s
+72/93 tiles, 0 failures 11.28 s
+84/93 tiles, 0 failures 13.02 s
+93/93 tiles, 0 failures 14.37 s
+bands 50, B 423112800 groups 38466846 triangles 3120943 partial 391 rectangular 0
+Passed B17 bands 50 in 132.9 seconds
+Checking B18 ((22, Fraction(1, 262144), Fraction(1, 131072)), 44, 98, 430)
+verified 37840 faces, minimum 6.81645130504e-08
+1220 tiles 6.052 seconds
+1403 tiles 6.962 seconds
+8624 normals, 125705439 triangle checks, margin 6.08240640561e-10, 86.123 s
+540 tiles 17.116 seconds
+621 tiles 19.730 seconds
+12/93 tiles, 0 failures 2.03 s
+24/93 tiles, 0 failures 4.09 s
+36/93 tiles, 0 failures 6.13 s
+48/93 tiles, 0 failures 8.29 s
+60/93 tiles, 0 failures 10.17 s
+72/93 tiles, 0 failures 12.14 s
+84/93 tiles, 0 failures 14.07 s
+93/93 tiles, 0 failures 15.52 s
+bands 50, B 423112800 groups 38466846 triangles 3306991 partial 415 rectangular 0
+Passed B18 bands 50 in 135.7 seconds
+Checking B19 ((23, Fraction(1, 524288), Fraction(1, 262144)), 44, 94, 418)
+verified 36784 faces, minimum 6.46235249639e-08
+1220 tiles 7.247 seconds
+1464 tiles 8.708 seconds
+8272 normals, 121883926 triangle checks, margin 6.01817753139e-10, 86.716 s
+560 tiles 13.407 seconds
+672 tiles 16.051 seconds
+12/93 tiles, 0 failures 1.97 s
+24/93 tiles, 0 failures 3.99 s
+36/93 tiles, 0 failures 5.85 s
+48/93 tiles, 0 failures 7.71 s
+60/93 tiles, 0 failures 9.55 s
+72/93 tiles, 0 failures 11.34 s
+84/93 tiles, 0 failures 13.15 s
+93/93 tiles, 0 failures 14.53 s
+bands 49, B 414650544 groups 37697550 triangles 3384542 partial 329 rectangular 0
+Passed B19 bands 49 in 134.6 seconds
+Checking C20 ((24, Fraction(1, 1048576), Fraction(1, 524288)), 44, 92, 456)
+verified 40128 faces, minimum 5.80511289202e-08
+1220 tiles 5.950 seconds
+1525 tiles 7.440 seconds
+8096 normals, 120443937 triangle checks, margin 6.01883319665e-10, 80.406 s
+560 tiles 14.675 seconds
+700 tiles 18.239 seconds
+12/93 tiles, 0 failures 1.99 s
+24/93 tiles, 0 failures 4.12 s
+36/93 tiles, 0 failures 6.01 s
+48/93 tiles, 0 failures 7.88 s
+60/93 tiles, 0 failures 9.72 s
+72/93 tiles, 0 failures 11.55 s
+84/93 tiles, 0 failures 13.37 s
+93/93 tiles, 0 failures 14.81 s
+bands 49, B 414650544 groups 37697550 triangles 3454335 partial 445 rectangular 0
+Passed C20 bands 49 in 128.4 seconds
+Checking C21 ((25, Fraction(1, 2097152), Fraction(1, 1048576)), 44, 98, 446)
+verified 39248 faces, minimum 5.64689795807e-08
+1220 tiles 6.206 seconds
+1586 tiles 8.054 seconds
+8624 normals, 128545131 triangle checks, margin 6.03873281472e-10, 90.111 s
+560 tiles 14.424 seconds
+728 tiles 18.669 seconds
+12/93 tiles, 0 failures 2.03 s
+24/93 tiles, 0 failures 4.14 s
+36/93 tiles, 0 failures 6.14 s
+48/93 tiles, 0 failures 8.05 s
+60/93 tiles, 0 failures 9.97 s
+72/93 tiles, 0 failures 11.95 s
+84/93 tiles, 0 failures 13.92 s
+93/93 tiles, 0 failures 15.45 s
+bands 50, B 423112800 groups 38466846 triangles 3622529 partial 303 rectangular 0
+Passed C21 bands 50 in 140.1 seconds
+Checking C22 ((26, Fraction(1, 4194304), Fraction(1, 2097152)), 44, 95, 442)
+verified 38896 faces, minimum 5.64171093326e-08
+1220 tiles 6.407 seconds
+1647 tiles 8.599 seconds
+8360 normals, 126799392 triangle checks, margin 6.04355952567e-10, 107.402 s
+580 tiles 19.015 seconds
+783 tiles 25.511 seconds
+12/93 tiles, 0 failures 2.10 s
+24/93 tiles, 0 failures 4.52 s
+36/93 tiles, 0 failures 6.85 s
+48/93 tiles, 0 failures 9.07 s
+60/93 tiles, 0 failures 11.18 s
+72/93 tiles, 0 failures 13.30 s
+84/93 tiles, 0 failures 15.48 s
+93/93 tiles, 0 failures 17.11 s
+bands 49, B 414650544 groups 37697550 triangles 3652948 partial 199 rectangular 0
+Passed C22 bands 49 in 167.0 seconds
+Checking C23 ((27, Fraction(1, 8388608), Fraction(1, 4194304)), 44, 96, 439)
+verified 38632 faces, minimum 5.00775265256e-08
+1220 tiles 9.188 seconds
+1708 tiles 12.984 seconds
+8448 normals, 128158239 triangle checks, margin 6.0259127978e-10, 110.135 s
+580 tiles 19.109 seconds
+812 tiles 26.277 seconds
+12/93 tiles, 0 failures 2.19 s
+24/93 tiles, 0 failures 4.53 s
+36/93 tiles, 0 failures 6.99 s
+48/93 tiles, 0 failures 9.16 s
+60/93 tiles, 0 failures 11.30 s
+72/93 tiles, 0 failures 13.45 s
+84/93 tiles, 0 failures 15.56 s
+93/93 tiles, 0 failures 17.18 s
+bands 49, B 414650544 groups 37697550 triangles 3802788 partial 184 rectangular 0
+Passed C23 bands 49 in 177.4 seconds
+Checking C24 ((28, Fraction(1, 16777216), Fraction(1, 8388608)), 44, 99, 466)
+verified 41008 faces, minimum 5.75729667411e-08
+1220 tiles 7.455 seconds
+1769 tiles 10.989 seconds
+8712 normals, 131754938 triangle checks, margin 6.01516674429e-10, 121.087 s
+580 tiles 16.900 seconds
+841 tiles 24.271 seconds
+12/93 tiles, 0 failures 2.04 s
+24/93 tiles, 0 failures 4.34 s
+36/93 tiles, 0 failures 6.59 s
+48/93 tiles, 0 failures 8.65 s
+60/93 tiles, 0 failures 10.72 s
+72/93 tiles, 0 failures 12.81 s
+84/93 tiles, 0 failures 14.87 s
+93/93 tiles, 0 failures 16.45 s
+bands 49, B 414650544 groups 37697550 triangles 4039137 partial 211 rectangular 0
+Passed C24 bands 49 in 182.6 seconds
+Checking C25 ((29, Fraction(1, 33554432), Fraction(1, 16777216)), 44, 96, 467)
+verified 41096 faces, minimum 6.41081287855e-08
+1220 tiles 7.017 seconds
+1830 tiles 10.489 seconds
+8448 normals, 128108598 triangle checks, margin 6.01912238148e-10, 103.870 s
+600 tiles 16.463 seconds
+900 tiles 24.193 seconds
+12/93 tiles, 0 failures 2.07 s
+24/93 tiles, 0 failures 4.38 s
+36/93 tiles, 0 failures 6.44 s
+48/93 tiles, 0 failures 8.43 s
+60/93 tiles, 0 failures 10.40 s
+72/93 tiles, 0 failures 12.32 s
+84/93 tiles, 0 failures 14.23 s
+93/93 tiles, 0 failures 15.73 s
+bands 49, B 414650544 groups 37697550 triangles 4246153 partial 248 rectangular 0
+Passed C25 bands 49 in 163.7 seconds
+Checking C26 ((30, Fraction(1, 67108864), Fraction(1, 33554432)), 44, 104, 475)
+verified 41800 faces, minimum 6.06192303254e-08
+1220 tiles 6.014 seconds
+1891 tiles 9.325 seconds
+9152 normals, 137485669 triangle checks, margin 6.00276738285e-10, 96.265 s
+600 tiles 15.395 seconds
+930 tiles 23.661 seconds
+12/93 tiles, 0 failures 2.06 s
+24/93 tiles, 0 failures 4.30 s
+36/93 tiles, 0 failures 6.40 s
+48/93 tiles, 0 failures 8.46 s
+60/93 tiles, 0 failures 10.47 s
+72/93 tiles, 0 failures 12.46 s
+84/93 tiles, 0 failures 14.45 s
+93/93 tiles, 0 failures 16.03 s
+bands 50, B 423112800 groups 38466846 triangles 4501697 partial 298 rectangular 0
+Passed C26 bands 50 in 153.2 seconds
+Checking C27 ((31, Fraction(1, 134217728), Fraction(1, 67108864)), 44, 99, 468)
+verified 41184 faces, minimum 6.00665872883e-08
+1220 tiles 6.280 seconds
+1952 tiles 10.034 seconds
+8712 normals, 131780496 triangle checks, margin 6.00036188444e-10, 99.812 s
+600 tiles 16.261 seconds
+960 tiles 25.853 seconds
+12/93 tiles, 0 failures 2.24 s
+24/93 tiles, 0 failures 4.61 s
+36/93 tiles, 0 failures 6.87 s
+48/93 tiles, 0 failures 9.04 s
+60/93 tiles, 0 failures 11.24 s
+72/93 tiles, 0 failures 13.36 s
+84/93 tiles, 0 failures 15.46 s
+93/93 tiles, 0 failures 17.01 s
+bands 51, B 431575056 groups 39236142 triangles 4798506 partial 213 rectangular 0
+Passed C27 bands 51 in 161.0 seconds
+Checking C28 ((32, Fraction(1, 268435456), Fraction(1, 134217728)), 44, 90, 411)
+verified 36168 faces, minimum 5.12536148086e-08
+1220 tiles 6.018 seconds
+2013 tiles 9.973 seconds
+7920 normals, 119964980 triangle checks, margin 6.00275157046e-10, 81.903 s
+620 tiles 15.047 seconds
+1023 tiles 24.659 seconds
+12/93 tiles, 0 failures 2.10 s
+24/93 tiles, 0 failures 4.35 s
+36/93 tiles, 0 failures 6.51 s
+48/93 tiles, 0 failures 8.56 s
+60/93 tiles, 0 failures 10.60 s
+72/93 tiles, 0 failures 12.64 s
+84/93 tiles, 0 failures 14.65 s
+93/93 tiles, 0 failures 16.22 s
+bands 51, B 431575056 groups 39236142 triangles 4982592 partial 266 rectangular 0
+Passed C28 bands 51 in 139.7 seconds
+Checking T3 ((24, Fraction(0, 1), Fraction(1, 268435456)), 55, 149, 1258)
+verified 138380 faces, minimum 3.97609268747e-08
+1220 tiles 6.023 seconds
+1464 tiles 7.226 seconds
+1220 tiles 6.027 seconds
+2440 tiles 12.081 seconds
+3477 tiles 17.201 seconds
+16390 normals, 234915884 triangle checks, margin 6.00546006468e-10, 258.097 s
+1860 tiles 48.209 seconds
+2232 tiles 57.436 seconds
+1860 tiles 46.507 seconds
+3720 tiles 92.866 seconds
+5580 tiles 138.299 seconds
+7440 tiles 183.493 seconds
+9300 tiles 228.865 seconds
+11160 tiles 274.712 seconds
+13020 tiles 320.405 seconds
+14880 tiles 366.301 seconds
+15345 tiles 377.830 seconds
+12/93 tiles, 0 failures 6.57 s
+24/93 tiles, 0 failures 13.17 s
+36/93 tiles, 0 failures 20.04 s
+48/93 tiles, 0 failures 26.79 s
+60/93 tiles, 0 failures 33.60 s
+72/93 tiles, 0 failures 40.36 s
+84/93 tiles, 0 failures 47.40 s
+93/93 tiles, 0 failures 52.65 s
+bands 87, B 736216272 groups 66930798 triangles 7585780 partial 14670105 rectangular 0
+1240 tiles 25.455 seconds
+2480 tiles 51.743 seconds
+3720 tiles 81.849 seconds
+4960 tiles 111.665 seconds
+6200 tiles 138.495 seconds
+7440 tiles 162.443 seconds
+8680 tiles 185.808 seconds
+9920 tiles 207.996 seconds
+11160 tiles 229.889 seconds
+11656 tiles 238.637 seconds
+1240 tiles 29.700 seconds
+1488 tiles 35.551 seconds
+1240 tiles 29.255 seconds
+2480 tiles 58.283 seconds
+3720 tiles 87.029 seconds
+4960 tiles 116.721 seconds
+6200 tiles 146.235 seconds
+7440 tiles 175.834 seconds
+8680 tiles 205.174 seconds
+9920 tiles 234.122 seconds
+10230 tiles 241.304 seconds
+12/62 tiles, 0 failures 6.60 s
+24/62 tiles, 0 failures 13.15 s
+36/62 tiles, 0 failures 19.64 s
+48/62 tiles, 0 failures 26.41 s
+60/62 tiles, 0 failures 33.30 s
+62/62 tiles, 0 failures 34.39 s
+bands 87, B 490810848 groups 44620532 triangles 5319600 partial 28191800 rectangular 0
+Passed T3 bands 87 in 1344.8 seconds
+Total bands 2175
+Passed all for 44 sectors in 5927.6 seconds

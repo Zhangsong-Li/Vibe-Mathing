@@ -1,0 +1,36 @@
+Interpolation constants verified, univariate maxima at most 5.2765e-12 and 1.4616e-09
+nodes 12 norm 2938.9962581419427 Lebesgue 2.8206945031780095 product 6.837355655624409e-08
+0 cells 16 elapsed 0.26
+25 cells 114 elapsed 1.87
+50 cells 218 elapsed 3.6
+75 cells 398 elapsed 6.61
+100 cells 548 elapsed 9.09
+125 cells 719 elapsed 11.93
+done 151 849
+seeds 36484 tiles 729 rows 263169 dim 55
+nodes 18 norm 187417.51924511656 Lebesgue 2.969013039477053 product 1.5135444392249708e-11
+729 tiles, 110 columns. 21.089 s
+verified 93390 faces, minimum 1.00065999808e-09
+certified 16610 normals on 263169 ordinates, minimum per unit norm 1.61368534943e-10
+20.526 s
+nodes 1441 intervals 80 seeds 91638 ctrl 2310400
+tile 1 0.441 s
+tile 400 10.871 s
+tile 800 21.307 s
+tile 1200 31.729 s
+tile 1600 42.205 s
+tile 2000 52.632 s
+tile 2400 63.054 s
+tile 2800 73.464 s
+tile 3200 83.956 s
+tile 3600 94.388 s
+tile 4000 104.809 s
+tile 4400 115.233 s
+tile 4800 125.727 s
+tile 5200 136.186 s
+tile 5600 146.856 s
+tile 6000 157.535 s
+tile 6400 168.108 s
+6400 tiles, 441 columns. 168.108 s
+249 inequalities at 2310400 ordinates in 167.671 s
+Three-coloring all passed in 215.1 seconds

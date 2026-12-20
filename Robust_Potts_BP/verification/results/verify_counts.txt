@@ -1,0 +1,2 @@
+compact boxes 1016 max updates 32
+seed boxes 66 max updates 15
