@@ -1,0 +1,3032 @@
+% Standalone source. Compile twice with pdfLaTeX, XeLaTeX or Tectonic.
+\documentclass[letterpaper,11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amsfonts,amssymb,mathtools}
+\usepackage{enumitem,xcolor,tikz,needspace}
+\definecolor{linkink}{HTML}{144D83}
+\definecolor{citeink}{HTML}{176253}
+\usepackage[bookmarksnumbered=true,bookmarksopen=true,colorlinks=true,
+            citecolor=citeink,linkcolor=linkink,anchorcolor=linkink,urlcolor=linkink]{hyperref}
+\hypersetup{pdftitle={Robust belief propagation for the symmetric stochastic block model}}
+% The cited revision contains the full verification package.
+\newcommand{\checkfile}[2]{\href{https://github.com/Zhangsong-Li/Vibe-Mathing/blob/41148e81160f9d84bc88aee45c15a722eed27d34/Robust_Potts_BP/verification/#1}{#2}}
+\newcommand{\bpnote}[1]{\checkfile{robust-potts-bp.pdf}{#1}}
+\newcommand{\bprecords}[1]{\checkfile{results/README.md}{#1}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\title{Robust belief propagation for the symmetric\\ stochastic block model}
+% Insert the author list and affiliations here.
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2.5em}
+\begin{abstract}
+How much accuracy do we lose in community detection if an adversary can
+change a small constant fraction of the edges? We study this question
+in the sparse symmetric stochastic block model with $q\ge3$ communities.
+For fixed parameters with $d\lambda^2>1$ we give an $O(n\log^2 n)$ algorithm
+whose accuracy is within any prescribed $\varepsilon$ of the accuracy
+of tree reconstruction from arbitrarily weak leaf information. The allowed
+fraction of edits depends on the model and on $\varepsilon$.
+
+We show that this guarantee matches the optimal accuracy on the
+uncorrupted graph whenever $d\lambda^2\ge3/2$. It also matches the
+optimum all the way down to the Kesten--Stigum threshold for three
+communities, for four assortative communities, for five or more
+disassortative communities, for every planted coloring, and for
+$q\ge35$ of either sign. Some of these results use computer-assisted
+proofs.
+
+The algorithm estimates the informative subspace of the nonbacktracking
+matrix and uses it to initialize belief propagation. A statistic of
+three branches at a vertex resolves the unknown rotation of the subspace.
+Given an approximate basis, the remaining algorithm is deterministic,
+runs in linear time, and attains the best possible guarantee for a
+natural class of local algorithms.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Suppose we are given a graph drawn from the stochastic block model,
+except that an adversary who knows the communities has added and
+deleted some edges. Can we recover the communities as accurately as
+we could from the original graph? Even if we allow the adversary just
+one edit per hundred vertices, it can give a single vertex degree
+linear in the size of the graph. On the other hand, most vertices
+will see no edits at all in a small neighborhood if the budget is
+sufficiently small.
+
+For two communities, Hopkins et al.~\cite{Hopkins} give a nearly
+linear-time algorithm that, for any desired additive error, achieves
+the optimal accuracy of the clean graph while tolerating a small
+constant fraction of adversarial edits. Their algorithm estimates
+one eigenvector of the nonbacktracking matrix and uses it to
+initialize belief propagation (BP). We ask what happens when there
+are three or more communities.
+
+Already for three communities there are two difficulties. To see the
+first, imagine putting the three labels at the corners of an equilateral
+triangle. A single projection may put two corners at the same point
+(Figure~\ref{fig:one-score}).
+Even if we recover the plane of the triangle, we still need to find
+its orientation. We show how to do this from the corrupted graph, and
+why the choice of a projection matters even on the clean graph.
+
+The second difficulty arises even if the orientation is given to us.
+BP starts with noisy information about the labels far from the vertex
+we want to classify. An upper bound on the accuracy of \emph{any}
+algorithm comes from giving it those labels for free. How much does
+it help to see them exactly? Answering this question on a tree will give us
+conditions under which our robust guarantee matches the clean optimum.
+
+\subsection{Model and main results}\label{sec:results}
+
+Let $\sigma^*=(\sigma_i^*)_{i\in[n]}$ have independent uniform entries in
+$[q]=\{1,\ldots,q\}$. Conditional on $\sigma^*$, include each unordered pair
+$\{i,j\}$ independently in $G$ with probability
+\begin{equation}\label{eq:model}
+ \frac dn\big[1+\lambda(q\mathbf1_{\{\sigma_i^*=\sigma_j^*\}}-1)\big].
+\end{equation}
+Throughout, the parameters are fixed and satisfy
+\[
+ q\ge3,\qquad r=q-1,\qquad -1/r\le\lambda<1,\qquad \rho=d\lambda^2>1 .
+\]
+Thus $d$ is the limiting mean degree and $\rho$ is the signal-to-noise
+ratio. At $\lambda=-1/r$ the graph is a planted coloring. We observe
+a simple graph $G'$ on the same vertices. An adversary knowing $G$ and
+$\sigma^*$ may add or delete at most $\eta n$ edges in total. We measure
+accuracy by
+\[
+ \operatorname{acc}(\widehat\sigma,\sigma^*)
+ =\max_{\pi\in S_q}\frac1n\sum_{i=1}^n
+       \mathbf1_{\{\widehat\sigma_i=\pi(\sigma_i^*)\}} .
+\]
+
+To state our benchmark, put $\mathbf u=\mathbf1/q$ and
+$K_\theta=\theta I+(1-\theta)\mathbf1\mathbf u^\top$.
+On a Poisson$(d)$ Galton--Watson tree, broadcast a uniform root color
+through independent copies of $K_\lambda$ on the edges. Observe the tree
+through level $t$ and, independently at each vertex of level $t$, a report
+of its color through $K_\theta$. Let $A_t(\theta)$ denote the probability of
+correctly guessing the root by an optimal decision rule. We do not
+condition on survival. Define
+\begin{equation}\label{eq:benchmarks}
+ \gamma=1-\rho^{-1},\qquad
+ A_-=\lim_{t\to\infty} A_t(\gamma),\qquad
+ A_+=\lim_{t\to\infty} A_t(1).
+\end{equation}
+We show in Section~\ref{sec:bench} that every fixed $\theta\in(0,\gamma]$
+gives the same limit $A_-$. Write
+$\operatorname{OPT}_n=\sup_{\widehat\sigma(G)}
+\mathbb E\operatorname{acc}(\widehat\sigma(G),\sigma^*)$
+for the optimal expected accuracy given the clean graph.
+
+\begin{theorem}[Recovery from the corrupted graph]\label{thm:main}
+For every $\varepsilon>0$ there are $\eta>0$ and a randomized algorithm
+depending only on $q,d,\lambda,\varepsilon$ with the following property.
+With probability $1-o(1)$ over $(G,\sigma^*)$, for every $G'$ with
+$|E(G')\triangle E(G)|\le\eta n$, the algorithm takes $G'$ alone as input
+and satisfies
+\[
+ \mathbb P_{\rm alg}\big\{\operatorname{acc}(\widehat\sigma,\sigma^*)
+            \ge A_- -\varepsilon\big\}\ge 1-n^{-10}.
+\]
+Its arithmetic cost is $O_{q,d,\lambda,\varepsilon}(n\log^2 n)$.
+The same conclusion holds for arbitrary changes to pairs meeting a set
+of at most $\eta n$ vertices, with an additional $O(|E(G')|)$ cost.
+\end{theorem}
+
+The clean event is simultaneous over all admissible inputs. The probability
+over the internal randomness is for each input separately. The tolerance
+may depend on the model and on the requested precision.
+
+\paragraph{How good is this guarantee?}
+Imagine trying to classify a uniformly random vertex. Give the
+algorithm all the true labels outside the open ball of radius $t$
+around that vertex. For fixed $t$ the ball is a tree with high
+probability. Once we know the boundary labels, the rest of the
+graph tells us essentially nothing more about the root. Thus
+$A_t(1)$ is an asymptotic upper bound even for algorithms with
+unlimited computation on the clean graph. We justify this argument
+in Lemma~\ref{lem:oracle}, including the alignment of the community
+names. Our algorithm must make do with much noisier information on
+the same boundary. The next theorem tells us when this costs nothing
+in the limit.
+
+\newpage
+\begin{theorem}[Comparison with the clean optimum]\label{thm:optimal}
+For all parameters under consideration,
+\begin{equation}\label{eq:sandwich}
+ 1-\frac{q-1}{q\rho}\le A_-\le
+ \liminf_n\operatorname{OPT}_n\le\limsup_n\operatorname{OPT}_n\le A_+ .
+\end{equation}
+There are absolute constants $D<\infty$ and $c,\delta>0$ such that
+\begin{equation}\label{eq:optimal}
+ A_-=\lim_{n\to\infty}\operatorname{OPT}_n=A_+
+\end{equation}
+whenever $d\ge D$ or $1-\lambda<c\min\{1,d-1\}$. The table gives further
+sufficient conditions for \eqref{eq:optimal} at \emph{any}
+degree. In particular, $\rho\ge3/2$ suffices for every $q$ and either
+sign of $\lambda$.
+\begin{center}
+\normalfont\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{c@{\qquad}c@{\qquad}c}
+ Communities & Assortative ($\lambda>0$) & Disassortative ($\lambda<0$)\\ \hline
+ $q=3$ & $\rho>1$ & $\rho>1$\\
+ $q=4$ & $\rho>1$ & $\rho\ge3/2$ or $-1/3\le\lambda<-1/3+\delta$\\
+ $5\le q\le34$ & $\rho\ge3/2$ & $\rho>1$\\
+ $q\ge35$ & $\rho>1$ & $\rho>1$
+\end{tabular}
+\end{center}
+Finally, for $q\ge5$ put $k=32$ if $q<28$ and $k=8$ otherwise. Then
+\begin{equation}\label{eq:advantage}
+ A_--\frac1q >
+ \frac{q-1}{kq}\left(1-\frac{\operatorname{sgn}(\lambda)}{\sqrt d}\right)
+ >\frac1{4k}\left(A_+-\frac1q\right).
+\end{equation}
+For $\lambda<0$ we can replace $1/(4k)$ by $1/k$.
+\end{theorem}
+
+Thus we match the clean optimum for every planted $q$-coloring at
+$d>(q-1)^2$, including four-coloring at every $d>9$. Even where
+equality is open, \eqref{eq:advantage} gives a nonvanishing advantage
+as $\rho\downarrow1$ for fixed $q\ge5$ and $d>1$.
+
+We give proofs by hand for $\rho\ge5$, for $q\ge21$ with $\lambda<0$,
+and for all sufficiently large $q$. Section~\ref{sec:certificates}
+explains how the \bpnote{companion proof} and
+\checkfile{README.md}{finite certificates}~\cite{BPchecks} extend
+these ranges. The constants $D$ and $\delta$ are existential.
+
+\subsection{The role of the informative subspace}\label{sec:input}
+
+Write $\vec E(G)$ for the directed edges of $G$ and $\partial_G v$ for
+the neighbors of $v$. The nonbacktracking matrix is defined by
+\[
+ (Bz)_{u\to v}=\sum_{w\in\partial_G v\setminus\{u\}}z_{v\to w}.
+\]
+With high probability, $B$ has $r$ eigenvalues near $\mu=d\lambda$,
+counting algebraic multiplicities, separated from the outlier at $d$ and the
+bulk of radius $\sqrt d+o(1)$~\cite[Theorem~4]{BLM}. Let $P_G$ be the
+orthogonal projector onto their real right invariant subspace, including
+generalized eigenvectors. We use zero padding on all ordered pairs of
+distinct vertices when comparing matrices on different graphs.
+
+\begin{theorem}[BP from an approximate subspace]\label{thm:post}
+For every $\varepsilon>0$ there are $\eta>0$, a fixed depth $t$ and a
+deterministic $O_{q,d,\lambda,\varepsilon}(n)$ algorithm such that, with
+high probability over $(G,\sigma^*)$, simultaneously for all $(G',Y)$ with
+\begin{equation}\label{eq:frameinput}
+ |E(G')\triangle E(G)|\le\eta n,\qquad
+ Y\in\mathbb R^{\vec E(G')\times r},\qquad Y^\top Y=I_r,\qquad
+ \|(I-P_G)Y\|_F^2\le\eta ,
+\end{equation}
+the algorithm on input $(G',Y)$ achieves accuracy at least $A_--\varepsilon$.
+After broadcasting a constant number of bits, it uses only radius-$t$
+neighborhoods with their vertex indices and rows of $Y$.
+\end{theorem}
+
+This is the analogue of Hopkins et al.~\cite[Theorem~4.2]{Hopkins}
+for several communities. There are two senses in which we ask for
+robustness. We only have an approximation to the signal subspace of
+the clean graph, and we must run BP on the edited graph. The errors
+in the subspace and the edits to the graph can be chosen together,
+after seeing all the labels.
+
+How much could we improve Theorem~\ref{thm:post} by using a different
+local algorithm? Even on the clean graph, every fixed-radius rule
+with $o(n)$ bits of global communication has an admissible input on
+which its expected accuracy is at most $A_-+\varepsilon$
+(Theorem~\ref{thm:converse}). If we allow the input to consist of
+\emph{any} $k<q-1$ orthonormal directions close to the signal space,
+the upper bound is strictly smaller (Corollary~\ref{cor:merge}).
+We return in Section~\ref{sec:projection} to what happens if we
+can select the directions.
+
+\subsection{How the algorithm works}
+
+Here is an informal description of the algorithm. The first step
+gets us to the input of Theorem~\ref{thm:post}. Section~\ref{sec:post}
+gives the remaining steps, including the precise BP initialization.
+\begin{enumerate}[leftmargin=*,label=\textbf{\arabic*.},itemsep=3pt]
+\item \textbf{Estimate a subspace.} From the edited graph find
+$q-1$ orthonormal columns on directed edges that nearly span the
+informative subspace of the original graph.
+\item \textbf{Find the community directions.} Think of the row on
+$u\to w$ as a noisy estimate of the color of $w$ in some unknown
+coordinate system. Use triples of edges leaving the same vertex to
+learn this coordinate system up to a permutation of the colors.
+\item \textbf{Give BP a weak initial guess.} Convert the row on
+$u\to w$ to a noisy label for $w$. Send the corresponding posterior
+\emph{back} from $w$ to $u$.
+\item \textbf{Run BP.} After a constant number of rounds, output the
+most likely color at each vertex.
+\end{enumerate}
+
+\paragraph{Why look at three edges?}
+Suppose for the moment that the graph is a tree and that we have
+an estimate for each neighbor from its descendants. Represent colors
+by unit vectors $v_1,\ldots,v_q$ at the vertices of a regular simplex.
+Given the color $i$ of the parent, the estimates from different branches
+are independent. In suitable coordinates their conditional means are
+all proportional to $Ov_i$ for the same unknown orthogonal matrix $O$.
+What can we learn about $O$ without knowing $i$?
+
+The mean over $i$ vanishes. The second moment is a multiple of the
+identity, so it tells us nothing about $O$. But the expected tensor
+product of estimates from three distinct branches is proportional to
+\[
+                   \frac1q\sum_i (Ov_i)^{\otimes3}.
+\]
+This tensor determines the unordered set of community directions,
+and does so stably (Lemma~\ref{lem:tensor}). To justify the tree
+picture on a graph, we approximate the entire frame by scores computed
+from constant-length nonbacktracking walks. We clip each score and
+average over triples \emph{at each vertex} before averaging over
+vertices. In particular, a vertex of very high degree cannot dominate
+the estimate.
+
+\paragraph{Why should BP work with these guesses?}
+Weak recovery on the graph alone need not give the independent
+reports used to define $A_t(\theta)$. What helps us is that the walk
+score on $u\to w$ looks away from $u$. On a tree the scores at the
+boundary of a ball thus use disjoint branches. We choose a rounding
+rule for which, after averaging over these branches, the reports
+have exactly the law $K_\theta$ for a small fixed $\theta>0$.
+BP now computes the posterior on the tree. We show that this argument
+survives the two errors in \eqref{eq:frameinput}. We can even use the
+vertex indices to implement the rounding deterministically.
+
+\paragraph{How do we get the subspace?}
+Following Hopkins et al.~\cite{Hopkins}, we optimize a quadratic
+objective over positive semidefinite matrices of trace one. We use
+a corrected Bethe Hessian. The key estimate bounds the objective in
+terms of the mass a feasible matrix puts on the \emph{whole} signal
+space. We only need this estimate for matrices with small diagonal
+entries. This lets us remove the degree direction by a rank-one
+correction and recover the $q-1$ informative directions one at a time
+(Section~\ref{sec:frame}).
+
+\paragraph{When is weak information enough?}
+Janson and Mossel~\cite{JM} studied robustness to leaf noise in tree
+reconstruction. Mossel, Neeman and Sly~\cite{MNS} used this connection
+to analyze optimal recovery for two communities. Gu and
+Polyanskiy~\cite{GP} related optimal recovery for several communities
+to uniqueness of the nontrivial symmetric Potts fixed point.
+Our first step is to quantify how much information survives even
+with very noisy leaves (Sections~\ref{sec:bench} and~\ref{sec:jump}).
+We then ask how much more we could learn by improving the observation
+at one child. At high signal a single BP update contracts a suitable
+measure of this gain (Section~\ref{sec:tree-unique}). For large
+alphabets we can instead follow a path for several steps. The side
+branches along the path give short lists of plausible colors
+(Section~\ref{sec:large}). Section~\ref{sec:certificates} gives the
+additional arguments and computations needed for the ranges in
+Theorem~\ref{thm:optimal}.
+
+Lee~\cite{Lee} studies robust reconstruction in a growing-alphabet
+limit. For $q=3,4$, Mossel, Sly and Sohn~\cite{MSS} prove that
+detection below Kesten--Stigum is impossible at sufficiently large
+mean degree. Our question concerns accuracy above the threshold,
+where weak recovery is already possible.
+
+\paragraph{Other recovery guarantees.}
+Bordenave, Lelarge and Massouli\'e~\cite{BLM} established the
+nonbacktracking spectral estimates that we use throughout. For clean
+graphs, Dong and McKenzie~\cite{DM} analyze weak recovery using the Bethe
+Hessian. In the presence of node corruptions, Ding et al.~\cite{DdHS}
+established weak recovery near the Kesten--Stigum threshold in the binary
+model. Ding et al.~\cite{DHLS} study the optimal misclassification rate
+at high signal for several communities. Here we compare accuracy at fixed
+model parameters to the two limiting tree accuracies.
+
+All limits in the graph results are as $n\to\infty$ at fixed model
+parameters and target precision. Constants denoted by $C$ or $c$
+may change from line to line. We cite the numbering of the arXiv version
+of~\cite{BLM}.
+
+\medskip
+\noindent\textbf{Note.} The main result in this work was obtained by GPT-6.3 in the persistent mode, prompted by Zhangsong Li without any mathematical input.
+
+\section{The two tree benchmarks}\label{sec:bench}
+
+Identify $\mathbf1^\perp\subset\mathbb R^q$ with $\mathbb R^r$ through a
+fixed isometry. Represent color $i$ by $v_i=\sqrt{q/r}(e_i-\mathbf u)$.
+Then
+\[
+ \sum_i v_i=0,\qquad
+ v_i^\top v_j=(q\mathbf1_{\{i=j\}}-1)/r,\qquad
+ q^{-1}\sum_i v_iv_i^\top=I_r/r .
+\]
+An experiment $P$ observes a random variable generated from a uniform
+color $I$. We identify the experiment with the law of its posterior $p$,
+which is sufficient for $I$. Under input $i$ this law has density $qp_i$
+relative to its unconditional law. We call $P$ symmetric if its posterior
+law is invariant under all color permutations. Write
+\[
+ m(p)=\sum_i p_i v_i,\qquad
+ v(P)=\mathbb E_P\|m(p)\|^2
+      =\frac{q\mathbb E_P\sum_i p_i^2-1}{r}.
+\]
+For symmetric $P$, $\mathbb E[m(p)\mid I=i]=v(P)v_i$ by symmetry and
+$\mathbb E\langle m(p),v_I\rangle=v(P)$. Drawing a color from $p$
+therefore simulates $K_{v(P)}$.
+
+Write $P\preceq Q$ if one can simulate $P$ from $Q$ by postprocessing.
+Equivalently their posteriors admit a coupling $(p,p')$ with
+$\mathbb E[p'\mid p]=p$. Necessity follows by conditioning, and sufficiency
+by sampling $p$ from $p'$ using the coupling. This order is closed under
+weak limits by compactness of couplings and the identities
+$\mathbb E[(p'-p)f(p)]=0$ for continuous $f$. Let $\mathcal B(P)$ observe
+a Poisson$(d)$ number of children and conditionally independent copies of
+$P$ applied to their broadcast colors. It preserves the order. In
+particular $A_t(\theta)=\mathbb E_{\mathcal B^t(K_\theta)}\max_i p_i$.
+
+\begin{lemma}\label{lem:weak}
+For every $0<\theta\le\gamma$, the posterior laws $\mathcal B^t(K_\theta)$
+converge to the least nontrivial symmetric fixed point $M_-$, and
+$\mathcal B^t(K_1)$ converges to the greatest fixed point $M_+$ among
+symmetric experiments. Moreover $v(M_-)\ge\gamma$ and
+$A_t(\theta)\le A_-$ for all such $\theta$ and every $t$.
+\end{lemma}
+\begin{proof}
+Let $v=v(P)>0$ for a symmetric $P$. Conditional on the root vector $X$
+and the count $N$, the child estimates $Y_j=m(p_j)$ are independent
+with mean $\lambda v X$ and second norm moment $v$. Linear regression
+of $X$ on $\sum_jY_j$, with coefficient depending on $N$, gives
+\begin{equation}\label{eq:regression}
+ v(\mathcal B(P))\ge
+ \mathbb E\frac{N\lambda^2v}{1+(N-1)\lambda^2v}
+ =\rho v\,\mathbb E\frac1{1+N\lambda^2v}
+ >\frac{\rho v}{1+\rho v}.
+\end{equation}
+Here the sum has second norm moment $Nv[1+(N-1)\lambda^2v]$ given $N$.
+The equality uses Poisson size biasing and the strict inequality uses
+Jensen. The middle expression is continuous, increasing and strictly
+larger than $v$ on $(0,\gamma]$. Iterating it crosses $\gamma$ in
+finitely many steps and stays above it. Thus
+$\mathcal B^s(P)\succeq K_\gamma$ for all sufficiently large $s$.
+
+For any continuous convex test of the posterior, its expectation $b_t$
+under $\mathcal B^t(K_\theta)$ thus satisfies $b_{t+s}\ge b_t$ for all
+$t$ and all sufficiently large $s$. Hence $\liminf b_t\ge\sup_t b_t$.
+The same comparison between any two such channels gives identical limits.
+Convex tests determine a law on the compact simplex since polynomials
+are differences of convex functions there, by adding a large quadratic.
+The sequence from $K_1$ is decreasing in information and converges as well.
+
+The map $\mathcal B$ is weakly continuous. Given $k$ children, under the
+product of their unconditional posterior laws put
+\[
+ L_i=\prod_{j=1}^k(1-\lambda+q\lambda p_j(i)),\qquad
+ Z=q^{-1}\sum_iL_i .
+\]
+The expectation of a posterior test $f$ is the integral of
+$Zf(L/(qZ))$, which extends continuously by zero at $Z=0$ for bounded
+continuous $f$. Truncate the Poisson count and pass to the limit.
+The two limits are therefore fixed points. Every nontrivial symmetric
+fixed point dominates $K_\gamma$ and hence $M_-$, and $K_1$ dominates
+every experiment. Finally \eqref{eq:regression} gives $v(M_-)\ge\gamma$,
+and applying the convex test $\max_i p_i$ gives the claim for $A_t$.
+\end{proof}
+
+Since $\max_i p_i\ge\sum_i p_i^2$, this proves the first inequality
+of \eqref{eq:sandwich}. The lower bound on $\liminf_n\operatorname{OPT}_n$
+follows by using Theorem~\ref{thm:main} on $G$ and sending $\varepsilon$
+to zero. We give the upper bound to account for the global permutation
+in the loss.
+
+\begin{lemma}\label{lem:oracle}
+For every fixed $t\ge1$, $\limsup_n\operatorname{OPT}_n\le A_t(1)$.
+\end{lemma}
+\begin{proof}
+Reveal the labels of a uniform sample of $\lfloor\sqrt n\rfloor$ vertices.
+Conditional on the clean sample and an estimator, the sample accuracy
+of each of the $q!$ permutations differs from its full accuracy by $o(1)$
+in $L^1$, uniformly by the sampling variance bound. Choosing a best
+sample permutation therefore costs $o(1)$ in expected accuracy.
+Evaluate the aligned guess at an independent uniform vertex $o$.
+
+Reveal also every label at distance at least $t$ from $o$. With high
+probability the first sample misses the open ball, the ball through level
+$t$ is a tree, and the exterior color counts are $n/q+o(n)$.
+Restrict first to balls of size at most $K$. For every assignment of the
+interior labels, the log likelihood from absent edges to the exterior
+is $-d+o(1)$ per interior vertex, uniformly by the common mean degree.
+The bounded number of remaining nonedges contributes a factor $1+o(1)$.
+Present edges meeting the interior contribute, up to a common factor,
+the product of the corresponding $K_\lambda(i,j)$, with forbidden pairs
+of zero weight also at $\lambda=-1/r$. This is exactly the tree
+likelihood up to uniform relative error on its support. The labeled
+neighborhood converges to the broadcast tree~\cite[Proposition~36]{BLM}.
+Taking $n\to\infty$ and then $K\to\infty$ proves the bound.
+\end{proof}
+
+\paragraph{A stronger lower bound.}
+How much information must a nontrivial fixed point contain? In the
+linear estimate above we pooled the children all at once. Combining
+them two at a time gives another bound, useful even for $q=3,4$.
+Write $s(x)$ for the survival probability of a Poisson$(x)$ branching
+process, so $s(x)$ is the positive solution of $1-s=e^{-xs}$ for
+$x>1$. Put
+\[
+ C_q=\max_{0\le a\le1}
+ \frac{4-q+(3q-4)a}{(1+a)(1+(q-1)a^2)} .
+\]
+Then $1\le C_q\le C_3<41/25$ and
+\begin{equation}\label{eq:tworeports}
+ A_-\ge \frac1q+\frac rq
+             \max\left\{1-\frac1\rho,\frac{s(\rho)}{C_q}\right\}.
+\end{equation}
+In particular, the second term inside the maximum is asymptotic to
+$2(\rho-1)/C_q$ as $\rho\downarrow1$.
+
+Here is the argument using the two-observation inequality
+of~\cite[Proposition~23]{BPchecks}. Write $P\star Q$ for the joint
+observation of two symmetric experiments that are independent given
+the color. The inequality is
+\[
+ v(P\star Q)\ge v(P)+v(Q)-C_q v(P)v(Q).
+\]
+The constant is sharp, with equal Potts channels giving the extremal
+examples. Set $v=v(M_-)>0$. Each child gives an observation of the
+parent with power $w=\lambda^2v$. If $C_q w>1$ then $C_q v>1$ and we
+are done. Otherwise, by induction, the power of $j$ observations is at
+least $[1-(1-C_qw)^j]/C_q$. Averaging over the Poisson count and using
+the fixed point identity gives
+\[
+                         C_qv\ge1-e^{-\rho C_qv}.
+\]
+Strict concavity of the right side as a function of $C_qv$ gives
+$C_qv\ge s(\rho)$. Posterior sampling and Lemma~\ref{lem:weak}
+now give \eqref{eq:tworeports}.
+
+\section{Belief propagation from a noisy subspace}\label{sec:post}
+
+We first relate an arbitrary basis of the informative subspace to local
+statistics that use the true colors. These statistics enter only the proof.
+Once this comparison is available, the algorithm can estimate the
+unknown basis change directly from $G'$ and $Y$.
+
+\subsection{What does a row of the signal subspace tell us?}
+
+For an edge $e=u\to v$ of $G$, let $W_e^{(\ell)}$ be $\mu^{-\ell}$
+times the sum of $v_{\sigma_x^*}$ over endpoints $x$ of all
+nonbacktracking continuations of length $\ell$ after $e$, counted with
+multiplicity. Thus $W_e^{(0)}=v_{\sigma_v^*}$. Write these vectors as
+rows of $W^{(\ell)}$, using column notation for individual rows. Set
+\[
+ S_\ell=\sum_{j=0}^{\ell}\rho^{-j},\qquad S=\gamma^{-1}.
+\]
+The tree analogue $W_\ell=\mu^{-\ell}\sum_{|x|=\ell}v_{\sigma_x}$
+is a martingale with mean $v_i$ given root color $i$. Its second norm
+moment is $S_\ell$, since the trace of the conditional covariance of
+the child sum at one vertex is $d$ by the Poisson sum formula.
+
+We use the following local law repeatedly. Empirical averages of fixed-radius
+functions of the clean labeled neighborhood, bounded by a polynomial in
+the ball size, converge in probability to their broadcast tree means
+by~\cite[Lemma~29 and Proposition~36]{BLM}, or by truncation and the
+one- and two-root neighborhood limits. All fixed moments of ball size
+are uniformly bounded by domination with exploration in $G(n,C/n)$.
+Independent vertex marks may be included by conditioning on the graph
+and colors, since only intersecting balls contribute to the conditional
+variance. For directed-edge averages with normalization $dn$, distinguish
+one child of the root. Poisson size biasing leaves a Poisson$(d)$ number
+of other children. The two sides of the edge are independent conditional
+on its colors, which have joint law $K_\lambda(i,j)/q$.
+
+\begin{lemma}\label{lem:walk}
+There is an orthonormal frame $X$ of $\operatorname{ran}P_G$ such that
+for every fixed $\ell\ge0$,
+\begin{equation}\label{eq:walk}
+ \left\|X-\sqrt{\frac r{dnS}}\,W^{(\ell)}\right\|_F^2
+       =r\rho^{-(\ell+1)}+o_{\mathbb P}(1).
+\end{equation}
+The informative eigenvalues are also real and semisimple with
+high probability.
+\end{lemma}
+\begin{proof}
+The eigenvector assertion of~\cite[Theorem~4]{BLM} for a simple
+eigenvalue does not directly apply here. We use the bound on the
+orthogonal complement of a subspace instead. Let $J$ reverse edges and
+put $\phi_0=1$, $\phi_j(i)=\sqrt r\,(v_i)_j$ for $1\le j\le r$,
+$\mu_0=d$, $\mu_j=\mu$ for $j\ge1$, and
+\[
+ U_s(:,j)=(dn)^{-1/2}\mu_j^{-s}B^s\chi_j,\quad
+ \chi_j(u\to v)=\phi_j(\sigma_v^*),\quad
+ D=\operatorname{diag}(\mu_0,\ldots,\mu_r).
+\]
+Take $L=\lfloor c\log_d n\rfloor$, $c=1/400$. The color proportions
+are within $n^{-1/4}$ of $1/q$ with high probability and $dK_\lambda$
+is primitive, including at the coloring endpoint. By
+\cite[Section~7, Proposition~20]{BLM}, with high probability,
+\begin{equation}\label{eq:bulk}
+ \|B^L|_{(\operatorname{ran}JU_L)^\perp}\|_{\rm op}
+       \le(\log n)^C d^{L/2}.
+\end{equation}
+For $s,t\in\{\ell,L,2L\}$ we have
+\begin{equation}\label{eq:gram}
+ U_s^\top U_t=\operatorname{diag}_{0\le j\le r}
+ \left(\sum_{k=0}^{s\wedge t}(d/\mu_j^2)^k\right)+o_{\mathbb P}(1),
+ \qquad U_s^\top JU_t=D/d+o_{\mathbb P}(1).
+\end{equation}
+Indeed, on the same side of a distinguished edge the level-$k$
+martingale increments have cross moments
+$\mathbf1_{\{i=j\}}(d/\mu_j^2)^k$ by the Poisson covariance formula and
+orthonormality of the $\phi_j$. Opposite sides give the product of the
+conditional means.
+
+For clarity, these tree calculations transfer also at the growing
+radii above. Write each entry as a vertex average by summing over
+outgoing edges and dividing by $d$. Truncate a summand at absolute value
+$n^{14c}$. By~\cite[Proposition~36]{BLM} with frequency exponent $1/4$
+the error for the truncated average is
+$O(n^{15c-1/8}\sqrt{\log n})$ in $L^1$. On a tree the summand is bounded
+by a constant times the cube of the radius-$(2L+1)$ ball size, so its
+truncation bias is $O(n^{12c-14c})$ by the sixth moment of the Poisson
+generation sizes. By \cite[Lemma~29]{BLM}, with high probability all balls at this
+radius have size at most $m=Cd^{2L+1}\log n$. In a breadth-first
+exploration stopped at $m$ vertices, two surplus edges occur with
+probability $O(m^4/n^2)$ per root, since at most $m^2$ pairs can
+close a cycle, each with conditional probability $O(1/n)$.
+Thus with high probability every such ball has at most one cycle. In such a
+ball at most three nonbacktracking
+walks of given length connect a given pair of vertices, since a traversal
+of the cycle has only two directions and its length fixes the number of
+turns. The same cubic bound up to a constant makes truncation inactive.
+
+Put $U=U_L$ and $Q=(U^\top JU)^{-1}U^\top J$. By \eqref{eq:gram},
+$\|Q\|_{\rm op}=O(1)$, $QU=I$, and $U_{2L}=U+o_{\mathbb P}(1)$.
+For any complex unit eigenvector $Bx=\zeta x$ in the cluster near $\mu$,
+\[
+ x=U_{2L}b+\zeta^{-L} B^L(I-UQ)x,\qquad b=(D/\zeta)^L Qx.
+\]
+The remainder is uniformly $o_{\mathbb P}(1)$ by \eqref{eq:bulk}
+since $|\zeta|\ge\sqrt d+c'$ for a fixed $c'>0$.
+The smallest singular value of $U_{2L}$ is bounded below, so $b=O(1)$
+and $Qx=b+o_{\mathbb P}(1)$. But $(Qx)_0=(\zeta/d)^Lb_0=o_{\mathbb P}(1)$.
+Thus $x$ is within $o_{\mathbb P}(1)$ of the span of the last $r$
+columns $U_L^\circ$ of $U$. By \eqref{eq:gram},
+$x^*Jx=\lambda/S+o_{\mathbb P}(1)$ uniformly. The identity $B^\top J=JB$
+forces $\zeta$ to be real and excludes any Jordan chain, since
+$x=(B-\zeta I)y$ would imply $x^*Jx=0$.
+
+Distinct eigenspaces are $J$-orthogonal. Choose a real basis $F$ of
+the cluster orthonormal for the form $\operatorname{sgn}(\lambda)J$.
+Its columns have bounded Euclidean norms by the preceding estimate and
+its smallest singular value is bounded below by $1/\|F\|_{\rm op}$.
+The two $r$-dimensional subspaces are therefore within $o_{\mathbb P}(1)$
+in projector norm. Taking the orthonormal polar factor of $P_GU_L^\circ$
+gives $X=U_L^\circ/\sqrt S+o_{\mathbb P}(1)$.
+Now \eqref{eq:walk} follows from \eqref{eq:gram} and
+$S-S_\ell=S\rho^{-(\ell+1)}$.
+\end{proof}
+
+For any input in \eqref{eq:frameinput}, define $z_e=\sqrt{dnS/r}\,Y_e$.
+If $s_i$ are the singular values of $X^\top Y$, then
+$\min_{O\in O(r)}\|Y-XO^\top\|_F^2=2\sum_i(1-s_i)
+\le2\sum_i(1-s_i^2)\le2\eta$. Thus for some $O\in O(r)$,
+\begin{equation}\label{eq:row}
+ D_\ell:=\left(\frac1{dn}\sum_e\|z_e-OW_e^{(\ell)}\|^2\right)^{1/2}
+ \le \sqrt{2S\eta/r}+\sqrt{S-S_\ell}+o_{\mathbb P}(1).
+\end{equation}
+Here and below each remainder in a uniform estimate is bounded by a
+single random quantity determined by the clean sample.
+
+\subsection{The algorithm}
+
+Let $C_R$ be Euclidean projection onto the ball of radius $R=2S$.
+Use the constants
+\[
+ \theta=\frac{\gamma}{8r},\qquad
+ p_3=\mathbb P\{\operatorname{Pois}(d)\ge3\},\qquad
+ T_0=\frac1q\sum_{i=1}^q v_i^{\otimes3}.
+\]
+Fix a mesh size $\delta>0$ and a depth $t\ge1$. All finite searches
+below use a fixed ordering to break ties.
+
+\begin{enumerate}[leftmargin=*,label=\textbf{\arabic*.}]
+\item \textbf{Estimate the orientation.}
+Set $h_{uw}=C_R(z_{u\to w})$ on $G'$. If $k_u=\deg_{G'}u$, compute
+\begin{equation}\label{eq:triple}
+ \widehat T=\frac{\operatorname{sgn}(\lambda)}n
+ \sum_{u:k_u\ge3}\frac1{(k_u)_3}
+ \sum_{\substack{w_1,w_2,w_3\in\partial_{G'}u\\\text{all distinct}}}
+ h_{uw_1}\otimes h_{uw_2}\otimes h_{uw_3},
+ \qquad (k)_3=k(k-1)(k-2).
+\end{equation}
+Over a fixed finite $\delta$-net of $[1/2,3/2]\times O(r)$ choose
+$(\widehat\alpha,\widehat O)$ minimizing
+$\|\widehat T-p_3|\lambda|^3 a^3 U^{\otimes3}T_0\|_F$
+over $(a,U)$ in the net.
+
+\item \textbf{Initialize directed messages.}
+For every $u\to w$ form the probabilities
+\begin{equation}\label{eq:round}
+ p_{uw}(i)=\frac{1+(r\theta/\widehat\alpha)
+                   \langle v_i,\widehat O^\top h_{uw}\rangle}{q}.
+\end{equation}
+They sum to one and are at least $1/(2q)$. Take $\tau_{uw}$ to be the
+least index whose cumulative probability is at least $(w-1/2)/n$.
+The score on $u\to w$ describes the branch rooted at $w$, so initialize
+the message in the reverse direction by
+\[
+ m^{(0)}_{w\to u}=(1-\theta)\mathbf u+\theta e_{\tau_{uw}} .
+\]
+
+\item \textbf{Run BP.}
+For $1\le s<t$ normalize each product to sum to one,
+\begin{equation}\label{eq:bp}
+ m^{(s)}_{v\to u}(i)\ \propto\
+ \prod_{w\in\partial_{G'}v\setminus\{u\}}
+       (1-\lambda+q\lambda m^{(s-1)}_{w\to v}(i)).
+\end{equation}
+At each $v$ take the least maximizing color in the product over
+all its neighbors with incoming messages at time $t-1$.
+An empty product is one.
+\end{enumerate}
+
+\subsection{Why the calibration works}
+
+Let $P_\pi$ be the orthogonal map with $P_\pi v_i=v_{\pi(i)}$.
+The following short calculation also gives quantitative stability.
+\begin{lemma}\label{lem:tensor}
+For $O_1,O_2\in O(r)$,
+\[
+ \min_{\pi\in S_q}\|O_1-O_2P_\pi\|_F^2
+ \le \frac{r^3}{q}\|O_1^{\otimes3}T_0-O_2^{\otimes3}T_0\|_F^2 .
+\]
+\end{lemma}
+\begin{proof}
+Extend $O_2^\top O_1$ to an orthogonal $q\times q$ matrix $D=(d_{ij})$
+fixing $\mathbf1$. Since $v_i^\top O_2^\top O_1v_j=(qd_{ij}-1)/r$,
+expanding the cubes shows that the squared tensor distance equals
+$2q(q-\sum_{ij}d_{ij}^3)/r^3$. The matrix $(d_{ij}^2)$ is doubly stochastic and hence a convex
+combination of permutation matrices by the Birkhoff--von Neumann theorem.
+Some permutation matrix has inner product with $D$ at least
+$\sum_{ij}d_{ij}^3$. Restricting to $\mathbf1^\perp$ preserves their
+distance, proving the claim.
+\end{proof}
+
+For the tree martingale, permutation symmetry and clipping give
+\[
+ \mathbb E[C_R(W_\ell)\mid\sigma_o=i]=\alpha_\ell v_i,\qquad
+ |\alpha_\ell-1|\le \mathbb E\|W_\ell\|^2/R\le1/2.
+\]
+In fact the subgroup fixing $i$ fixes just the line through $v_i$, and
+$\|z-C_R(z)\|\le\|z\|^2/R$. At a center of color $i$, a clipped child
+branch therefore has conditional mean $\lambda\alpha_\ell v_i$.
+The ordered triples in \eqref{eq:triple} use independent branches given
+the center color and degree. Applying the local law before rotating gives
+\[
+ \|\widehat T-p_3|\lambda|^3\alpha_\ell^3 O^{\otimes3}T_0\|_F
+ \le C(D_\ell+\eta)+o_{\mathbb P}(1).
+\]
+Indeed, the at most $2\eta n$ edited centers cost $O(\eta)$ by clipping.
+At any other center, telescoping costs at most $3R^2$ times the mean
+row error there. Summing and using Cauchy--Schwarz gives $O(D_\ell)$.
+Clipping commutes with rotation, so no independence of $O$ is required.
+
+The net search increases the comparison error by at most a constant
+factor plus $O(\delta)$. Taking norms and using
+$\|T_0\|_F^2=(q-2)/r^2>0$ first bounds the scalar error.
+Lemma~\ref{lem:tensor} then gives a single permutation $\pi$ such that
+\begin{equation}\label{eq:cal}
+ |\widehat\alpha-\alpha_\ell|+\|\widehat O^\top O-P_\pi\|_F
+ \le C(D_\ell+\eta+\delta)+o_{\mathbb P}(1).
+\end{equation}
+
+\subsection{Why do the initial messages look like noisy leaves?}
+
+\begin{proof}[Proof of Theorem~\ref{thm:post}]
+On the clean graph define the ideal algorithm by replacing
+$\widehat O^\top h_{uw}$ in \eqref{eq:round} by
+$P_\pi C_R(W_{u\to w}^{(\ell)})$ and $\widehat\alpha$ by $\alpha_\ell$.
+Denote these probabilities by $p^0_{uw}$. With independent uniform
+thresholds on the tree, the conditional probability of reporting $j$
+given color $i$ at the head equals
+\[
+ \frac{1+r\theta\langle v_j,v_{\pi(i)}\rangle}{q}
+       =K_\theta(\pi(i),j).
+\]
+Conditionally on the tree and colors through level $t$, the branches
+below its boundary are independent. Thus the initial messages are the
+exact leaf posteriors for the relabeled tree, and \eqref{eq:bp} is Bayes'
+rule through the remaining levels. The success probability against
+$\pi(\sigma_o)$ is $A_t(\theta)$.
+
+The grid marks $(w-1/2)/n$ give this same empirical limit. Indeed, for
+the ideal calculation only, exchangeability permits a uniform random
+permutation of the marks. In one or two disjoint balls with at most $K$
+vertices each, sampling without replacement differs from independent
+grid draws in total variation by $O(K^2/n)$. Rounding continuous uniforms
+to this grid changes the finitely many interval tests with probability
+$O_{K,q}(1/n)$. The one- and two-root limits, followed by $K\to\infty$,
+give the claim, since distinct boundary edges of a tree have distinct
+heads. The argument holds simultaneously for the $q!$ choices of $\pi$.
+It also shows that the fraction of roots seeing a mark within $\xi$ of
+any ideal cumulative threshold at their boundary is at most
+$2(q-1)d^t\xi+o_{\mathbb P}(1)$ for fixed $\xi>0$.
+
+On common edges let $\Delta_e=\|p_e-p_e^0\|_{\rm TV}$. By
+\eqref{eq:row}, \eqref{eq:cal} and bounded Lipschitz clipping,
+\[
+ \left(\frac1n\sum_{e\ {\rm common}}\Delta_e^2\right)^{1/2}
+   \le C(D_\ell+\eta+\delta)+o_{\mathbb P}(1).
+\]
+Write $b_v$ for the size of the clean radius-$(t+1)$ ball at $v$.
+The local law gives $\sum_v b_v^3=O_t(n)$ with high probability.
+Discard roots within distance $t$ in $G$ of an edited endpoint.
+Their number is $O_t(\sqrt\eta\,n)$ by Cauchy--Schwarz. This handles
+even new hubs, since the path up to the first edit is clean.
+Also discard the $o_{\mathbb P}(n)$ roots whose clean radius-$t$
+ball contains a cycle. Outside the threshold exceptions, a changed decision requires a
+boundary edge with $\Delta_e>\xi$. Such an edge with head $v$ affects
+at most $b_v$ roots. The additional fraction lost is at most
+\[
+ \frac1{n\xi}\sum_{u\to v\ {\rm common}}b_v\Delta_{u\to v}
+ \le\frac1\xi\left(\frac1n\sum_v b_v^3\right)^{1/2}
+             \left(\frac1n\sum_{e\ {\rm common}}\Delta_e^2\right)^{1/2}.
+\]
+Combining the bounds, the accuracy is at least
+\[
+ A_t(\theta)-C_t\left(\sqrt\eta+\xi+
+        \frac{\sqrt\eta+\rho^{-\ell/2}+\delta}{\xi}\right)-o_{\mathbb P}(1).
+\]
+Choose $t$ by Lemma~\ref{lem:weak}, then $\xi$ small, $\ell$ large, and
+$\delta,\eta$ small. The auxiliary $\ell,\xi$ are used only in the proof.
+
+Finally, the ordered triple sum at a vertex takes linear time in its
+degree. Scan the neighbors, storing the sums of ordered tensors of orders
+one through three on distinct indices. On adding a vector, update in
+decreasing order by inserting it in every position of the preceding
+order. Prefix and suffix products give all exclusions in \eqref{eq:bp}
+in linear time as well. The net index is the only global message,
+and $|E(G')|=O(n)$ on the clean event. This proves both assertions.
+\end{proof}
+
+\subsection{What else can we do with the supplied frame?}\label{sec:variants}
+
+We record three variants of the postprocessing result. They are useful
+for distinguishing what is needed to estimate the subspace from what
+is needed once it is available. The proofs are in Sections~5 and~11
+of~\cite{BPchecks}.
+
+\paragraph{Estimating the channel.}
+Let $J$ reverse directed edges. Edge reversal pairs the information
+from the two sides of an edge. Consequently $r^{-1}\operatorname{tr}
+(Y^\top JY)$ estimates $\lambda(1-1/\rho)=\lambda-1/(d\lambda)$,
+up to an error that goes to zero as the input tolerance goes to zero.
+Together with $\widehat d=2|E(G')|/n$ this determines an estimate of
+$\lambda$ by solving a quadratic and taking the root of the observed
+sign. Given a suitable depth, one can use the estimates throughout the
+postprocessor~\cite[Corollary~10]{BPchecks}.
+
+\paragraph{Balanced labels and the noiseless channel.}
+The companion result also treats uniformly random exactly balanced
+labels when $q$ divides $n$. At the endpoint $\lambda=1$ with $d>1$
+the $q$ outliers near $d$ merge into a single cluster. One takes the
+intersection of its right invariant space with the orthogonal
+complement of the all-ones vector on directed edges. With this
+centering the achievable clean optimum is
+$s(d)+(1-s(d))/q$. On the tree all surviving leaves have the root
+color, and on extinction we can only guess at random.
+
+\paragraph{How small must the input error be?}
+For the randomized initialization in~\cite[Corollary~27]{BPchecks},
+suppose one of the strict contraction bounds specified there has
+multiplier $c_0<1$. This includes $\rho\ge3/2$. Fix $c_0<\kappa<1$
+and write $a=\log(1/\kappa)$ and $u_\eta=\eta\log(e/\eta)$.
+For sufficiently small fixed $\eta$, with high probability simultaneously
+over \eqref{eq:frameinput}, the expected accuracy over the rounding
+randomness is at least
+\[
+   A_+-C u_\eta^{\,a/(2a+2\log d)}
+   \qquad\text{at depth}\qquad
+   t=\left\lceil\frac{\log(1/u_\eta)}{a+\log d}\right\rceil .
+\]
+Thus in these regimes the \emph{postprocessor} admits a tolerance
+polynomial in the target error. The graph-only algorithm also has
+to meet this tolerance when estimating the frame.
+
+\section{Estimating the signal subspace from the edited graph}\label{sec:frame}
+
+\begin{theorem}\label{thm:frame}
+For every $\varepsilon>0$ there is an $\eta>0$ such that, with high
+probability over the clean sample, the following holds for every $G'$ within
+$\eta n$ edge edits of $G$. Given $G'$ and the parameters, a randomized
+algorithm returns an orthonormal frame $Y$ on the directed edges of $G'$
+with
+\[
+                  \|(I-P_G)Y\|_{\mathrm F}\le\varepsilon
+\]
+with conditional probability at least $1-n^{-10}$. It uses
+$O_{q,d,\lambda,\varepsilon}(n(1+\log n)^2)$ arithmetic operations.
+\end{theorem}
+
+We adapt the corrected Bethe Hessian and density matrix method of
+\cite{Hopkins}. The key is a lower bound on the objective restricted to
+matrices whose diagonal entries are $O(1/n)$. A single rank-one correction
+then suffices, and we can find the $r$ directions successively. Throughout
+this section, a density matrix is a positive semidefinite matrix of trace
+one.
+
+\subsection{A quadratic form on vertices}
+
+The subspace we want lives on directed edges. We first find $r$
+directions on vertices, where it is easier to impose a bound on the
+mass at any one vertex. The last step of the proof lifts these
+directions back to edges.
+
+Write $\mu=d\lambda$, $S=(1-\rho^{-1})^{-1}$, $\psi_i=\sqrt r\,v_i$, and let
+$T$ have rows $\psi_{\sigma_i^*}^{\top}/\sqrt n$. Set $u=\mathbf 1/\sqrt n$.
+For adjacency and degree matrices $A,D$, let $A_j$ count nonbacktracking
+walks of length $j$ between vertices. By reversal these matrices are
+symmetric, and
+\[
+ A_0=I,\qquad A_1=A,\qquad A_2=A^2-D,\qquad
+ A_j=AA_{j-1}-(D-I)A_{j-2}\quad (j\ge3).
+\]
+Choose $\delta>0$ small enough that $t=(1+\delta)/\mu$ satisfies $|t|\sqrt d<1$. Define
+\begin{align*}
+ H&=\frac{I-tA+t^2(D-I)}{1-t^2},&
+ H_c&=H+\mathbf 1_{\{\lambda>0\}}(dt-1)uu^\top,\\
+ C_s&=\mu^{-s}A_s,& M_s&=C_sH_cC_s .
+\end{align*}
+For now use the clean graph. Put $Z_s=C_sT$, let $P_s$ project orthogonally
+onto its column space and write $g=\delta S$.
+
+What do we want from $M_s$? Imagine for a moment that it were just
+$-gP_s$. A unit vector would attain the minimum value $-g$ exactly
+when it lay in the signal space. More generally, a positive
+semidefinite matrix of trace one could get close to this minimum
+only by putting almost all its mass on that space. The next lemma
+gives precisely the two inequalities we need from this idealized
+picture. In the lower bound we restrict how much mass any one
+vertex can receive.
+
+\begin{lemma}\label{lem:frameform}
+Given $\omega>0$, take $\delta$ sufficiently small and then $s$ sufficiently
+large. With high probability,
+\begin{equation}\label{eq:frameup}
+  \sup_{\|w\|=1,\,P_sw=w}w^\top M_sw\le -(1-\omega)g.
+\end{equation}
+For every fixed $K<\infty$ and $a>0$, with high probability, simultaneously
+for $Q\succeq0$ with $\operatorname{tr}Q\le1$ and $\max_i Q_{ii}\le K/n$,
+\begin{equation}\label{eq:framelow}
+ \operatorname{tr}(M_sQ)\ge -g\operatorname{tr}(P_sQ)-a.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+All local limits below use fixed radii. On the broadcast tree, let
+$\widetilde W_j=\sqrt r\,W_j=\mu^{-j}\sum_{|x|=j}\psi_{\sigma_x}$ and $N_j$
+be the generation size. For each fixed even $p\ge2$,
+\[
+ \|\widetilde W_j-\widetilde W_{j-1}\|_{L^p}\le C_p\rho^{-j/2},\qquad
+ \|N_j\|_{L^p}\le C_pd^j.
+\]
+Indeed the second bound follows from the Poisson moment recursion since
+$d>1$. Conditional on generation $j-1$, the unnormalized increment is a sum
+of independent centered variables with bounded moments. In its $p$th moment
+every surviving index occurs at least twice, giving a bound
+$C_p(1+N_{j-1}^{p/2})$. The same argument applies to $d^{-j}N_j$ with $\mu$
+replaced by $d$. Thus $\widetilde W_j$ converges in every fixed $L^p$ to
+$\widetilde W_\infty$. Orthogonality of increments and the local law give
+\[
+ Z_s^\top Z_s=S_s I_r+o_{\mathbb P}(1),\qquad S_s=\sum_{j=0}^s\rho^{-j}.
+\]
+
+\paragraph{Lower bound.}
+We first locate the negative directions of $H$. The walk recurrence
+gives explicit test vectors for them, and the outlier count for the
+nonbacktracking matrix shows that these account for every negative
+direction. For each column $f$ of $T$ use $\theta=\mu$, and if $\lambda>0$
+include $f=u$ with $\theta=d$. Collect the columns $f$ in $F$, set
+$\Delta=\operatorname{diag}(t\theta-1)\succ0$, and form the matrix $R$ with
+corresponding columns
+\[
+             \sum_{j=0}^L t^j(A_j-\theta A_{j-1})f,\qquad A_{-1}=0 .
+\]
+For arbitrarily small fixed $\xi>0$, taking $L$ sufficiently large gives,
+with high probability,
+\begin{equation}\label{eq:frameR}
+ \|HR+F\Delta\|_{\mathrm F}\le\xi,\qquad
+ F^\top R=I+o_{\mathbb P}(1),\qquad\|R\|_{\mathrm F}=O(1).
+\end{equation}
+In fact, writing $b_j=(A_j-\theta A_{j-1})f$, the walk recurrence leaves only
+$-t^{L+1}b_{L+1}+t^{L+2}(D-I)b_L$ in the residual after multiplication by $1-t^2$. Its limiting norm is $O((|t|\sqrt d)^L)$ by the increment bounds and H\"older's inequality for the degree weight. The other assertions follow by centering and summability of the increments.
+
+With high probability the negative index of $H$ is at most the number of
+columns of $F$. Indeed, as the parameter moves from zero to $t$, the index
+can increase at a singularity $t'\ne0$ by at most the kernel dimension. With
+$z=1/t'$, the map $f\mapsto ((zf_j-f_i)/(z^2-1))_{i\to j}$ injects this
+kernel into the $z$-eigenspace of $B$, since the outgoing sums equal $f_i$.
+Now $|z|\ge 1/|t|>\sqrt d$, with the same sign for $z$ and $\lambda$. By
+\cite[Theorem~4]{BLM} this leaves at most $r$ eigenvalues near $\mu$ and,
+only if $\lambda>0$, one near $d$. By \eqref{eq:frameR}, $R^\top HR$ is
+negative definite for sufficiently small $\xi$. The $H$-orthogonal
+complement of its test space has nonnegative form. Decomposition along these
+spaces yields
+\[
+ H\succeq -(HR)(-R^\top HR)^{-1}(HR)^\top
+       \succeq -F\Delta F^\top-eI
+\]
+for any fixed $e>0$, by choosing $\xi$ small at fixed $\delta$. The
+correction cancels the term in $uu^\top$, giving $M_s\succeq-\delta
+Z_sZ_s^\top-eC_s^2$. Since $|Q_{ij}|\le K/n$,
+\[
+ \operatorname{tr}(C_s^2Q)\le \frac K n\sum_i\left(\sum_j|(C_s)_{ij}|\right)^2=O_{s,K}(1)
+\]
+with high probability. Taking $e$ small and using $S_s\le S$ proves \eqref{eq:framelow}.
+
+\paragraph{Attainment on the signal space.}
+We first check that on the tree, with $\widetilde W_s(x)$ defined by rerooting at $x$,
+\begin{equation}\label{eq:framedouble}
+        \mu^{-s}\sum_{|x|=s}\widetilde W_s(x)\longrightarrow S \widetilde W_\infty
+                 \quad\text{in }L^4.
+\end{equation}
+Group the pairs $(x,y)$ with $|x|=\operatorname{dist}(x,y)=s$ by their last
+common ancestor $b$ of depth $i$. The distances from $b$ to $x,y$ are
+$s-i,i$. The sum of $\psi_{\sigma_y}$ in this group has conditional mean
+$d^{s-i}\mu^i\psi_{\sigma_b}$ and conditional fourth norm at most
+$Cd^{s-i}|\mu|^i$ given $\sigma_b$. For $0<i<s$ this follows by summing over
+distinct child branches, using the Poisson second factorial moment $d^2$ for
+the mean and the preceding moment bounds for the norm. At either endpoint
+only a count or a level sum remains. Given the tree and colors through depth
+$i$, the centered groups at that depth are independent. Their sum therefore
+has fourth norm at most $Cd^{i/2}d^{s-i}|\mu|^i$. After division by
+$\mu^{2s}$ the errors sum to $O(\sum_{i=0}^s\rho^{-(s-i)-i/2})=o(1)$, while
+the means give $\sum_{i=0}^s\rho^{-(s-i)}\widetilde W_i$. This proves
+\eqref{eq:framedouble}.
+
+Let $V=C_sZ_s/S$ and let $R_*$ denote the columns of $R$ corresponding to
+$T$. The tree expression corresponding to $R_*$ is
+$\sum_{j=0}^L(1+\delta)^j(\widetilde W_j-\widetilde W_{j-1})$, with
+$\widetilde W_{-1}=0$, at $L^4$ distance $O(\delta)+o_L(1)$ from $\widetilde
+W_\infty$ by the geometric increment bound. Thus \eqref{eq:framedouble} and
+the local law imply
+\[
+ \|(I+D)^{1/2}(V-R_*)\|_{\mathrm F}
+ \le O(\delta)+o_s(1)+o_L(1)+o_{\mathbb P}(1).
+\]
+By \eqref{eq:frameR}, $H_cR_*=-\delta T+O_{\mathrm F}(\xi)+o_{\mathbb
+P}(1)$, where the error is in Frobenius norm. Expanding around $R_*$ and
+using $|x^\top H_cx|\le Cx^\top(I+D)x$ gives
+\[
+ V^\top H_cV=-\delta I_r+O(\delta^2+\xi)+o_s(1)+o_L(1)+o_{\mathbb P}(1).
+\]
+Since $Z_s^\top M_s Z_s=S^2V^\top H_cV$, the Gram estimate gives
+\eqref{eq:frameup} by choosing $\delta$ small, $\xi$ much smaller than
+$\delta$, and $s,L$ sufficiently large.
+\end{proof}
+
+\subsection{Recovering one direction at a time}
+
+There are two ways to get a misleadingly low value of the
+objective on the edited graph. A vector can concentrate on the edits,
+or it can lie in the part of the signal space we have already found.
+We handle the first problem by trimming large degrees and penalizing
+excess diagonal mass. For the second we add back the reward $g$
+on each direction already found.
+
+Delete the edges of $G'$ incident to vertices of degree above $D_0$, keeping
+all vertices. Compute $\widetilde M$ by the formula for $M_s$ on this
+trimmed graph. For any $b>0$, choosing $D_0$ large and then $\eta$ small
+gives, with high probability uniformly over all edits,
+\begin{equation}\label{eq:frametrim}
+ n^{-1}\sum_{i,j}|(M_s-\widetilde M)_{ij}|\le b,\qquad
+ \|\widetilde M\|_{\mathrm{op}}\le C_0 .
+\end{equation}
+Indeed, the rows of $C_sHC_s$ and entries of $C_s\mathbf1$ agree outside
+clean balls of radius $2s+2$ about edited endpoints and vertices of clean
+degree above $D_0$. By Cauchy--Schwarz and the local law their exceptional
+fraction is
+$O_s((2\eta+\mathbb P(\operatorname{Pois}(d)>D_0)+o_{\mathbb P}(1))^{1/2})$.
+The clean absolute row sums and entries have bounded empirical second
+moments. The trimmed ones are bounded by a fixed polynomial in $D_0$ by
+counting walks, and the Poisson tail beats every such polynomial. This
+proves the first estimate, also for the correction by expanding the
+difference of outer products. The same polynomial bounds give a known $C_0$.
+Multiplication by $\widetilde M$ takes $O(n)$ operations by the walk
+recurrence.
+
+There are also bounded witnesses for \eqref{eq:frameup}. For any unit $w$ in
+the range of $P_s$, clip its entries to $[-\sqrt{K/n}/2,\sqrt{K/n}/2]$ and
+renormalize to obtain $w'$. Uniformly in $w$, taking $K$ large ensures
+$(w'_i)^2\le K/n$ and
+\[
+ \|w'-w\|^2\le\omega,\qquad
+ |(w')^\top M_sw'-w^\top M_sw|\le\omega g.
+\]
+Indeed $n^2\sum_i w_i^6=O_s(1)$ by the Gram estimate and the local sixth
+moment. Thus $\|w'-w\|^2=O_s(K^{-2})$ and $n\sum_i(w_i'-w_i)^4=O_s(K^{-1})$.
+For $m_i=\sum_j|(M_s)_{ij}|$ we have $\sum_i m_i^2=O_s(n)$. Apply
+Cauchy--Schwarz and $|x^\top M_sy|^2\le(\sum_i m_ix_i^2)(\sum_i m_iy_i^2)$.
+
+Let $P$ project onto the directions already found, initially $P=0$. While
+$\operatorname{rank}P<r$, minimize over density matrices the function
+\[
+ \Phi_P(Q)=\operatorname{tr}((\widetilde M+gP)Q)
+     +B_0L(Q),\qquad L(Q)=\sum_i(Q_{ii}-K/n)_+ .
+\]
+Use $a=\omega g$ in \eqref{eq:framelow}, $b=\omega g/K$ in
+\eqref{eq:frametrim} and $B_0\ge(C_0+g)^2/(\omega g)$. Every solution within
+$\omega g$ of the minimum satisfies
+\begin{equation}\label{eq:framemass}
+         \operatorname{tr}((I-P_s)Q)+\operatorname{tr}(PQ)\le8\omega.
+\end{equation}
+To see this, take a unit $w$ in the range of $P_s$ orthogonal to the range
+of $P$. The density $w'(w')^\top$ gives value at most $-g+4\omega g$.
+Conversely, cap the diagonal of $Q=UU^\top$ at $K/n$ by shrinking rows of
+$U$. This changes $U$ by at most $\sqrt{L(Q)}$ in Frobenius norm and $Q$ by
+at most $2\sqrt{L(Q)}$ in trace norm. Applying \eqref{eq:framelow} and
+\eqref{eq:frametrim} to the capped matrix gives
+\[
+ \Phi_P(Q)\ge -g\operatorname{tr}(P_s Q)+g\operatorname{tr}(P Q)
+    -2\omega g-2(C_0+g)\sqrt{L(Q)}+B_0 L(Q).
+\]
+The last two terms are bounded below by $-\omega g$, proving \eqref{eq:framemass}.
+
+The solver below returns a factor $U$ with $O(1+\log n)$ columns. Among its
+normalized nonzero columns take $v$ maximizing $v^\top Qv$. Averaging with
+weights given by the squared column norms shows
+\[
+ \|Qv\|\ge v^\top Qv\ge\operatorname{tr}(Q^2)
+       \ge r^{-1}[\operatorname{tr}(P_sQ)]^2\ge (1-8\omega)^2/r .
+\]
+Since $Q^2\preceq Q$, both $\|(I-P_s)Qv\|$ and $\|PQv\|$ are at most
+$\sqrt{8\omega}$. Normalizing $(I-P)Qv$ (declaring failure if it vanishes)
+gives the next orthogonal direction at distance $O_r(\sqrt\omega)$ from the
+target space. After $r$ stages the resulting vertex frame $V$ satisfies, by
+the principal angle bound and the Gram estimate,
+\begin{equation}\label{eq:framevertex}
+ \min_{O\in O(r)}\|VO-Z_s/\sqrt S\|_{\mathrm F}
+       \le O_r(\sqrt\omega)+o_s(1)+o_{\mathbb P}(1).
+\end{equation}
+
+\subsection{An implementation in nearly linear time}
+
+A density matrix has $n^2$ entries. How can we optimize over such
+matrices in nearly linear time? In each iteration we only need to
+approximate the diagonal and one linear functional of the current
+matrix. We will estimate both using a constant number of random
+vectors. Averaging over the iterations then gives a solution with
+only $O(1+\log n)$ columns in its factorization.
+
+Set $A_*=\widetilde M+gP$, $C_*=C_0+g+B_0$ and $\alpha=\omega g$. Run matrix
+multiplicative weights for $N=\lceil c(1+\log n)\rceil$ steps. At step $j$,
+approximate the density $X_j$ by $Q_j$ as specified below, then take the
+subgradient $L_j$ of $\Phi_P$ at $Q_j$ given by
+\[
+ E_j=\exp\left(-\frac{\kappa}{2}\sum_{i<j}L_i\right),\qquad
+ X_j=\frac{E_j^2}{\operatorname{tr}(E_j^2)},\qquad
+ L_j=A_*+B_0\operatorname{diag}\big(\mathbf1_{\{(Q_j)_{ii}>K/n\}}\big).
+\]
+For every density $X$,
+\[
+ \frac1N\sum_{j=1}^N\operatorname{tr}(L_j(X_j-X))
+ \le \frac{\log n}{\kappa N}+\frac{\kappa C_*^2}2\le\frac{\alpha}2
+\]
+by choosing $\kappa$ small and $c$ large. Indeed the second derivative of
+$\log\operatorname{tr}\exp(D)$ in a symmetric direction $L$ is at most
+$\|L\|_{\mathrm{op}}^2$. For the unlogged trace its second derivative is
+$\int_0^1\operatorname{tr}(e^{xD}Le^{(1-x)D}L)\,dx\le\operatorname{tr}(e^DL^2)$
+by the weighted arithmetic-geometric mean inequality in an eigenbasis of
+$D$. Telescope the Taylor bounds for the logarithm and use
+$\log\operatorname{tr}\exp(D)\ge\operatorname{tr}(DX)$ at the last step.
+
+Approximate $E_j$ by a Taylor polynomial $D_j$ with relative eigenvalue
+error at most a small constant $\xi$. Degree $O(1+\log n)$ suffices since
+the relative remainder at degree $m-1$ on $[-a,a]$ is at most
+$e^{2a}(ea/m)^m$ and here $a=\kappa NC_*/2$. For a fresh $n\times k$ matrix
+$R_j$ of independent uniform signs divided by $\sqrt{k}$, set
+\[
+ U_j=D_j R_j/\|D_jR_j\|_{\mathrm F},\qquad Q_j=U_jU_j^\top .
+\]
+To check the approximation conditionally on the past, put
+$D'=D_j/\|D_j\|_{\mathrm F}$ and $W=D'R_jR_j^\top D'$. For any fixed
+symmetric $J$, expansion of sign quadratic forms gives
+\[
+ \mathbb EW=(D')^2,\qquad
+ \operatorname{Var}\operatorname{tr}(JW)\le(2/k)\|D'JD'\|_{\mathrm F}^2 .
+\]
+Taking $J=e_ie_i^\top$ and summing standard deviations gives expected
+diagonal $\ell^1$ error at most $\sqrt{2/k}$. Taking $J=A_*$ gives expected
+absolute trace error at most $C_*\sqrt{2/k}$. Normalizing $W$ to $Q_j$ costs
+$|1-\operatorname{tr}W|$ in trace norm, and $(D')^2$ is within $O(\xi)$ of
+$X_j$ in trace norm by simultaneous diagonalization. Thus even with the
+adaptive diagonal part,
+\[
+ Z_j'=|\operatorname{tr}(L_j(Q_j-X_j))|\le2C_*,
+ \qquad \mathbb E[Z_j'\mid\text{past}]\le O(C_*(\xi+k^{-1/2}))\le\alpha/4
+\]
+for small fixed $\xi$ and large fixed $k$. Azuma's inequality gives
+$N^{-1}\sum_j Z_j'\le\alpha/2$ except with probability at most $n^{-12}$ by
+increasing $c$. Convexity and the subgradient inequality now show that
+$Q=N^{-1}\sum_jQ_j$ is $\alpha$-optimal. Its factor is the concatenation of
+the $U_j/\sqrt N$. As $\sum_{i<j}L_i$ is a multiple of $A_*$ plus a diagonal
+matrix, polynomial evaluation over all steps and direction extraction via
+the factor Gram matrix each cost $O(n(1+\log n)^2)$ operations.
+
+\subsection{Lifting the vertex frame to directed edges}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:frame}]
+The score at a vertex uses all its neighbors. To obtain a score
+on $i\to j$ we have to remove the contribution at $j$ coming from
+the branch through $i$. For each directed edge $i\to j$ of $G'$, use the row
+\[
+ (\mathcal L_{G'} V)_{i\to j}=
+ \frac{\mu}{\sqrt d}\frac{\mu V_j-V_i}{\mu^2-1}
+ \mathbf1_{\{\max(\deg_{G'}i,\deg_{G'}j)\le D_1\}} .
+\]
+Orthonormalize the columns by Gram--Schmidt, declaring failure if the matrix
+is rank deficient. To see why this works, write $U_s^\circ$ for the clean
+edge walk matrix with rows
+$(dn)^{-1/2}\mu^{-s}\sum_x\psi_{\sigma_x^*}^{\top}$, counting all length-$s$ continuations after the given edge with multiplicity. Splitting at the first step gives
+\[
+ \frac{\mu}{\sqrt d}(Z_s)_j
+       =\mu (U_s^\circ)_{i\to j}+(U_{s-1}^\circ)_{j\to i}.
+\]
+Solving in both orientations shows that the uncut clean lift of $Z_s$
+differs from $U_s^\circ$ in Frobenius norm by at most
+$C\|U_s^\circ-U_{s-1}^\circ\|_{\mathrm F}=O(\rho^{-s/2})+o_{\mathbb P}(1)$.
+
+By the fourth moment bound and the local law,
+$n\sum_e\|(U_s^\circ)_e\|^4+n\sum_i\|(Z_s)_i\|^4\le C$ with high probability
+for each fixed $s$, with $C$ independent of $s$. Lost clean edges touch
+edited endpoints or vertices of clean degree above $D_1$. Their number
+divided by $n$ is arbitrarily small for large $D_1$ and small $\eta$ by
+Cauchy--Schwarz and the empirical degree second moment, so their squared
+$U_s^\circ$ mass is small as well. On added edges surviving the cutoff the
+squared mass of the lift of $Z_s$ is at most $CD_1\sum_{i\text{
+edited}}\|(Z_s)_i\|^2=O(D_1\sqrt\eta)$, where the sum is over edited
+endpoints.
+
+Thus we may first take $D_1$ large, then $\omega$ small and $s$ large in
+\eqref{eq:framevertex}, since the cut lift has norm at most $C\sqrt{D_1}$.
+Finally take $\eta$ sufficiently small for all the preceding estimates. Up
+to rotation the lifted matrix is arbitrarily close to $U_s^\circ/\sqrt S$
+and hence, by Lemma~\ref{lem:walk}, to an orthonormal frame for $P_G$. If
+this distance is $h<1/2$, the lift has smallest singular value at least
+$1-h$. Hence the orthonormalized frame satisfies $\|(I-P_G)Y\|_{\mathrm
+F}\le h/(1-h)$. The clean events hold simultaneously for all edits, and the
+union bound over the $r$ optimizations gives the claimed conditional
+probability.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Take the subspace error in Theorem~\ref{thm:frame} below the square root
+of the tolerance in Theorem~\ref{thm:post} and use the smaller edge
+budget. The latter theorem holds simultaneously for every returned frame,
+which proves the edge version, including its conditional probability.
+
+For the vertex version let $U$ be the unknown set of at most $\eta_*n$
+corrupted vertices. In the observed graph, repeatedly remove a star
+consisting of a center and $D+1$ remaining neighbors until all degrees
+are at most $D$. Keep the removed set $B_0$ as isolated vertices. Each
+of the disjoint stars meets $U$ or has a center of clean degree above $D$.
+Thus, uniformly with high probability,
+\[
+ |B_0|/n\le(D+2)\big(\eta_*+\mathbb P\{\operatorname{Pois}(d)>D\}
+                                      +o_{\mathbb P}(1)\big).
+\]
+At most $D\eta_* n$ added edges remain. Every missing clean edge meets
+$U\cup B_0$, so there are at most $Cn\sqrt{\eta_*+|B_0|/n}$ such edges
+by the clean degree second moment. Choose $D$ large and then $\eta_*$
+small to meet the edge budget. A single scan of the adjacency lists
+suffices since remaining degrees only decrease.
+\end{proof}
+
+\section{A matching upper bound for local algorithms}\label{sec:converse}
+
+Why should the limit from weak leaf information be the right upper
+bound? After all, the input frame can carry information about the
+entire graph. The key is the guarantee for \emph{every} nearby frame.
+We can therefore test the algorithm on one that we construct ourselves,
+using noisy labels far from the vertex being classified.
+
+Fix a radius $T$. At each vertex a local rule sees the induced radius-$T$ ball,
+including vertex identities and the input rows on its directed edges.
+The rule may depend on the vertex and on $n$. We allow arbitrary global
+computation to select a collection of these rules, one per vertex, from a
+prescribed list of size $\exp(o(n))$. Equivalently, a common message of
+$o(n)$ bits can be sent to all vertices. We allow shared or private
+randomness independent of the sample, requiring the same list size bound
+after fixing the random tapes. The BP algorithm in Section~\ref{sec:post}
+belongs to this class
+since it broadcasts only a finite net index.
+
+\begin{theorem}\label{thm:converse}
+For every such algorithm and every $\eta,\varepsilon>0$, with probability
+$1-o(1)$ over $(G,\sigma^*)$ there exists a frame $Y$ on $G$ satisfying
+\[
+ Y^\top Y=I_r,\qquad \|(I-P_G)Y\|_F^2\le\eta,\qquad
+ \mathbb E_{\rm alg}\operatorname{acc}(\widehat\sigma(G,Y),\sigma^*)
+ \le A_-+\varepsilon .
+\]
+\end{theorem}
+
+\begin{proof}
+We construct a frame from noisy labels at the ends of long walks.
+A single local rule sees reports from several consecutive generations.
+We choose the noise so that even the entire collection of reports below
+each boundary vertex is less informative than one $K_\gamma$ observation.
+
+\paragraph{Construction of the frame.}
+Write $B(w,s)$ for the closed graph ball. Given $(G,\sigma^*)$, generate
+independent reports
+\[
+ \beta_w=\frac{\gamma}{2q|B(w,4T)|},\qquad
+ \tau_w\sim K_{\beta_w}(\sigma_w^*,\cdot).
+\]
+Fix $\ell>T$. In $W^{(\ell)}$ replace every occurrence of $v_{\sigma_w^*}$
+by $v_{\tau_w}/\beta_w$, reusing the report at $w$, and multiply the
+resulting matrix by $\sqrt{r/(dnS)}$ to obtain $Z$. For some orthonormal
+frame $X$ of the clean signal space,
+\begin{equation}\label{eq:noisy-walk-approx}
+ \|Z-X\|_F\le C_T\rho^{-\ell/2}+o_{\mathbb P}(1),
+\end{equation}
+where $C_T$ is independent of $\ell$. Indeed Lemma~\ref{lem:walk} gives
+this bound for the exact labels since $S-S_\ell=S\rho^{-(\ell+1)}$.
+On the limiting tree the added errors in one row are independent and
+centered conditional on the labeled tree. Before the common rescaling,
+their total mean squared norm is
+\[
+ (d\lambda)^{-2\ell}\,
+ \mathbb E\sum_{w\text{ at the ends of the continuations}}
+       (\beta_w^{-2}-1)\le C_T\rho^{-\ell}.
+\]
+To see the bound, distinguish a path in the sum. At each step the Poisson
+size-bias identity supplies a factor $d$ and leaves independent
+$\operatorname{Pois}(d)$ off-path offspring. Thus the second moment of the
+size of the radius-$4T$ ball at the endpoint is bounded uniformly in the
+path length. The marked local law transfers the bound to the empirical
+mean over directed edges, since the row errors are polynomially bounded
+in fixed-radius ball sizes. This proves \eqref{eq:noisy-walk-approx}.
+
+Set $Y^0=(1-\delta)Z$ for small $\delta>0$ and take $\ell$ large enough
+that $\|Z-X\|_F\le\delta/4$ with high probability. Then
+$D=I_r-(Y^0)^\top Y^0$ is positive semidefinite and
+$\operatorname{tr}D\le 4r\delta$. To avoid encoding a global normalization
+in every row, use $r$ isolated edges. There are linearly many with high
+probability by the local law, since the limiting probability of a
+two-vertex component is $de^{-2d}$. Each of their rows is zero for
+$\ell\ge1$. Replace one directed row per edge by the corresponding row
+of $D^{1/2}$. The resulting $Y$ has orthonormal columns and
+$\|Y-X\|_F^2=O_r(\delta)\le\eta$ for sufficiently small $\delta$.
+For each fixed collection of rules, at most $2r$ outputs can change.
+
+\paragraph{Information at a root.}
+Fix the random tapes, a collection of rules and a permutation of the
+colors. First use $Y^0$, extending the rules arbitrarily to all local
+inputs. On the limiting tree, put $L=\ell-T$. Every walk endpoint
+needed at the root lies between levels $L$ and $L+2T$. Reveal the
+uncolored tree through level $L+6T$, the vertex identities there and all
+reports in this band. These data suffice to evaluate the rule.
+
+For a vertex $u$ at level $L$, let $D_u$ be its descendants in the band,
+including $u$. They have pairwise distances at most $4T$, whence
+$\sum_{w\in D_u}\beta_w\le\gamma/(2q)$. Conditional on the tree, let $Q_i$
+be the law of these reports given color $i$ at $u$. For every string $z$,
+\[
+ \frac{\max_i Q_i(z)}{\min_i Q_i(z)}
+ \le \prod_{w\in D_u}\frac{1+r\beta_w}{1-\beta_w}
+ \le \exp\Big(2q\sum_{w\in D_u}\beta_w\Big)
+ \le e^\gamma\le (1-\gamma)^{-1}.
+\]
+The first inequality bounds each conditional product before averaging
+over the descendant colors. With $\bar Q=q^{-1}\sum_i Q_i$, the measures
+$(Q_j-(1-\gamma)\bar Q)/\gamma$ are therefore probability laws.
+Drawing from the $j$th law upon observing $j$ from $K_\gamma$ simulates
+the reports. The simulation applies independently at all level-$L$
+vertices. The additional tree shape and identities give no further
+information, so the expected fraction correct for the fixed permutation
+is at most $A_L(\gamma)+o(1)\le A_-+o(1)$.
+
+Here the error is uniform over $n$-dependent rules. For a uniform root,
+the abstract colored ball of fixed radius converges in total variation
+by local convergence on a countable space. By exchangeability the
+identities can then be assigned by the same uniform injection into
+$[n]$ in both models, discarding the vanishing event that the tree ball
+has more than $n$ vertices. Reports and scores use the same conditional
+kernel.
+
+\paragraph{Uniformity over the list.}
+Generate $G$ by thinning an independent $G(n,C/n)$ proposal graph,
+where $C$ bounds the two edge rates. Each pair variable is either
+absent or contains a uniform thinning mark. The other independent
+variables are the vertex colors and report coins.
+Count correct guesses on $Y^0$ only at roots whose proposal ball of
+radius $R=L+6T+1$ contains no vertex of proposal degree exceeding $K$.
+For any prescribed slack, the omitted fraction is below that slack with
+high probability for sufficiently large fixed $K$, by the local law.
+
+Changing one variable changes this count by at most a constant $b=b(K,R)$.
+Indeed, in at least one configuration each affected root passes the
+cutoff and reaches a changed vertex or edge endpoint by a path of
+length at most $R$ with all degrees at most $K$. This also covers
+an edge leaving the outer layer. Hence the Doob martingale for the
+count has differences bounded by $b$ and total conditional variance
+$O(n)$, since each pair contributes at most $b^2C/n$ by comparison
+with its absent value. Every fixed positive linear upper deviation
+has probability at most $\exp(-cn)$, as follows by iterating
+$e^x\le1+x+x^2$ for $|x|\le1$ at a sufficiently small exponential
+parameter. The truncated expectation is bounded by the untruncated
+one. A union bound over the list and the $q!$ permutations, followed
+by the correction of $2r$ outputs, yields accuracy at most
+$A_-+\varepsilon/2$ with high probability.
+
+The bounds are uniform in the fixed tapes. Averaging over them and
+applying Markov's inequality to the conditional failure probability
+given the sample and reports proves the stated expectation bound with
+high probability. In particular, with high probability over the clean
+sample some realization of the reports supplies the required frame.
+\end{proof}
+
+\begin{corollary}\label{cor:merge}
+For any $1\le k<r$, suppose the input may be any $k$ orthonormal columns
+$Y$ with $\|(I-P_G)Y\|_F^2\le\eta$. Then Theorem~\ref{thm:converse}
+holds with $A_-$ replaced by the strictly smaller constant
+\[
+ A_{\rm merge}=\mathbb E_{p\sim M_-}
+ \max\big\{(p_1+p_2)/2,p_3,\ldots,p_q\big\}.
+\]
+\end{corollary}
+
+\begin{proof}
+Choose an $r\times k$ matrix $H$ with orthonormal columns in
+$(v_1-v_2)^\perp$ and apply the construction to $ZH$ in place of $Z$,
+using $XH$ as the reference frame. The projected reports
+$H^\top v_{\tau_w}$ suffice to compute the tentative rows. They are
+invariant under exchanging colors $1$ and $2$, so the root posterior
+$p'$ given the projected data satisfies $p'_1=p'_2$. Moreover, under
+the simulation above, $p'$ is a conditional expectation of the
+posterior $p^{(L)}$ from $K_\gamma$ at depth $L$. If $D$ averages the
+first two coordinates, conditional Jensen gives
+\[
+ \mathbb E\max_i p'_i
+ =\mathbb E\max_i(Dp')_i
+ \le \mathbb E\max_i(Dp^{(L)})_i
+ \longrightarrow A_{\rm merge}.
+\]
+Taking $\ell$ large and repeating the same concentration argument proves
+the bound.
+
+To see strictness, choose a nonuniform point $a$ in the support of the
+one-child likelihood vector $\lambda p+(1-\lambda)\mathbf 1/q$ for
+$p\sim M_-$, with $a_1=\max_i a_i$. Take $q-1$ children and cyclically
+permute coordinates $2,\ldots,q$ of $a$ across them. The likelihood
+product at color $1$ is $a_1^{q-1}>\prod_{i=2}^q a_i$, the product at
+every other color. This persists in a neighborhood of positive
+probability, since the normalizing likelihood is positive there.
+As $M_-$ is a symmetric fixed point, its posterior thus has a unique
+maximum at $1$ with positive probability. Averaging the first two
+coordinates then decreases the maximum strictly.
+\end{proof}
+
+\subsection{Could we start BP from just one eigenvector?}\label{sec:projection}
+
+There is a distinction between choosing one direction in the signal
+space and taking the eigenvector of second largest modulus. We give
+the precise distinction here, using the companion results
+in~\cite[Theorems~13 and~15, Corollary~14]{BPchecks}.
+
+Orient a clean frame $X$ by the walk approximation in
+Lemma~\ref{lem:walk}. A $k$-dimensional reference subspace
+$\mathcal U_G$ of the signal space has a basis $XH$ with
+$H^\top H=I_k$. Define
+\[
+       \operatorname{sep}_G(\mathcal U_G)=
+                \min_{i\ne j}\|H^\top(v_i-v_j)\|.
+\]
+This is just the distance between the two closest projected colors.
+Neither the choice of basis for $\mathcal U_G$ nor a permutation of
+the colors changes the distance. Suppose we require the $k$ input
+columns to be close to this particular space, using
+\eqref{eq:frameinput} with $P_{\mathcal U_G}$ in place of $P_G$ and
+$I_k$ in place of $I_r$. The algorithm sees only $G'$ and $Y$.
+
+\Needspace{12\baselineskip}
+
+\begin{proposition}[Choosing the directions]\label{prop:selection}
+In the local class of Theorem~\ref{thm:converse}, the guarantee
+$A_--\varepsilon$ is attainable for every $\varepsilon>0$ with a
+fixed positive tolerance at each precision if and only if, for some
+fixed $c>0$,
+\[
+             \mathbb P\{\operatorname{sep}_G(\mathcal U_G)\ge c\}
+                         \longrightarrow1 .
+\]
+No prescribed set of $k<q-1$ ranks among the informative eigenvalues
+ordered by modulus has this property. If we may select a subset of
+sample eigenvectors using the clean graph, the minimum size is $q-2$.
+If we may take linear combinations, a single well-chosen score suffices.
+\end{proposition}
+
+% A quarter-turn changes the separation of the scalar scores from 0 to sqrt(3)/2.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.24cm,y=1.24cm,font=\small,
+    triangle/.style={draw=linkink,line width=0.8pt},
+    guide/.style={draw=black!45,densely dashed,thin},
+    vertex/.style={circle,fill=linkink,inner sep=1.8pt},
+    score/.style={circle,fill=citeink,inner sep=1.8pt}]
+  \foreach \x in {0,5.2}{
+    \draw[->,black!70] (\x-1.7,-1.47) -- (\x+1.7,-1.47);
+  }
+  \draw[guide] (-.5,-.866) -- (-.5,-1.47);
+  \draw[guide] (1,0) -- (1,-1.47);
+  \draw[triangle] (1,0) -- (-.5,.866) -- (-.5,-.866) -- cycle;
+  \node[vertex,label=right:$v_1$] at (1,0) {};
+  \node[vertex,label=left:$v_2$] at (-.5,.866) {};
+  \node[vertex,label=left:$v_3$] at (-.5,-.866) {};
+  \node[score,label=below:{$2,3$}] at (-.5,-1.47) {};
+  \node[score,label=below:$1$] at (1,-1.47) {};
+  \begin{scope}[xshift=6.448cm]
+    \draw[guide] (0,1) -- (0,-1.47);
+    \foreach \x in {-.866,.866}{\draw[guide] (\x,-.5) -- (\x,-1.47);}
+    \draw[triangle] (0,1) -- (-.866,-.5) -- (.866,-.5) -- cycle;
+    \node[vertex,label=right:$v_1$] at (0,1) {};
+    \node[vertex,label=left:$v_2$] at (-.866,-.5) {};
+    \node[vertex,label=right:$v_3$] at (.866,-.5) {};
+    \node[score,label=below:$2$] at (-.866,-1.47) {};
+    \node[score,label=below:$1$] at (0,-1.47) {};
+    \node[score,label=below:$3$] at (.866,-1.47) {};
+  \end{scope}
+\end{tikzpicture}
+\caption{Projecting three community directions onto a line. On the
+left, colors $2$ and $3$ have the same score. After a quarter-turn
+the minimum distance between scores is $\sqrt3/2$.}
+\label{fig:one-score}
+\end{figure}
+
+For example, when $q=3$ the limiting probability that the separation
+of the second eigenvector is at most $a$ is
+$(6/\pi)\arcsin(a/\sqrt3)$ for $0\le a\le\sqrt3/2$.
+Thus for every small fixed $a>0$ there is a positive probability that
+two of the three projected colors are within $a$ of one another.
+On this event a small perturbation can erase their contrast. This is
+why even an approximation to a particular clean eigenvector can be
+insufficient. The companion proof derives the separation law from
+the fluctuations of the informative eigenvalues and also treats
+tolerances tending to zero~\cite[Proposition~16 and Corollary~17]{BPchecks}.
+
+To see why separation suffices, consider the finitely many differences
+$H^\top(v_i-v_j)$. A direction avoiding their orthogonal hyperplanes
+gives distinct scalar means. By compactness, when separation is at
+least $c$, some direction from a fixed finite list gives a uniformly
+positive gap. The scalar algorithm of~\cite[Theorem~11]{BPchecks}
+uses moments from distinct branches to find such a projection and
+to calibrate its means. This gives deterministic linear-time
+postprocessing. The converse uses the construction of
+Corollary~\ref{cor:merge} when a pair of means is close enough to
+merge within the allowed error.
+
+\paragraph{What if the tolerance tends to zero?}
+For $k<r$ prescribed ranks the obstruction is quantitative.
+At sufficiently small fixed target error and small fixed tolerance
+$\eta$, the probability of a bad clean sample is at least
+$c\eta^{k/2}-o(1)$ for every rule in the local class. A deterministic
+rule of depth $O_\varepsilon(1+\log(1/\eta))$ reduces this probability
+to at most $C\eta^{b k}+o(1)$ for a model-dependent $b>0$. For any
+$\eta_n\to0$ the guarantee holds with high probability if we allow
+the depth to grow. For every prescribed $L_n\to\infty$ the worst-case
+running time can then be bounded by $O_\varepsilon(nL_n)$, with
+expected worst-input cost $O_\varepsilon(n)$ using suitable cutoffs
+as in~\cite[Corollary~17]{BPchecks}.
+
+\Needspace{16\baselineskip}
+
+\section{A uniform advantage for five or more communities}\label{sec:jump}
+
+The bound $v(M_-)\ge 1-\rho^{-1}$ vanishes as $\rho\downarrow1$.
+For $q\ge5$ a quadratic function of the incoming messages gives a
+lower bound that stays positive as $\rho\downarrow1$ at fixed $d$.
+
+\Needspace{10\baselineskip}
+
+\begin{theorem}\label{thm:jump}
+Suppose $q\ge5$ and $\rho>1$. Set $\lambda_0=\operatorname{sgn}(\lambda)/\sqrt d$
+and take $k=32$ for $5\le q<28$ and $k=8$ for $q\ge28$.
+Every nontrivial symmetric fixed point $M$ of $\mathcal B$ satisfies
+\[
+                   v(M)>\frac{1-\lambda_0}{k}.
+\]
+Consequently \eqref{eq:advantage} holds, with the improved factor
+$1/k$ for negative channels.
+\end{theorem}
+
+The linear estimator tracks one number, the expected squared norm.
+We will track two. An error parallel to the true color vector changes
+our confidence in that color. An error perpendicular to it changes
+the relative weights of the other colors. A sum of products from
+\emph{different} children lets us improve both bounds at once.
+We use the two choices of constants in~\cite[Proposition~47]{BPchecks}.
+
+\begin{proof}
+Write $X$ for the true unit simplex vector. For a vector $U$, let
+$U_\parallel=\langle U,X\rangle$ and $U_\perp=U-U_\parallel X$.
+Take $c=37/20$ for $k=32$ and $c=159/100$ for $k=8$. Put
+\[
+ x=\frac{1}{q-2},\qquad h_*=\frac{1-\lambda_0}{k},\qquad
+ z=\frac{ch}{1-\lambda_0},\quad a=\frac1r+z,\quad b=1-a.
+\]
+
+Call $0<h\le h_*$ attainable if an equivariant estimator $U$ from $M$
+satisfies
+\begin{equation}\label{eq:jump-bounds}
+ \mathbb E[U\mid X]=hX,\qquad
+ \mathbb E[U_\parallel^2\mid X]\le ha,\qquad
+ \mathbb E[\|U_\perp\|^2\mid X]\le hb.
+\end{equation}
+Small positive $h$ are attainable by scaling the posterior mean by $h/v(M)$.
+We show how one BP step improves both bounds at the same $h$.
+
+\paragraph{The estimator.}
+Identify the simplex space with $\mathbf 1^\perp\subset\mathbb R^q$,
+write $\Pi$ for the orthogonal projection onto it, and set
+\[
+ \Psi(u,w)=x\sqrt{qr}\,\Pi((u_jw_j)_{j=1}^q).
+\]
+Then $\Psi(X,w)=w_\parallel X-xw_\perp$.
+At each child use an independent copy of $U$, applying a uniform random
+color permutation with probability $1-\lambda_0/\lambda$.
+This replaces the edge channel by $K_{\lambda_0}$ by equivariance.
+Write $Z_i$ for the resulting vector multiplied by $\lambda_0$.
+To compute upper bounds we may first fill the two slacks in
+\eqref{eq:jump-bounds} with independent centered noises along and
+orthogonal to the child's true vector, isotropic in the latter space.
+These noises are only for analysis. Averaging them out recovers the
+same estimator without them by multilinearity and cannot increase either moment.
+
+Given the parent $X$, each such $Z_i$ has mean $hX/d$ and raw second moment
+\[
+ \frac hd R,\qquad R=tXX^\top+xy(\Pi-XX^\top),\qquad
+ t=\frac1r+\lambda_0z=a-ch,\quad y=1-t=b+ch.
+\]
+Indeed, the stabilizer of the child color forces the perpendicular
+second moment to be isotropic and the mixed moment to vanish. Averaging
+over a uniform child gives $h\Pi/r$ before multiplication by $\lambda_0$.
+For $N\sim\operatorname{Pois}(d)$ define
+\[
+ F=\sum_{i=1}^N Z_i+\sum_{i\ne j}\Psi(Z_i,Z_j),\qquad U'=\frac{F}{1+h}.
+\]
+Since $\mathbb E[(N)_k]=d^k$ and $\Psi(X,X)=X$, the conditional mean
+of $U'$ is $hX$. After removing the noises, take the conditional expectation
+of $U'$ given the parent posterior. By sufficiency this preserves the
+conditional mean and can only decrease both moments. By $\mathcal B(M)=M$
+the resulting estimator is available from $M$.
+
+\paragraph{Second moments.}
+Expanding $FF^\top$ and grouping products by the number of shared indices gives
+\begin{align*}
+ \mathbb E[F_\parallel^2\mid X]
+   &=h^2(1+h)^2+ht(1+2h)^2+2h^2(t^2+x^3y^2),\\
+ \mathbb E[\|F_\perp\|^2\mid X]
+   &=hy(1-2hx)^2+2h^2 H(y),\\
+ H(y)&=2x^2y+x(1+x)(1-2x)y^2 .
+\end{align*}
+Indeed disjoint terms give the squared mean. Terms sharing one
+index give the second moment of $Z_i+2h\Psi(X,Z_i)$ multiplied by $d$.
+Two common indices give twice the contribution from an ordered pair.
+For the latter, take independent vectors with second moment $R$.
+The parallel component of their product under $\Psi$ is the product of the
+parallel coordinates minus $x$ times the perpendicular inner product.
+This gives $t^2+x^3y^2$. The two mixed terms contribute $2x^2ty$
+to the perpendicular moment. For two independent perpendicular vectors
+with second moment $x(\Pi-XX^\top)$, each coordinate other than the
+true one has second moment $1/r$ and the true coordinate vanishes.
+Thus the expected squared norm of their product is
+$qr x^2(1/r-x/q)$, of which $x^3$ is parallel.
+This gives $2x^2ty+x(1+x-2x^2)y^2=H(y)$.
+
+Let $D_a,D_b$ denote the slacks for $U'$ in \eqref{eq:jump-bounds},
+multiplied by $(1+h)^2/h^2$, using the moments before removing the noises.
+Then
+\begin{align*}
+ D_a&=c-(1+h)^2+2a-4t+h(a-4t)-2(t^2+x^3y^2),\\
+ D_b&=-c+2b+4xy+hb-4hx^2y-2H(y).
+\end{align*}
+Using $t=a-ch$ and $y=b+ch$, set $h=0$ with $z$ held fixed to get
+\begin{align*}
+ D_a(0)&=c-1-2x-(2+4x(1-x))z-2(1+x^3)z^2,\\
+ D_b(0)&=2-c-(2+4x^2)z-2x(1+x)(1-2x)z^2.
+\end{align*}
+Both exceed $1/200$. Indeed, use $z\le c/k$ and $1-2x\le1$
+with $x\le1/3$ for the first choice of constants and $x\le1/26$
+for the second. To restore $h$, expand
+\[
+ \frac{D_a-D_a(0)}h
+ =4c-2+(4c-3)a-4cx^3 b+h\big(4c-1-2c^2(1+x^3)\big)>0,
+\]
+using $1.59\le c\le1.85$ and $h<0.16$. Also $H'\le2x$ on
+$[0,1]$, so $D_b-D_b(0)\ge h(b-4x^2y)>0$ since $b>0.55$.
+Dividing by $(1+h)^2/h^2$ gives slack greater than $h^2/300$
+in each of the original bounds.
+
+\paragraph{Iteration.}
+For $h<h_*$ multiply $U'$ by $u=\min\{1+h/1000,h_*/h\}$.
+This makes $uh$ attainable. Indeed the required inequalities after
+division by $uh$ follow from $(u-1)a\le h/1000$ and
+$(u-1)(b+z)\le h/1000$, since the new $z$ equals $uz$.
+Starting from any attainable $h>0$ we therefore reach $h_*$ in finitely
+many steps. One further step gives $\mathbb E\|U'\|^2<h_*$ at response
+$h_*$. Cauchy--Schwarz against the posterior mean yields
+$h_*^2\le v(M)\mathbb E\|U'\|^2$, proving the first assertion.
+
+Finally, posterior sampling gives $A_- -1/q\ge rv(M_-)/q$.
+If $s$ is the survival probability, extinction gives $A_+-1/q\le rs/q$.
+By strict convexity of the exponential and $1-s=e^{-ds}$,
+\[
+ d^{-1}=\int_0^1 e^{-dsu}\,du<1-s/2.
+\]
+Hence $s<2(1-d^{-1})<4(1-d^{-1/2})$.
+For the negative channel use $s\le1<1-\lambda_0$.
+\end{proof}
+
+\section{A proof by hand at high signal}\label{sec:tree-unique}
+
+\begin{theorem}\label{thm:tree-unique}
+For every $q\ge3$ and either sign of $\lambda$, if $\rho\ge5$ then $M_-=M_+$.
+In particular, $A_-=A_+$.
+\end{theorem}
+
+We use the Bhattacharyya potential of Gu and Polyanskiy \cite{GP}.
+For positive $\lambda$ and a large alphabet the curvature bound for this
+potential deteriorates.
+In that case we use a different feature of the observations. Three children
+reporting the same color give a reliable estimate of the parent. We quantify
+how much this reduces the information gained by improving one more child.
+
+\subsection{A contraction criterion}
+
+Let $p$ be a posterior, $\bar p=\lambda p+(1-\lambda)\mathbf 1/q$, and set
+\[
+ z(p)=\frac1r\sum_{i\ne j}\sqrt{p_i p_j},\qquad
+ Z(P)=\mathbb E_P z(p),\qquad Z_\lambda(P)=\mathbb E_P z(\bar p).
+\]
+For a symmetric experiment, $Z(P)$ is the affinity between the output laws
+under any two distinct colors. Affinities multiply for independent
+observations. Averaging over the observed offspring count yields
+\begin{equation}\label{eq:tree-affinity}
+ Z(\mathcal B(P))=\exp\{d(Z_\lambda(P)-1)\}.
+\end{equation}
+For interior $p$ and $\sum_i h_i=0$ write
+\[
+ H(p,h)=-2r D^2 z(p)[h,h]=sa-b^2,\quad
+ s=\sum_i\sqrt{p_i},\quad a=\sum_i h_i^2p_i^{-3/2},\quad b=\sum_i h_i p_i^{-1/2}.
+\]
+Suppose $H(\bar p,h)\le K H(p,h)$ uniformly. Then $\lambda^2Kz(p)-z(\bar p)$
+is concave, including on the boundary by continuity. Conditional Jensen in
+the martingale coupling of the fixed points and \eqref{eq:tree-affinity}
+give
+\[
+ 0\le Z(M_-)-Z(M_+)
+ \le \rho K Z(M_-)\big[Z(M_-)-Z(M_+)\big].
+\]
+As $z$ is strictly concave on every face, we have proved
+\begin{equation}\label{eq:tree-criterion}
+ \rho K Z(M_-)<1\quad\Longrightarrow\quad M_-=M_+.
+\end{equation}
+
+Write $p\sim M_-$, $v=v(M_-)$ and $Z=Z(M_-)$. To bound $Z$, weight the law
+of $p$ and the pairs $i<j$ by $(p_i-p_j)^2/(rv)$, summing over pairs. This
+is a probability measure since $\sum_{i<j}(p_i-p_j)^2=q\sum_i p_i^2-1$.
+Under it, $D=|p_i-p_j|$ has mean at least $v$ by Cauchy--Schwarz and
+$\sum_{i<j}|p_i-p_j|\le r$. With $L=\bar p_i+\bar p_j$, we obtain
+\begin{equation}\label{eq:tree-pair}
+ -\log Z=\rho v\,\mathbb E_{\rm wt}\frac{1}{L+\sqrt{L^2-\lambda^2D^2}}
+ \ \ge\ \frac{\rho v}{\ell+\sqrt{\ell^2-\lambda^2v^2}}
+ \qquad(\ell\ge\mathbb E_{\rm wt} L).
+\end{equation}
+Indeed, expand $1-z(\bar p)$ as a sum of squared differences of square
+roots. The denominator is concave by concavity of the geometric mean, so
+Jensen gives the inequality.
+
+We will use the elementary bounds
+\begin{equation}\label{eq:tree-curv}
+ H(p,h)\ge a,\qquad
+ H(p,h)=\sum_{i<j}\sqrt{p_i p_j}\left(\frac{h_i}{p_i}-\frac{h_j}{p_j}\right)^2
+ \ge 2\sum_i\frac{h_i^2}{p_i}\ge4\sum_i h_i^2 .
+\end{equation}
+For the first inequality, in the inner product $b$ project $(p_i^{1/4})_i$
+off $(p_i^{3/4})_i$, which is orthogonal to $(h_i p_i^{-3/4})_i$. This gives
+$b^2\le a(s-1/\sum_i p_i^{3/2})$. The other inequalities use $\sqrt{p_i
+p_j}\ge2p_i p_j$ and $\|h\|_1^2\ge2\|h\|_2^2$.
+
+\paragraph{Negative channels.}
+Put $\beta=-r\lambda\in(0,1]$. By convexity in $\beta$ of the upper bound
+$\sqrt q\sum_i h_i^2\bar p_i^{-3/2}$ for $H(\bar p,h)$ and
+\eqref{eq:tree-curv}, we may take
+\[
+ K=q^2\left[(1-\beta)/4+\beta(1-1/q)^{3/2}\right].
+\]
+At $\beta=1$ we used $\sum_i h_i^2(1-p_i)^{-3/2}\le a$. To see this, only
+$p_1>1/2$ needs consideration. For $f(x)=x^{-3/2}-(1-x)^{-3/2}$, $xf(x)$
+decreases on $(0,1/2]$, so
+$\sum_{i>1}h_i^2f(p_i)\ge (1-p_1)f(1-p_1)\sum_{i>1} h_i^2/p_i\ge-h_1^2 f(p_1)$.
+Since $\mathbb E_{\rm wt}(p_i+p_j)\ge v\ge1-\rho^{-1}\ge4/5$, we can take
+$\ell=2/q$ in \eqref{eq:tree-pair}. Thus for $q\ge4$,
+\[
+ \rho K Z\le 5q^2(1-1/q)^{3/2} e^{-q}<1,
+\]
+where the last bound decreases from $q=4$. For $q=3$ take
+$\ell=(2/3)(1-\beta/10)$ instead. We get
+$\rho KZ\le45(1/4+0.30\beta)\exp\{-3/(1-\beta/10)\}<1$,
+since the bound increases up to $\beta=1$. This proves the negative case.
+
+\subsection{Positive channels}
+
+Set $u=1/\lambda$, $t=u-1$, $j=q/t$, $w=\rho/5$ and $\mu=d\lambda=5wu$.
+We first improve the lower bound on $v$ to
+\begin{equation}\label{eq:tree-power}
+ v\ge b_0:=\frac45+\frac{0.11}{u^2}.
+\end{equation}
+Thin the children to mean $d_0=5u^2$. The linear estimator conditional on
+the child count gives $1\ge 5\mathbb E[(1+Nv/u^2)^{-1}]$ for $N\sim{\rm
+Pois}(d_0)$. Expand the reciprocal about $1+5v$ with exact remainder
+$(N-d_0)^2(v/u^2)^2/[(1+5v)^2(1+Nv/u^2)]$.
+Under the density $(N-d_0)^2/d_0$ the mean of $N$ is $d_0+1$. Jensen gives
+\[
+ v\ge\frac45+\frac{5v^2/u^2}{(1+5v)(1+5v+v/u^2)}\ge b_0,
+\]
+using monotonicity of the fraction in $v$.
+
+Put $s_0=1+2/j$. Since $\bar p_i+\bar p_k\le\lambda s_0$ for $i\ne k$,
+\eqref{eq:tree-pair} yields
+\[
+ Z\le e^{-F(B)},\qquad F(B)=\frac{5wuB}{s_0+\sqrt{s_0^2-B^2}},\qquad 0<B\le b_0.
+\]
+The following bounds on $K$ hold for every $0<\lambda<1$, regardless of $\rho$.
+\begin{equation}\label{eq:tree-K}
+ \sqrt{q/2}\,(u/s_0)^{3/2}\quad(j\le4),\qquad
+ \frac{j\sqrt t\,u^{3/2}}{3\sqrt3},\qquad
+ u(1+t\sqrt j).
+\end{equation}
+Indeed, write $\xi=1/j$. Dividing $\sqrt q\sum_i h_i^2\bar p_i^{-3/2}$ by
+$2\sum_i h_i^2/p_i$ gives $\sqrt q\,u^{3/2}/2$ times the weighted mean of
+$g(p_i)=p_i/(\xi+p_i)^{3/2}$ with weights proportional to $h_i^2/p_i$. The
+maximum of $g$ is at $2\xi$. For $\xi\ge1/4$ it is concave on $[0,1]$ and
+increasing up to $1/2$, while the weighted mean of $p_i$ is at most $1/2$.
+This proves the first two bounds. For the last, Cauchy--Schwarz and
+$(p_i+\xi)^{3/2}\ge p_i^{3/2}+\xi^{3/2}$ give, for each $c\in\mathbb R$,
+\[
+ \sum_i\frac{(h_i-c(p_i+\xi))^2}{(p_i+\xi)^{3/2}}
+ \le \sum_i\frac{(h_i-cp_i)^2}{p_i^{3/2}}+q\sqrt\xi\,c^2 .
+\]
+Minimize over $c$ and multiply by $\sum_i\sqrt{p_i+\xi}\le s+q\sqrt\xi$.
+By homogeneity $H(\bar p,h)\le u[(s+q\sqrt\xi)a-b^2]$, as required by \eqref{eq:tree-curv}.
+
+\paragraph{Which curvature bound should we use?}
+There is a tradeoff in \eqref{eq:tree-K}. The second bound is
+effective for moderate $j$, and the third grows more slowly as $j$
+increases. We switch between them at $16$. Eventually even the third
+bound is too large. At that point we will use the actual reports of
+the children to construct a reliable observation of the parent.
+
+\paragraph{The range $j\le4$.}
+Here $a_0=u/s_0=qu/(q+2t)\ge(q+4)/6$ and $F(4/5)\ge2wa_0$. Thus
+$\rho K Z\le 5w\sqrt{q/2}\,a_0^{3/2}e^{-2wa_0}<1$.
+The bound decreases in $w,a_0$. At $w=1,a_0=(q+4)/6$ it is below $0.76$ for
+$q=3,4$ and decreases for $q\ge4$.
+
+\paragraph{The range $4\le j\le j_*=(9/4)w^2u^6/t^2$.}
+Note that $j_*\ge100$ by minimization at $t=1/2$. Use the second bound of
+\eqref{eq:tree-K} and $B=4/5$ up to $j=16$, then the third bound and
+$B=b_0$. For fixed $u,w$, both resulting bounds on $\rho K Z$ are log-convex
+in $\log j$ on their respective intervals. Indeed, the prefactor is
+proportional to $j$ or $1+t\sqrt j$. Writing $a_1=\sqrt{s_0^2-B^2}$, the
+derivative of $F$ in $\log j$ is $F(s_0-1)/a_1$, and its second derivative
+has the sign of $(s_0-1)(a_1-1)-(1-B^2)$, which is negative. On the first
+interval $a_1<1.27$ and $s_0\le1.5$, and on the second $a_1<1$.
+
+At $j=4,16$ we have $F(4/5)\ge 1.44wu,2.08wu$, respectively. At $j_*$, use
+$s_0\le1.02$ and the tangent to $F$ at $4/5$ to get $F(b_0)\ge
+w(2.4u+0.5/u)$. In each bound the maximum over $w$ is at one, since the
+exponential dominates the prefactor of degree at most one in the first three
+rows and two in the last. The remaining estimates are given below.
+\[
+\renewcommand{\arraystretch}{1.22}\begin{array}{c@{\qquad}c@{\qquad}cc}
+ j &\text{upper bound } f(u)&\text{maximizer lies in}&\text{bound on }\sup f\\ \hline
+ 4 &\frac{20}{3\sqrt3}\sqrt{u-1}\,u^{3/2}e^{-1.44u}&[1.81,1.82]&0.63\\
+ 16 &\frac{80}{3\sqrt3}\sqrt{u-1}\,u^{3/2}e^{-2.08u}&[1.47,1.48]&0.89\\
+ 16 &5u(4u-3)e^{-2.08u}&[1.46,1.47]&0.996\\
+ j_* &5u(1+1.5u^3)e^{-2.4u-0.5/u}&[1.62,1.63]&0.90
+\end{array}
+\]
+For completeness, all four logarithms are concave. In the last row, setting
+$z_0=1.5u^3$ gives $u^2(\log(u(1+z_0)))''=-(2z_0-1)^2/(1+z_0)^2$. At the
+indicated endpoints $l,h$, direct substitution gives $0<(\log f)'(l)<0.014$
+and $(\log f)'(h)<0$. The tangent bound $1.0002f(l)$ implies the last
+column, using $e^x\ge\sum_{k=0}^{16} x^k/k!$ for $x\ge0$.
+
+\paragraph{The range $j\ge j_*$.}
+Suppose $M_-$ can simulate an observation $W$ which erases with probability
+$1-s_1$ and otherwise reports a $K_\theta$ observation, $0\le\theta\le1$. We
+claim that equality of the fixed points follows if
+\begin{equation}\label{eq:tree-entropy}
+ \mu\big[1-s_1+s_1(1-\theta)(1+u/t)\big]<1 .
+\end{equation}
+Let $I$ denote mutual information and interpolate by the observed mixture
+$P_a=(1-a)M_-+a M_+$. Differentiation of $I(\mathcal B(P_a))$ amounts to
+upgrading one child, giving $d I(X;U\mid V,C)$, where $X$ is the root, $U$
+is that child's $M_+$ observation, $V$ its degradation to $M_-$, and $C$ the
+remaining observations. Indeed, for $k$ children, differentiate each factor
+in the product and use Poisson size biasing. The differentiated terms are
+bounded in total by $k\log q$. As $C$ dominates $M_-$, simulate $W$ from
+$C$. Conditional independence given $X$ and the chain rule give $I(X;U\mid
+V,C)\le I(X;U\mid V,W)$.
+
+Writing $\mathcal H$ for Shannon entropy, the latter quantity is the Jensen
+gap between the child experiments for
+\[
+ p\longmapsto -\mathcal H(\bar p)+s_1\mathcal H(\theta\bar p+(1-\theta)\mathbf1/q).
+\]
+This follows by computing the conditional entropy of $X$ after the extra
+observation $W$. For $x=\bar p_i$, the diagonal Hessian entry is
+\[
+ \lambda^2\left(\frac1x-\frac{s_1\theta^2}{\theta x+(1-\theta)/q}\right)
+ \le\frac{\lambda}{p_i}\big[1-s_1+s_1(1-\theta)(1+u/t)\big],
+\]
+using $x\ge\lambda p_i$ and $qx\ge1-\lambda=t/u$. Comparing with the Hessian
+of $-\mathcal H(p)$ and integrating in $a$ bounds $I(M_+)-I(M_-)$ by itself
+times the left side of \eqref{eq:tree-entropy}. Strict concavity of entropy
+proves the claim.
+
+To construct $W$, draw an independent report from each child's posterior and
+degrade it to $K_{b_0}$. The counts of the resulting reports given the root
+are independent Poisson variables. Their means are $\mu b_0+\mu(u-b_0)/q$
+for the true color and $\mu(u-b_0)/q$ for each other color. Report the
+unique color with count at least three, erasing otherwise. By symmetry and
+the likelihood ratio under a swap of colors, this has the required form with
+$\theta\ge0$. The probability that the true count misses the threshold is at
+most $A$, and that some other count reaches it is at most $(1-1/q)D/q^2$,
+where
+\[
+ A=e^{-m}(1+m+m^2/2),\quad m=\mu b_0=w(4u+0.55/u),\qquad D=\mu^3(t+1/5)^3/6.
+\]
+The latter bound uses the third factorial moment. An incorrect report
+requires both independent events, so $1-s_1\le A+D/q^2$ and
+$s_1(1-\theta)\le AD/q^2$.
+
+Finally $\mu A$ decreases in $w,u\ge1$ by differentiation. Thus $\mu
+A<0.85$, $A<0.17$, and $\mu A<0.50$ if $u\ge4/3$. Put $y=t/u$. Since
+$q\ge(9/4)w^2u^6/t$, the remaining contribution to \eqref{eq:tree-entropy}
+is bounded by
+\[
+ \frac{\mu D}{q^2}[1+(1+u/t)A]
+ \le \frac{40}{243}[(1-y)(1+4y)]^3(1.17y^2+0.17y).
+\]
+For $y\le1/4$ this is below $0.08$ since $(1-y)(1+4y)\le25/16$. For
+$y\ge1/4$ it is below $0.43$, using also $y(1-y)(1+4y)\le1$ (split at
+$y=3/4$). In this case $u\ge4/3$, so \eqref{eq:tree-entropy} holds
+throughout. This finishes the proof of Theorem~\ref{thm:tree-unique}.
+
+
+\subsection{Two further regimes}
+
+\begin{corollary}\label{cor:more}
+The equality $M_-=M_+$ holds for every $\lambda<0$ and $q\ge21$
+above threshold. It also holds for each fixed $q\ge3$ and $d>1$
+when $\lambda<1$ is sufficiently close to one.
+\end{corollary}
+
+\begin{proof}
+Suppose $\lambda<0$ and $q\ge21$. We first show $v=v(M_-)>0.9$.
+Let $Y$ be the conditional mean of a child's simplex vector given its
+$M_-$ observation, and $X$ the parent vector. By symmetry,
+\[
+ \mathbb E[YY^\top\mid X]=v[(1-\alpha)\Pi/r+\alpha XX^\top],
+ \qquad -1/r\le\alpha\le 1/[r(q-2)] .
+\]
+Indeed the corresponding coefficient given the child's own color belongs
+to $[-1/(q-2),1]$ by positivity on the parallel and perpendicular
+subspaces. Mixing through the edge multiplies it by $\lambda$.
+
+Thin the children to a Poisson count of mean $\lambda^{-2}$. For the
+remaining children put $Z_i=\lambda Y_i$ and
+$L=\sum_i Z_i$, $U=\sum_{i\ne j}\Psi(Z_i,Z_j)$, where $\Psi$ is from
+Section~\ref{sec:jump}. Conditional on $X$ the means are $vX,v^2X$.
+The matrix of expected inner products of the centered vectors is
+\[
+ \begin{pmatrix}
+ v & 2v^2\alpha\\
+ 2v^2\alpha &
+ \dfrac{2v^2}{q-2}\big[1+(q-3)\alpha^2+2v(1+(q-3)\alpha)\big]
+ \end{pmatrix}.
+\]
+This is the same shared-index calculation as in Theorem~\ref{thm:jump}
+with $h=v$, $t=(1+(q-2)\alpha)/r$ and $y=1-t$. In the lower right
+entry, identical unordered pairs give the first two terms in brackets,
+and pairs sharing a single index give the last term. Regressing $X$ on
+$L$ and $U-2v\alpha L$, whose residuals are orthogonal, gives
+\[
+ \frac v{1-v}\ge v+
+ \frac{(q-2)v^2(1-2\alpha)^2}
+ {2[1+(q-3)\alpha^2+2v(1-\alpha)(1+(q-2)\alpha)]}.
+\]
+Indeed, for a vector of responses $m$ and residual Gram matrix $D$,
+the best linear estimator has squared correlation
+$J/(1+J)$ with $J=m^\top D^{-1}m$. The full posterior dominates it.
+Rearranging yields
+\[
+ v\ge \frac{q-4-4(q-2)\alpha+2(q-1)\alpha^2}{q+2-4\alpha}
+ \ge\frac{q-4-4/r}{q+2+4/r}>0.72 .
+\]
+
+Write $\beta=-r\lambda$. As $\mathbb E_{\rm wt}(p_i+p_j)\ge v$,
+we may take $\ell=2/q$ in \eqref{eq:tree-pair}. Since
+$2p_ip_j\le\sqrt{p_ip_j}$, we have
+$v\ge1-qZ/2\ge1-(q/2)e^{-qv/4}$. On $[0.72,0.9]$ the latter expression
+is increasing in $q\ge21$ and strictly exceeds $v$, by concavity in $v$
+and the two endpoint checks at $q=21$. Hence $v>0.9$. We may now take
+$\ell=(2/q)(1-0.42\beta)$ since $(0.9q-2)/r\ge0.84$.
+
+The previous negative-channel curvature bound gives $K\le q^2$.
+Also $K\le q^2/[4(1-\beta)^{3/2}]$ for $\beta<1$, by
+$\bar p_i\ge(1-\beta)/q$ and \eqref{eq:tree-curv}. For
+\eqref{eq:tree-criterion} it suffices to check
+\[
+ \frac{0.225q}{1-0.42\beta} >
+ 2\log q+
+ \begin{cases}
+ -\log 4-\frac32\log(1-\beta),&0\le\beta\le0.6,\\
+ 0,&0.6<\beta\le1 .
+ \end{cases}
+\]
+Indeed the left side exceeds one, so multiplication by $\rho$ gains
+more than $\log\rho$. The gap increases in $q$. On the first interval
+its minimum occurs at an endpoint since
+$(1-\beta)/(1-0.42\beta)^2$ decreases. At $q=21$ it suffices that
+$4.725>\log(441/4)$ and $4.725/0.748>\log 441$. This proves the first claim.
+
+For the second claim, the last curvature bound of \eqref{eq:tree-K}
+gives $\lambda^2 K\le\lambda+\sqrt{q\lambda(1-\lambda)}$.
+Also $M_-\succeq\mathcal B^m(K_\gamma)$ for every $m$. At $\lambda=1$
+the affinity of the latter experiment tends as $m\to\infty$ to the
+extinction probability $1-s$, since the generation size diverges on
+survival and the reports are independent noisy copies of the root.
+Equivalently, iterate \eqref{eq:tree-affinity} at $\lambda=1$ starting
+from $Z(K_{1-1/d})<1$. As $d(1-s)<1$, choose a fixed $m$ with affinity
+below $1/d$ and use continuity at this finite depth. The criterion
+\eqref{eq:tree-criterion} holds for all $\lambda$ sufficiently close to one.
+\end{proof}
+
+\section{A proof by hand for sufficiently many colors}\label{sec:large}
+
+\begin{theorem}\label{thm:large}
+There exists an absolute $q_0<\infty$ such that $M_-=M_+$ whenever
+$q\ge q_0$ and $\rho>1$.
+\end{theorem}
+
+Why can a large alphabet help? If a side branch narrows the true
+color to a short list, a second, independent side branch is unlikely
+to favor the same wrong color. We use this observation repeatedly
+along a path, so that a comparison which may fail at one step can
+still contract over several steps.
+
+We argue by contradiction along a sequence with $q\to\infty$ and
+$M_-\ne M_+$. Theorem~\ref{thm:tree-unique} allows us to assume
+$1<\rho<5$. The main difficulty is that $d$ may tend to one. We remove
+extinct branches and contract chains of vertices having only one
+surviving child. On the resulting tree, side branches along a path can
+reduce the possible colors to a short list. We show that the gain from
+improving a distant observation contracts over a fixed number of steps.
+
+\subsection{Reduction to a tree with at least two children}
+
+First, $d$ stays bounded. Otherwise pass to $d\to\infty$, so
+$\lambda\to0$ and $v(M_-)\ge c$ for an absolute $c>0$ by
+Theorem~\ref{thm:jump}. If $q|\lambda|$ stays bounded, then
+$\bar p_i=O(1/q)$ for every $i$. Thus \eqref{eq:tree-pair} gives
+$Z(M_-)\le e^{-c' q}$. We can take $K=O(q^2)$ in
+\eqref{eq:tree-criterion} by the negative-channel estimate or, for
+positive $\lambda$, by $\bar p_i\ge(1-\lambda)/q$ and
+\eqref{eq:tree-curv}. This contradicts $M_-\ne M_+$.
+In the remaining subsequence $w=q\lambda\to\infty$, necessarily with
+$\lambda>0$. Put $\mu=d\lambda\to\infty$. Simulate $K_c$ at each child
+and take a plurality with uniform tie breaking. The true count has mean
+at least $c\mu$, and each wrong count has mean at most $\mu/w$.
+Splitting at $c\mu/2$ gives error at most
+\[
+ e^{-c\mu/8}+q(2e/(cw))^{c\mu/2}=o(1/\mu),
+ \qquad q=w\mu/\rho .
+\]
+This yields \eqref{eq:tree-entropy} with $s_1=1$ since
+$1-\theta$ is $q/r$ times the error and $u/t=1/(1-\lambda)$ there.
+Thus we may take $d\to D<\infty$, $\lambda\to l\in[D^{-1/2},1]$
+and $\lambda>0$.
+
+Write $s$ for the survival probability and set
+\[
+ M_\pm=(1-s)\delta_{\mathbf u}+sV_\pm,\qquad
+ N_0\sim\operatorname{Pois}(ds)\ \text{conditioned to be positive},\qquad
+ \alpha=\mathbb P(N_0=1)=d(1-s).
+\]
+The first decomposition follows from extinction, and $V_-\preceq V_+$.
+Indeed in a martingale coupling one may cancel a common atom at $\mathbf u$.
+If necessary, redirect some mass going to $\mathbf u$ from other points
+to the same amount of mass leaving $\mathbf u$ for nonuniform points,
+in proportion to its destination law. The latter has mean $\mathbf u$,
+so the conditional means are preserved, and the freed mass can be
+coupled at $(\mathbf u,\mathbf u)$.
+
+By Poisson thinning, $V_\pm$ obey the recursion with count $N_0$ and
+channel $K_\lambda$. Let $N$ have the law of $N_0$ conditioned on
+$N_0\ge2$, and let $P_\pm$ observe $N$ children through $K_\lambda$, each with an independent
+$V_\pm$ report given its color.
+Unrolling the one-child case shows that $V_\pm$ observe $P_\pm$ through
+a chain of $J$ edges, where $\mathbb P(J=j)=(1-\alpha)\alpha^j$ for
+$j\ge0$ and $J$ is observed. Consequently
+\begin{equation}\label{eq:compression}
+ P_-\preceq P_+,\quad P_-\ne P_+,\quad P_\pm=\mathcal G(P_\pm),
+ \qquad \zeta=\lambda^{J+1},\quad b=\mathbb EN=\frac{d-\alpha}{1-\alpha}.
+\end{equation}
+Here $\mathcal G$ uses $N$ children with independent observed channel
+parameters distributed as $\zeta$. We have
+$b\mathbb E\zeta^2=(d-\alpha)\lambda^2/(1-\alpha\lambda^2)>1$.
+Since $v(M_-)=s\,\mathbb E[\lambda^{2J}]v(P_-)$, we have
+$v(P_-)\ge v(M_-)/s>1/32$ by Theorem~\ref{thm:jump} with $q\ge28$ and its
+survival estimate. In particular $P_-\succeq K_{1/32}$.
+
+Along a subsequence $N$ converges with all moments to $N_\infty\ge2$,
+$b\to b_\infty$, and $\zeta$ converges in law to $\zeta_\infty$.
+For $D>1$ this follows directly from the formulas. For $D=1$ we have
+$s\sim2(d-1)$, $1-\alpha\sim d-1$ and $N_\infty=2$.
+Pass to a subsequence with $(1-\lambda)/(1-\alpha)\to a_0\in[0,1/2]$.
+Then $(1-\alpha)(J+1)$ converges to a mean-one exponential $E$ and
+$\zeta_\infty=e^{-a_0 E}$. Thus either $\zeta_\infty\in(0,1)$ almost
+surely or $\zeta_\infty=1$ almost surely. In both cases
+\[
+ a=\mathbb E\zeta_\infty,\qquad b_\infty a>1 ,
+\]
+by the second moment bound and $b_\infty\ge2$.
+
+\subsection{Information along a marked path}\label{sec:path}
+
+Think of improving the report at a single leaf $k$ generations down.
+The root has $b^k$ descendants in expectation. Thus it is
+enough for the effect of each improvement, averaged along a path,
+to be smaller than $b^{-k}$ times its original size. We use the
+second derivative of negative entropy to measure this effect.
+Marking a path changes the offspring law along it, since a vertex
+with more children offers more choices for the next step.
+
+Denote by $\mathcal R(P)$ the experiment with the same channels as
+$\mathcal G(P)$ and $N^\#-1$ children, where
+$\mathbb P(N^\#=j)=j\mathbb P(N=j)/b$. These are the observations left
+at a vertex when one child is marked. For any symmetric side experiment
+$\mathcal R(P_-)\preceq R\preceq\mathcal R(P_+)$, let $w$ be $q$ times
+its posterior under the uniform prior. Starting from an interior child
+posterior $p$ with tangent $h$ ($\sum_i h_i=0$), put
+\begin{align*}
+ x_i&=\zeta p_i+(1-\zeta)/q,& L_i&=\zeta h_i/x_i,
+ &z&=\sum_i x_iw_i,\\
+ p'_i&=x_iw_i/z,& \bar L&=\sum_i p'_iL_i,
+ &h'_i&=p'_i(L_i-\bar L).
+\end{align*}
+The unconditioned side law is tilted by $z$ in this update. For
+$F(p)=\sum_i p_i\log p_i$, set
+$H(p,h)=\sum_i h_i^2/p_i$ and
+$\mathcal L_R f(p)=\mathbb E_{\zeta,w}[zf(p')]$.
+As $z$ and $zp'$ are affine in $p$, differentiation gives
+\begin{equation}\label{eq:path-hess}
+ D^2(\mathcal L_R f)(p)[h,h]=
+ \mathbb E_{\zeta,w}\big[zD^2f(p')[h',h']\big].
+\end{equation}
+Below we write $H=H(p,h)$ and $H'=H(p',h')$. At fixed $\zeta$,
+\begin{align}
+ zH'&=\sum_i x_iw_iL_i^2-z\bar L^2
+ =z^{-1}\sum_{i<j}x_iw_i x_jw_j(L_i-L_j)^2,\label{eq:path-var}\\
+ \mathbb E_w[zH']&\le H_x:=\sum_i x_iL_i^2\le\zeta H,\qquad
+ \mathbb E_w[zH'\mathbf1_{\{z>g\}}]\le 2H_x/g.\label{eq:path-tail}
+\end{align}
+The last bound uses $\mathbb E w_iw_j\le q/(q-1)$ for $i\ne j$ by
+symmetry and $\sum_i x_i L_i=0$. The posteriors of $\mathcal R(P_+)$ are positive since
+$0<\zeta<1$ and the child count is finite. Positivity is preserved
+under degradation, hence holds for every allowed side law. For fixed $q$, $w_i\le q$
+and \eqref{eq:path-var} gives $zH'\le qH$. Thus
+\eqref{eq:path-hess} applies also to fixed finite iterates of $F$, by
+integrating second differences on interior line segments.
+
+The purpose of marking a path is to compare the fixed points in
+\eqref{eq:compression}. Set $\nu_y=(1-y)P_-+yP_+$ and
+$R_j=\mathcal R(\mathcal G^{j-1}(\nu_y))$. Then
+\begin{equation}\label{eq:path-info}
+ I(P_+)-I(P_-)=b^k\int_0^1\int
+     (\mathcal L_{R_1}\cdots\mathcal L_{R_k} F)(p)
+               \,d(P_+-P_-)(p)\,dy .
+\end{equation}
+Indeed, differentiate $I(\mathcal G^k(\nu_y))$ in $y$.
+At each level the derivative singles out one of the children, yielding
+a factor $b$ and the size-biased law for the other observations.
+The conditional likelihood of these observations is the tilt $z$ above.
+The product rule is justified termwise since at each level the likelihood
+for $m$ children is bounded by $q^m$ and $N$ has all exponential moments.
+Monotonicity puts all $R_j$ between the stated extremes.
+
+Starting from $H=1$, it now suffices to show that for some fixed $k$
+the supremum of the expected $H$ after $k$ steps, weighted at each step
+by $z$, is strictly less than $b^{-k}$. The supremum is over all interior
+starting points, tangent directions and allowed side laws. Indeed,
+\eqref{eq:path-hess} then compares the Hessian of the composed test
+to that of $F$ with a factor strictly below $b^{-k}$. By continuity and
+conditional Jensen this compares their gaps under the martingale coupling.
+Equation~\eqref{eq:path-info} would contradict $I(P_+)>I(P_-)$.
+In all that follows a path with a step $z>g$ costs at most $2k/g$
+in the expected final $H$, by \eqref{eq:path-tail}.
+
+\subsection{Short lists from side branches}
+
+The estimate $\mathbb E_w[zH']\le\zeta H$ by itself loses too
+much, since $b_\infty a>1$. We need to account for what the
+\emph{other} children reveal about the color on the path. The
+quantity that will replace $a$ in the leading term is $au$, where
+$u$ is an extinction probability. The extra factor is just enough
+to reverse the inequality.
+
+In the limiting tree an edge copies its input with probability
+$\zeta_\infty$ and otherwise draws a fresh color. Write
+$\Phi(z)=\mathbb E z^{N_\infty}$. The extinction probability $h_0$ of
+the descendants linked by copy edges is the smallest solution of
+$h_0=\Phi(1-a+ah_0)$. In the side tree the first generation has the
+size-biased count minus one. Its extinction probability $u$ satisfies
+\begin{equation}\label{eq:side-extinction}
+ u=\Phi'(1-a+ah_0)/b_\infty,\qquad b_\infty a u<1.
+\end{equation}
+Indeed the strictly convex offspring generating function has derivative
+$b_\infty a>1$ at one, so its derivative at the smaller fixed point is
+strictly below one.
+
+Let $g=\log q$. Decompose the likelihood vector of any allowed side law as
+\[
+ \theta=\min_i w_i,\qquad B=\{i:w_i-\theta\ge q/g\},\qquad
+ w_i=\theta+b_i+e_i,\qquad b_i=(w_i-\theta)\mathbf1_{\{i\in B\}} .
+\]
+Then $|B|\le g$. Uniformly over the side laws,
+\begin{equation}\label{eq:list}
+ \mathbb E\theta=u+o(1),\qquad \xi:=\sup_R\mathbb E e_i=o(1).
+\end{equation}
+To prove this, for each fixed depth $m$ bound $R$ between
+$\mathcal R(\mathcal G^{m-1}(K_{1/32}))$ and
+$\mathcal R(\mathcal G^{m-1}(K_1))$. In the exact experiment all colors
+absent from the boundary have the same minimal posterior, by induction
+using the positive-channel product rule. Thus the expected minimum
+times $q$ is at least the probability that the true color is absent.
+This probability is at least the probability of having no all-copy
+descendant at level $m$, minus $O_m(1/q)$ for incidental matches.
+Concavity of the minimum gives $\liminf\mathbb E\theta\ge u$ on taking
+$q\to\infty$ and then $m\to\infty$.
+
+Conversely, simulate the weaker experiment and list all reported colors,
+using an empty list if there are more than $\lfloor\sqrt g\rfloor$ reports.
+For fixed $m$ this truncation costs $o(1)$. In the limiting copy process,
+on survival the generation size tends to infinity, so with probability
+tending to $1-u$ at least one descendant also copies at the last report.
+Thus the expected sum of the largest $\lfloor\sqrt g\rfloor$ posterior
+coordinates has limit inferior at least $1-u$. This sum is at most
+$1-\theta+\sqrt g/q$. The expected excess above the minimum outside
+these coordinates therefore vanishes, while the $e_i$ within them
+contribute at most $1/\sqrt g$ to $q^{-1}\sum_i e_i$. This proves
+\eqref{eq:list} by symmetry.
+
+\subsection{Contraction when the limiting channel is noisy}
+
+There are two costs to track. A perturbation can move mass between
+the short list and the other colors, and it can redistribute mass
+among the other colors. We will bound these costs separately. First
+we remove steps at which the likelihood is too large or the part
+outside the list is poorly approximated.
+
+Suppose first that $0<\zeta_\infty<1$ almost surely. Fix a step count
+and restrict edge parameters to $[\kappa,1-\kappa]$ for now. We call a
+step retained if $z\le g$ and $R_e:=\sum_i x_i e_i\le\delta^2$, where
+$\delta=\max\{1/g,\xi^{1/4}\}$. Discarded steps cost $o(1)H$ in
+conditional expected curvature. For the second cutoff, uniformly in $i$,
+\[
+ \mathbb E[w_i\mathbf1_{\{R_e>\delta^2\}}]
+ \le \xi+3\xi/\delta^2=o(1).
+\]
+Indeed $\mathbb E[w_i e_j]\le2\xi$ for $j\ne i$ by symmetry and
+$\sum_iw_i=q$. For the diagonal term split off $e_i$ from $w_i$ before
+using Markov's inequality and note that $(w_i-e_i)e_i=\theta e_i\le e_i$.
+Apply the first expression of \eqref{eq:path-var}.
+
+Keep a set $A$ of colors on previous lists, initially empty. After
+a retained step set $A'=A\cup B$ if $\theta\ge\delta$ and $A'=B$
+otherwise. Call the latter event a reset. After $j$ steps $|A|\le jg$,
+and each $i\in A$ has $p_i\ge(\kappa/g^2)^j$. In fact a new color
+has $x_i\ge\kappa/q$ and $w_i\ge q/g$, while an old retained color
+has $x_i\ge\kappa p_i$ and $w_i\ge1/g$. Consequently $A\cap B$ is empty
+on the next retained step for all large $q$, since a collision would
+give $z>g$.
+
+Let $C=[q]\setminus A$. To bound the remaining contribution to $H$,
+separate the change of total mass on $C$ from changes within $C$. Put
+\[
+ T=\sum_C p_i,\qquad
+ W=\frac{(\sum_C h_i)^2}{T},\qquad
+ V=\min_m\sum_C p_i(h_i/p_i-m)^2,\qquad
+ f=1-\frac{|C|\min_C p_i}{T}.
+\]
+Thus $V+W=\sum_C h_i^2/p_i$. Write tildes for the same quantities at
+$(x,\zeta h)$ on $C$. For any fixed $\epsilon>0$,
+\begin{equation}\label{eq:channel-vw}
+ \widetilde W\le\zeta W,\qquad
+ \widetilde f=\frac{\zeta T}{\widetilde T}f\le(\zeta+o(1))f,\qquad
+ \widetilde V\le(1+\epsilon)\zeta V+C_\epsilon fW.
+\end{equation}
+For the last bound, let $m=\sum_C h_i/T$ and write
+$h_i-mTx_i/\widetilde T=(h_i-mp_i)+m(p_i-Tx_i/\widetilde T)$.
+The normalized restriction of $x$ to $C$ is a mixture of the restriction
+of $p$ and the uniform law, so
+\[
+ \sum_C\frac{(p_i-Tx_i/\widetilde T)^2}{x_i}
+ \le (1/\zeta+T/\widetilde T)\sum_C|p_i-Tx_i/\widetilde T|
+ \le 4Tf/\zeta.
+\]
+The weighted square inequality gives \eqref{eq:channel-vw}.
+
+Write $\mathbb E_*Y=\mathbb E_w[zY\mathbf1_{\{\text{retained}\}}]$.
+Uniformly in the history up to any fixed step,
+\begin{align}
+ \mathbb E_*H'&\le(\zeta u+o(1))H+V+W,\label{eq:step-H}\\
+ \mathbb E_*V'&\le (u+o(1))\widetilde V+o(1)H,\label{eq:step-V}\\
+ \mathbb E_*W'&\le (1+\epsilon)(u+o(1))\widetilde W+
+                       C_\epsilon\widetilde V+o(1)H.\label{eq:step-W}
+\end{align}
+For \eqref{eq:step-H} apply \eqref{eq:path-var}. On $A$ we have
+$w_i=\theta+e_i$ on retained steps, and on $C$ use $\mathbb E w_i=1$.
+At a reset the contribution to $\mathbb E_*(V'+W')$ is $o(1)H$.
+Indeed on $C'=[q]\setminus B$ the total unnormalized mass is at most
+$\delta+\delta^2$, and
+\[
+ z(V'+W')\le 2\sum_{C'} x_i(\theta+e_i)L_i^2+
+         2(\delta+\delta^2)z^{-1}\sum_i x_i w_i L_i^2 .
+\]
+Use $z\ge1-\zeta\ge\kappa$ and \eqref{eq:list}.
+
+Without a reset $C'=C\setminus B$. For \eqref{eq:step-V} center at
+$L_*-\bar L$ with $L_*=\sum_C x_iL_i/\widetilde T$ to obtain
+$zV'\le\sum_C x_i(\theta+e_i)(L_i-L_*)^2$.
+For \eqref{eq:step-W}, $\sum_i x_iL_i=0$ gives
+\[
+ \bar L=\omega L_*+E_0,\qquad
+ \omega=z^{-1}\sum_B x_i b_i\in[0,1],\qquad
+ zE_0^2\le\sum_B x_i b_i(L_i-L_*)^2+\sum_i x_i e_i L_i^2 .
+\]
+In $zW'\le\sum_{C'}x_i w_i(L_i-\bar L)^2$, split the difference
+as $(1-\omega)L_*+(L_i-L_*)-E_0$. The first square with factor
+$1+\epsilon$ contributes at most $(1+\epsilon)(u+o(1))\widetilde W$
+in expectation. The other two cost at most
+$C_\epsilon\widetilde V+o(1)H$, since $B\subset C$ and
+$\mathbb E b_i\le1$. This proves the three estimates.
+
+It remains to control $fW$ in \eqref{eq:channel-vw}. On histories with
+no reset,
+\[
+ f'\le\widetilde f+O(g/|C|)+\frac{\delta^2}{\theta\widetilde T},
+ \qquad f_j\le\prod_{i=1}^j\zeta_i+o(1)
+\]
+at every fixed step $j$. For the first bound the minimum unnormalized
+mass on $C'$ is at least $\theta\min_C x_i$, and the total is at most
+$\theta\widetilde T+\delta^2$. For the second use $\theta\ge\delta$
+and $\widetilde T\ge\kappa/2$. On paths that have reset, the weighted
+expectation of $V+W$ is $o(1)$ for any fixed number of subsequent steps
+by \eqref{eq:channel-vw}--\eqref{eq:step-W} and the reset bound.
+Choose an integer $m$ large and $\sigma<1$ close enough to one that
+$c_1=\sigma^{-m}\mathbb E\zeta_\infty^m<1/b_\infty$. The probability
+that $\prod_{i=1}^j\zeta_i>\sigma^j$ has limit superior at most $c_1^j$
+by Markov's inequality. The weighted expectation of $H$ conditional
+on the path parameters is at most one by \eqref{eq:path-tail}.
+Thus, writing $\mathbb E^{(j)}$ for expectation along retained paths
+with the product of the first $j$ likelihood weights,
+\[
+ \mathbb E^{(j)}[fW]\le \sigma^j\mathbb E^{(j)}[W]+c_1^j+o(1).
+\]
+
+Let $H_j,V_j,W_j$ be the limit superiors of the suprema of the weighted
+expectations after $j$ retained steps starting with $H=1$. Average over
+the path parameters as well. The restriction to
+$[\kappa,1-\kappa]$ can be removed by taking $q\to\infty$ first and then
+$\kappa\downarrow0$. For fixed $j$ the omitted contribution is bounded
+by the probability of an omitted path, which vanishes in this order,
+and the leading constants above are independent of $\kappa$.
+Independence of each new parameter from the past yields
+\begin{align*}
+ H_{j+1}&\le auH_j+V_j+W_j,\\
+ V_{j+1}&\le (1+\epsilon)auV_j+C_\epsilon(\sigma^j W_j+c_1^j),\\
+ W_{j+1}&\le (1+\epsilon)auW_j+C_\epsilon(V_j+\sigma^j W_j+c_1^j).
+\end{align*}
+By \eqref{eq:side-extinction}, choose $\epsilon$ so that
+$(1+\epsilon)au<1/b_\infty$. In the order $(H_j,W_j,V_j,c_1^j)$
+the limiting comparison matrix is upper triangular, with diagonal
+strictly below $1/b_\infty$. Choose a number $\beta$ strictly between
+the largest diagonal entry and $1/b_\infty$. Giving the coordinates
+successively larger positive weights makes their weighted sum contract
+by $\beta$ for all large $j$, since $\sigma^j\to0$. In particular
+$H_k<b_\infty^{-k}$ for some fixed $k$. The discarded steps contribute
+$o(1)$, giving the contradiction to \eqref{eq:path-info}.
+
+\subsection{Contraction when the limiting channel is noiseless}
+
+The last case is easier in one respect. Every edge of the
+limiting tree copies its input.
+Repeated independent reports then reveal the color almost perfectly.
+We will use one step to control the contribution from the larger
+posterior coordinates and a second step for the small coordinates.
+
+Suppose $\zeta_\infty=1$. Both $P_-$ and every allowed side law
+dominate a common $K_\vartheta$ with $\vartheta\to1$. Indeed, in the
+weaker depth-$m$ experiment used in \eqref{eq:list}, all edges copy
+with probability tending to one at fixed $m$. At least $2^{m-1}$ leaves
+report independently. Fresh uniform colors have no collisions with high
+probability, while the probability of at least two reports copying the
+root tends to one as $m\to\infty$. Take a plurality with uniform tie
+breaking and then a diagonal choice of $m$. The argument for $P_-$
+uses $\mathcal G^m(K_{1/32})$.
+
+Pass to a subsequence on which $q(1-\lambda)/(1-\alpha)$ has a limit
+in $[0,\infty]$. If the limit is zero, then
+$q\mathbb E(1-\zeta)\le q(1-\lambda)/(1-\alpha)=o(1)$.
+The last bound of \eqref{eq:tree-K}, including the channel factor
+$\zeta^2$, compares the affinity gaps with multiplier
+$\zeta+\sqrt{q\zeta(1-\zeta)}$, of mean at most $1+o(1)$.
+Put $z_-=\mathbb E_\zeta Z_\zeta(P_-)$, which tends to zero since
+$P_-\succeq K_\vartheta$ and
+$Z(K_{\zeta\vartheta})\le 2\sqrt{1-\zeta\vartheta}+1-\zeta\vartheta$.
+For the compressed recursion,
+$Z(\mathcal G(P))=\mathbb E_N[(\mathbb E_\zeta Z_\zeta(P))^N]$.
+Since $N\ge2$, the derivative of its generating function at $z_-$
+is at most $bz_-$. Thus the affinity gap contracts by a factor $o(1)$,
+contradicting $P_-\ne P_+$.
+
+If the limit is positive, possibly infinite, restrict to
+$q(1-\zeta)\ge\kappa$ and $\zeta\ge1/2$. The omitted probability
+vanishes as $q\to\infty$ and then $\kappa\downarrow0$, because
+$(1-\alpha)(J+1)$ has a strictly positive limiting law and
+$1-\zeta\ge1-\exp(-(J+1)(1-\lambda))$.
+Choose $\delta\downarrow0$ with $1-\vartheta=o(\delta^3)$, use the
+cutoff $g=\delta^{-1/2}$ in \eqref{eq:path-tail}, and define
+\[
+ T(p,h)=\sum_{i:qp_i\le\delta^2}h_i^2/p_i .
+\]
+We claim that one step satisfies, at each retained parameter,
+\begin{equation}\label{eq:twostep}
+ \mathbb E_w[zH']\le o(1)H+T(p,h),\qquad
+ \mathbb E_w[zT(p',h')\mathbf1_{\{z\le g\}}]\le o(1)H .
+\end{equation}
+For the first inequality, condition the subtraction $z\bar L^2$ in
+\eqref{eq:path-var} on a simulated $K_\vartheta$ announcement.
+Given announcement $i$, the mean of $w$ is
+$q\vartheta e_i+(1-\vartheta)\mathbf1$. Convexity of the quadratic
+perspective thus yields
+\[
+ \mathbb E_w[zH']\le\sum_i x_i L_i^2
+ \left(1-\frac{\vartheta^2 x_i}{\vartheta x_i+(1-\vartheta)/q}\right).
+\]
+The bracket is $o(1)$ if $qp_i>\delta^2$ and at most one otherwise.
+For the second inequality put $D'=\{i:qp'_i\le\delta^2\}$. Then
+\[
+ zT(p',h')\le 2\sum_{i\in D'}x_iw_i L_i^2+
+                  2\delta^2\sum_i x_iw_i L_i^2 .
+\]
+For each $i$, the expected weight $w_i$ on announcements other than
+$i$ is at most $1-\vartheta$. On announcement $i$ with $w_i\ge q/2$
+and $z\le g$, we have $qp'_i\ge\kappa/(2g)>\delta^2$ for all large $q$.
+The remaining announcements of $i$ have expected weight $o(1)$, since
+their conditional probability given announcement $i$ is at most
+$2(1-\vartheta)$ and $\mathbb P\{\text{announcement }i\}=1/q$.
+This proves \eqref{eq:twostep}. Applying it twice and using
+\eqref{eq:path-tail} shows that the expected curvature after two steps
+from $H=1$ tends to zero. This contradicts \eqref{eq:path-info} and
+completes the proof of Theorem~\ref{thm:large}.
+
+\Needspace{14\baselineskip}
+
+\section{When do noisy leaves give the same accuracy as exact leaves?}
+\label{sec:certificates}
+
+Suppose we give the root a slightly better report from one of its
+children. How much does this change the root posterior? We already
+used a version of this question to prove Theorem~\ref{thm:tree-unique}.
+Here we explain how to make the comparison more precise. We give
+some detail for four colors because the arguments for the two signs
+of $\lambda$ are quite different.
+
+The finite inequalities and the proofs reducing the tree problem to
+them are in the \bpnote{companion paper}~\cite{BPchecks}. All
+references to appendices in this section are to that paper.
+These computations enter the analysis. The recovery algorithm itself
+never reads the certificates.
+
+\subsection{Following one child}
+
+Here is one reason a direct comparison of $M_-$ and $M_+$ is difficult.
+We have good lower bounds on what $M_-$ knows, but we would like to
+compare two posterior distributions, neither of which has an explicit
+formula. For a fixed interior channel we can instead study the effect
+of a small change near $M_-$ alone. Start at
+$d=3/(2\lambda^2)$, where we will have equality by the high-signal
+bound below, and decrease $d$.
+
+Write $p$ for a child's posterior and $w$ for the posterior of the
+parent from all its \emph{other} children. Under the product of the
+two unconditional laws, Bayes' rule gives the likelihood weight $z$
+and the updated parent posterior $p'$ as
+\[
+ a=K_\lambda p,\qquad z=q\,a^\top w,\qquad
+ p'_i=\frac{q a_i w_i}{z}.
+\]
+A perturbation $b$ of $p$ with $\sum_i b_i=0$ changes $p'$ to first
+order by $\lambda b'$, where
+\[
+                 b'_i=\frac{q}{z}\big(w_i b_i-p'_i w^\top b\big).
+\]
+The gain can be very different in different directions, especially
+near the boundary of the simplex. We therefore allow the quadratic
+form $L(p)$ used to measure $b$ to depend on $p$.
+
+\begin{proposition}[Continuation, {\cite[Proposition~34]{BPchecks}}]
+\label{prop:continuation}
+Fix $-1/r<\lambda<1$, $\lambda\ne0$. Let $I\subset(\lambda^{-2},\infty)$ be
+an interval with largest element $D$ and suppose $M_-=M_+$ at $D$.
+Suppose that at each $d\in I$ we can choose a continuous field of
+positive definite forms on the tangent space of the closed simplex
+so that for every $p$ and every nonzero tangent vector $b$,
+\begin{equation}\label{eq:continue}
+        \rho\,\mathbb E_{w\sim M_-}\big[z L(p')[b']\big]<L(p)[b].
+\end{equation}
+Then $M_-=M_+$ on $I$.
+\end{proposition}
+
+\begin{proof}
+For ordered laws $P\preceq Q$, measure their difference by
+\[
+ \Delta_L(P,Q)=\sup_{0\preceq\nabla^2 f\preceq L}
+       \big(\mathbb E_Q f-\mathbb E_P f\big),
+\]
+where the tests are twice continuously differentiable. Comparing
+with a multiple of $\|p\|^2$ in each direction shows that $\Delta_L$
+is comparable to $\mathbb E_Q\|p\|^2-\mathbb E_P\|p\|^2$.
+In a martingale coupling the latter is the mean squared distance
+of the two posteriors. In particular a small gap implies weak
+closeness. The gap is subadditive along ordered triples.
+
+Fix $d$ and abbreviate $M_d=M_-(d,\lambda)$. By compactness,
+\eqref{eq:continue} holds with right side $\kappa L(p)[b]$ for
+some $\kappa<1$ even for degrees $e$ near $d$ and side laws near
+$M_d$. Interpolate between nearby ordered $P,Q$ by
+$P_t=(1-t)P+tQ$, writing $\mathcal B_e$ for BP at degree $e$.
+Differentiating the expectation of $f$ under $\mathcal B_e(P_t)$
+marks one child. The derivative is the integral against $Q-P$ of
+\[
+                 g(p)=e\,\mathbb E_{w\sim\mathcal B_e(P_t)}
+                                      [z f(p')].
+\]
+Here the other children still have a Poisson$(e)$ count. Both $z$
+and $zp'$ are affine in $p$, so the first derivative terms cancel
+when we differentiate $g$ twice. We obtain
+$\nabla^2g(p)[b]=e\lambda^2\mathbb E[z\nabla^2 f(p')[b']]$.
+Consequently $g/\kappa$ is an allowed test. Integration in $t$ gives
+\[
+        \Delta_L(\mathcal B_e(P),\mathcal B_e(Q))
+                          \le\kappa\Delta_L(P,Q)
+\]
+whenever $P,Q$ are sufficiently close to $M_d$.
+
+Why does this local estimate suffice? Both extremal laws increase
+with degree by thinning. The smaller law is left continuous since
+any limit from below is fixed, nontrivial by Lemma~\ref{lem:weak},
+and dominated by $M_d$. To obtain right continuity, iterate
+$\mathcal B_e$ from $M_d$ for $e>d$ close to $d$. The iterates
+increase to $M_e$ by minimality. The first gap tends to zero as
+$e\downarrow d$, and all subsequent gaps are bounded by a geometric
+series. Indeed, for a sufficiently small first gap, subadditivity
+and the quadratic comparison keep every iterate in the neighborhood
+where the contraction holds.
+
+Now suppose the two laws differ somewhere and take the supremum
+of such degrees in $I$. A gap at the supremum would persist to
+its right by right continuity of the smaller law and monotonicity
+of the larger one. Hence the laws agree there. Approaching from
+below, both are squeezed to the same limit. The local contraction
+then precludes two distinct ordered fixed points, a contradiction.
+\end{proof}
+
+\paragraph{Four assortative communities.}
+To use \eqref{eq:continue} we need quantitative information about the
+side law. Appendix~T starts just above the threshold, where the least
+fixed point is small, and bounds its moments as the degree
+\emph{increases}. The bounds keep the moments in specified intervals
+and certify the strict inequality for the quadratic forms. We then
+apply Proposition~\ref{prop:continuation} in the opposite direction
+to propagate equality \emph{down} to the threshold.
+
+The \checkfile{verify_four_positive.py}{four-color verifier}
+covers 37 bands of $\lambda$ using 163 local coordinate charts.
+One set of inequalities controls the moments. The other controls
+quadratic forms for every posterior $p$. For example, a polynomial
+in Bernstein form on a cell is a convex combination of its control
+values. A common strict sign of the controls proves that sign on
+the whole cell. Subdivision sharpens the test when necessary.
+The verifier also checks transitions between charts, cancellations
+at the threshold and bounds on remainders. This yields
+\cite[Theorem~55]{BPchecks} for all $\lambda>0$ and $\rho>1$.
+
+\subsection{Why one calculation at degree nine suffices for four-coloring}
+
+A marked child can rule out a color at $\lambda=-1/3$. In particular,
+the denominators in the preceding argument need no longer be bounded
+away from zero. Appendices~U and~V use a comparison on the faces of
+the simplex. For a posterior $p$ of a symmetric experiment $M$, let
+$W_i=4p_i$ and put
+\[
+ C_*(M)=\mathbb E\frac{W_1W_2}
+                    {\sqrt{(W_1+W_3)(W_2+W_3)}} ,
+\]
+with value zero when $W_1W_2=0$. Dropping the third color would give
+precisely the affinity $Z(M)$ of Section~\ref{sec:tree-unique}. The
+improvement from retaining it is small but important.
+
+For $M_d=M_-(d,-1/3)$, the continuation test at degree $d$ is now
+$9\rho C_*(M_d)<1$. By \cite[Proposition~56]{BPchecks}, writing
+$T=-\log Z(M_d)$, we have
+\[
+ C_*(M_d)\le e^{-T}-0.26e^{-2T}
+                      \qquad(2.17\le T\le2.25).
+\]
+The \checkfile{verify_boundary.py}{calculation at $d=9$} in
+Appendix~V excludes every nontrivial symmetric fixed point with
+$0<-\log Z\le 2.17$. It uses 897 supporting inequalities and checks
+them on the full simplex. We explain why this calculation at a single
+degree gives a result for every $d>9$.
+
+Let $P=\lim_{d\downarrow9} M_d$. This limit exists by monotonicity.
+It is fixed by continuity, and is nontrivial by the weak initialization
+result in~\cite[Theorem~32(i)]{BPchecks}. Since $P\preceq M_d$,
+\eqref{eq:tree-affinity} gives
+\[
+ T=d(1-Z_\lambda(M_d))\ge d(1-Z_\lambda(P))
+        =\frac d9(-\log Z(P))\ge2.17\rho .
+\]
+For $2.17\le T\le2.25$ we now have
+\[
+ 9\rho C_*(M_d)
+ \le \frac{9}{2.17}T(e^{-T}-0.26e^{-2T})<0.998 .
+\]
+For $T\ge2.25$ even $(9/2.17)Te^{-T}<0.985$ suffices. Both bounds
+decrease on their respective intervals. This verifies the strict
+test all the way down to $9$. Compactness extends the conclusion to
+$-1/3\le\lambda<-1/3+\delta$ with a single $\delta>0$ for all
+$\rho>1$~\cite[Corollary~57 and Theorem~58]{BPchecks}. This last
+step is why no numerical value for $\delta$ appears in the table.
+
+\subsection{Putting the parameter ranges together}
+
+\begin{proof}[Proof of Theorem~\ref{thm:optimal}]
+Lemma~\ref{lem:weak}, Theorem~\ref{thm:main} on the clean graph, and
+Lemma~\ref{lem:oracle} give \eqref{eq:sandwich}. Theorem~\ref{thm:jump}
+gives \eqref{eq:advantage}. For \eqref{eq:optimal}, it remains to
+identify the two posterior laws. Theorems~\ref{thm:tree-unique}
+and~\ref{thm:large} and Corollary~\ref{cor:more} already do this
+in the ranges proved by hand. We use the following results
+of~\cite{BPchecks} for the full statement. The broadcast channel,
+the Poisson offspring law and the extremal initializations coincide
+with those of Lemma~\ref{lem:weak}.
+
+\paragraph{Uniform bounds.}
+Theorem~25 of the companion paper proves equality for $\rho\ge3/2$.
+For $\rho\ge4$ it uses an affinity comparison with the additional
+bounds in Appendix~C. For $8/5\le\rho\le4$, Appendix~D bounds the
+information gained from one child by estimating the posterior
+covariance from the others. The
+\checkfile{verify_extension.py}{matrix inequalities of Appendix~H}
+cover the last interval $3/2\le\rho\le8/5$.
+The criterion of Gu and Polyanskiy~\cite[Theorem~1]{GP} also gives equality
+when $\rho>1+56\max\{\lambda,1/q\}\log q$.
+Theorems~20 and~24 of the companion paper give the absolute large-degree cutoff, using
+the \checkfile{verify_gaussian.py}{Gaussian estimate of Appendix~A}
+for $3\le q\le25$. Theorem~30 gives the asserted range near
+$\lambda=1$ uniformly in $q$.
+
+\paragraph{Three and four colors.}
+Theorems~41 and~44 cover the two signs for $q=3$.
+Theorem~43 also gives a separate argument for three-coloring.
+Theorems~55 and~58 give the four-color conclusions as explained
+above.
+
+\paragraph{Five or more colors.}
+For negative channels Theorems~49 and~50 cover $q\ge9$ and part
+of the range closer to coloring at smaller $q$. Theorem~52
+completes $q=7,8$ by combining two quadratic forms. Theorem~53
+uses a different form for $q=6$, and Theorem~54 iterates a comparison
+at every prior for $q=5$. For either sign Theorem~45 covers $q\ge96$.
+Adding more statistics of the children gives Theorem~48, which
+lowers the sufficient cutoff to $35$.
+
+In each case $M_-=M_+$ gives $A_-=A_+$ by taking the expectation
+of $\max_i p_i$. The sandwich \eqref{eq:sandwich} now proves both
+existence and the value of the clean limit.
+\end{proof}
+
+\paragraph{Reproducing the computations.}
+The \bprecords{verification index} links each range to its proof,
+input data, checker and recorded output. The
+\checkfile{README.md}{build instructions} specify the arithmetic
+assumptions. Some comparisons use exact integers or rationals.
+Others use bounds on roundoff in double precision. The
+\checkfile{verify_article_constants.py}{short independent checker}
+uses rational arithmetic for the numerical endpoints in
+Sections~\ref{sec:jump} and~\ref{sec:tree-unique} and the two
+exponential bounds for four-coloring above. The finite checks
+establish the inequalities used by the proofs. The reduction to
+those inequalities is a mathematical argument.
+
+\paragraph{What accuracies does the algorithm attain?}
+The equality results do not give a closed formula for the accuracy.
+We can nevertheless bound it at finite depth. For any $s,t$,
+Lemma~\ref{lem:weak} gives
+\[
+       A_t(\gamma)\le A_-\le A_+\le A_s(1).
+\]
+Appendix~G of~\cite{BPchecks} rounds the experiments in opposite
+directions to preserve both inequalities. The following intervals
+are the outward-rounded bounds in the
+\checkfile{results/verify_trees.txt}{recorded output} of the
+\checkfile{verify_trees.py}{finite-tree verifier}.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}r@{\quad}r@{\quad}r@{\quad}r@{\quad}c@{\quad}l@{}}
+ $q$ & $d$ & $\lambda$ & Depth & Accuracy interval & Equality by\\ \hline
+ 3 & 4.8 & $-0.50$ & 60 & $[0.8618145,\,0.8636387]$ & Hellinger test\\
+ 3 & 3   & $0.70$  & 36 & $[0.7305755,\,0.7340674]$ & Entropy test\\
+ 3 & 2   & $0.80$  & 52 & $[0.6356284,\,0.6427562]$ & Entropy test\\
+ 4 & 2.5 & $0.72$  & 34 & $[0.6137969,\,0.6351787]$ & Entropy test\\
+ 5 & 2.5 & $0.72$  & 35 & $[0.5921742,\,0.6482505]$ & Entropy test\\
+ 3 & 2   & $0.75$  & 60 & $[0.5208375,\,0.5470536]$ & Appendix~I\\
+\end{tabular}
+\end{center}
+Each interval contains both tree limits. The last column explains
+why the two limits agree. For instance, at $q=5$, $d=2.5$ and
+$\lambda=0.72$ we have $\rho=1.296$. This point is below the uniform
+bound of $3/2$, yet the strict entropy test proves equality there.
+Conversely, the test is inconclusive in the last row, where we have
+a separate proof for every positive three-color channel.
+
+\subsection{How much better than guessing?}\label{sec:scales}
+
+The two tree accuracies are useful even without a proof of equality.
+For instance, they tell us how rapidly the advantage over guessing
+goes to zero, or whether it goes to zero at all. Here we give the
+bounds and the leading terms from Sections~13 and~14 of~\cite{BPchecks}.
+As throughout, we first take $n\to\infty$ at each fixed parameter
+triple.
+
+Two different effects matter near the threshold. The tree must
+survive for the boundary to convey information. Even given survival,
+the labels may be very noisy. To separate the two, put
+\[
+       s=s(d),\qquad h=\min\left\{1,\frac{\rho-1}{\min\{1,d-1\}}\right\}.
+\]
+By \cite[Corollary~31]{BPchecks}, for absolute constants $c,C>0$,
+\[
+ c s h^\alpha\le A_--1/q\le A_+-1/q\le C s h^\alpha,\qquad
+ \alpha=\begin{cases}
+   1/2 & q=3,\\
+   1/4 & q=4,\ \lambda>0,\\
+   0 & q\ge5 .
+ \end{cases}
+\]
+For $q=4$ and $\lambda<0$ the lower bound with exponent $1/4$
+still holds. The general upper bound in this case is $3s/4$.
+
+There is an absolute $c_0>0$ such that
+$A_+-1/q<c_0s(d)$ implies $M_-=M_+$~\cite[Corollary~33]{BPchecks}.
+Replacing $A_+$ by any $A_t(1)$ gives a sufficient test at finite
+depth, although no numerical value for $c_0$ is specified.
+
+\paragraph{What changes at four colors?}
+For a more precise answer suppose $(d,\lambda)$ tends to a critical
+point $(D,\ell)$ with $1<D<\infty$ and $D\ell^2=1$ from $\rho>1$.
+Set $m=r v(M_-)$, the expected squared length of the posterior
+in the normalization of the companion paper. For three colors
+$m\sim4(\rho-1)$. For four colors the quadratic term in the fixed
+point equation vanishes. The cubic coefficient at criticality is
+\[
+        -\frac{7+36\ell+14\ell^2}{27(1-\ell^2)}.
+\]
+Its sign changes at $\lambda_*=(-18+\sqrt{226})/14$ in the
+admissible interval. Consequently the weak initialization has
+three different behaviors~\cite[Sections~13--14]{BPchecks}.
+\begin{itemize}[leftmargin=*,itemsep=3pt]
+\item If $\ell<\lambda_*$, then $\liminf m>0$. In particular this
+is the nonvanishing estimate at four-coloring used above.
+\item If $\ell>\lambda_*$, then
+\[
+            m\sim\sqrt{\frac{27(1-\ell^2)(\rho-1)}
+                                    {7+36\ell+14\ell^2}}.
+\]
+\item If $\ell=\lambda_*$, then $m\sim z$, where $z$ is the unique
+positive solution of
+\[
+ \rho-1+B_3 z^2-\kappa z^3=0,\qquad
+ \kappa=\frac{1068\sqrt{226}-12488}{48735},\qquad
+ B_3=-\frac{7\rho^3}{27}+\frac{\rho^4}{9}
+       \left(\frac{5\lambda^2}{1-\rho\lambda^2}
+                      -\frac{12\lambda}{1-\rho\lambda}\right).
+\]
+In particular at fixed $\lambda=\lambda_*$ we have
+$m\sim((\rho-1)/\kappa)^{1/3}$.
+\end{itemize}
+
+To translate these estimates into accuracy, let $W$ be the limit
+of the size of generation $j$ divided by $D^j$ on a Poisson$(D)$
+tree, and let $G_1,\ldots,G_q$ be independent standard normals.
+For $q=3$ and for $q=4$ with $\ell\ge\lambda_*$,
+\[
+ A_--\frac1q\sim
+       \sqrt{\frac{m}{qr}}\,\mathbb E\sqrt W\,
+                            \mathbb E\max_{i\le q}G_i .
+\]
+Thus at fixed $\lambda_*$ the accuracy exponent is $1/6$.
+For four disassortative colors with $\ell\ge\lambda_*$ there is
+also a precise local criterion. Equality $M_-=M_+$ holds throughout
+some above-threshold neighborhood of $(D,\ell)$ if and only if
+exact-leaf reconstruction at $(D,\ell)$ has accuracy $1/4$.
+
+\paragraph{Why does the accuracy involve the square root of $m$?}
+Let $x=qp-\mathbf1$ for $p\sim M_-$. The fourth-moment bounds
+of~\cite[Sections~13--14]{BPchecks} give tightness and uniform
+integrability of the second moments of $x/\sqrt m$. Any limit $Y$
+has covariance $\Sigma=(qI-\mathbf1\mathbf1^\top)/r$ by symmetry.
+For a fixed number of children the likelihood weight tends to one
+and the product in Bayes' rule linearizes. Truncating the Poisson
+count first gives
+\[
+       Y\ \overset{\rm law}=\ \ell\sum_{i=1}^{N}Y_i,\qquad
+                     N\sim\operatorname{Pois}(D),
+\]
+with independent copies $Y_i$ independent of $N$. Iterating for $j$
+levels, the summands have coefficient $\ell^j$ and their number is
+the generation size. Since $D\ell^2=1$, the characteristic function
+converges to $\mathbb E\exp(-W t^\top\Sigma t/2)$ at each $t$.
+Thus $Y$ has the law of $\sqrt{qW/r}\,(G-\overline G\mathbf1)$,
+where $G$ is independent of $W$. Taking the expected maximum
+coordinate and dividing by $q$ gives the displayed equivalent.
+
+For negative channels with four colors one can also quantify the
+response to increasing the degree. Along the above approaches to
+an interior critical point with $m\to0$, the left derivative at
+fixed $\lambda$ satisfies~\cite[Proposition~38]{BPchecks}
+\[
+   \frac{\partial^- m}{\partial\rho}\sim
+                \frac{m}{2(\rho-1)+\kappa m^3}.
+\]
+
+\subsection{A test involving only the least fixed point}
+
+One might hope to settle the remaining cases by finding a better
+quadratic form in \eqref{eq:continue}. There is a way to tell whether
+such a form exists. Fix an interior nonconstant channel. Write $M_d$
+for the smaller law and $\mathcal D$ for the linear operator taking
+$L$ to the left side of \eqref{eq:continue} at $d$. Let $I$ denote
+the constant Euclidean form on the tangent space. The following
+conditions are equivalent~\cite[Proposition~35]{BPchecks}.
+\begin{enumerate}[leftmargin=*,label=(\roman*),itemsep=2pt]
+\item There is a continuous symmetric field $L$ with
+      $L-\mathcal D L\succeq c I$ for some $c>0$. Here $L$ may
+      have eigenvalues of either sign.
+\item $\displaystyle\liminf_{e\uparrow d}
+      \frac{v(M_d)-v(M_e)}{d-e}<\infty$.
+\item $\displaystyle\sum_{j\ge0}
+      \operatorname{tr}\big((\mathcal D^j I)(\mathbf u)\big)<\infty$.
+\item For some $k\ge1$, $\mathcal D^k I\prec I$ everywhere.
+\end{enumerate}
+For instance, given (iv), take
+$L=I+\mathcal D I+\cdots+\mathcal D^{k-1}I$.
+This field is positive definite and
+$L-\mathcal D L=I-\mathcal D^k I$ is uniformly positive by compactness.
+Hence any of the four conditions supplies a field for
+Proposition~\ref{prop:continuation}. To deduce equality by continuation
+we need the test along an interval reaching a degree of known equality.
+
+The exceptional degrees for this test are locally finite above the
+threshold~\cite[Theorem~60]{BPchecks}. Even a single exception can
+prevent us from continuing the proof through that degree.
+
+There is also a global connectedness result~\cite[Proposition~37]{BPchecks}.
+For $d>\lambda^{-2}$ a compact connected set of solutions
+$(e,M)$ to $M=\mathcal B_e(M)$, $0<e\le d$, joins
+$(\lambda^{-2},\delta_{\mathbf u})$ to $(d,M_d)$. Connectedness alone
+does not give monotonicity in the degree. If we prescribe the
+information level $-\log Z(M)$ instead, every positive value occurs
+at some degree.
+
+\Needspace{37\baselineskip}
+
+\section{Discussion}\label{sec:discussion}
+
+Equality of the accuracies in Theorem~\ref{thm:optimal} might at first
+seem weaker than equality of the limiting posterior laws. In fact the
+Poisson recursion makes these assertions equivalent.
+
+\begin{proposition}\label{prop:strict}
+For the two extremal symmetric fixed points, $A_-=A_+$ if and only if
+$M_-=M_+$.
+\end{proposition}
+\begin{proof}
+Suppose $M_-\ne M_+$ and take a martingale coupling $(p,p')$ of the
+two posterior laws, symmetrized by a common random permutation.
+Let $\omega$ be the conditional law of $a=\lambda p'+(1-\lambda)\mathbf u$
+given $p$, with mean $m=\lambda p+(1-\lambda)\mathbf u$.
+With positive probability $\omega$ is not a point mass. In that event
+all coordinates of $m$ are positive, since even at $\lambda=-1/r$ a zero
+would force $p$ to be a vertex and $p'=p$ a.s. Choose such a measure
+$\omega_0$ in the support of the law of $\omega$.
+
+Conditional on $q$ children, take independent copies $\omega_j$ of
+$\omega$ and independent draws $a_j$ from them, with means $m_j$.
+The likelihood formula in Lemma~\ref{lem:weak} cancels the posterior
+normalizer. Thus the improvement in accuracy at this count equals
+$q^{q-1}$ times the expectation of
+\[
+ \mathbb E\left[\max_i\prod_{j=1}^q a_j(i)\,\middle|\,(\omega_j)_j\right]
+       -\max_i\prod_{j=1}^q m_j(i).
+\]
+This is a continuous nonnegative function of the $q$ measures.
+Take them to be the $q$ cyclic shifts of $\omega_0$. All products
+of the means are equal and positive. If the gap were zero, each random
+product would equal the maximum almost surely. Conditioning on $a_1$
+would then force $a_1(i)/m_1(i)$ to be constant over $i$, contrary to
+the choice of $\omega_0$. The strict gap persists on a neighborhood
+of positive probability by symmetry. All other counts have nonnegative
+gaps by Jensen, and the Poisson probability of $q$ is positive.
+The fixed point identities give $A_-<A_+$.
+\end{proof}
+
+\paragraph{Where could the two accuracies differ?}
+By Theorem~\ref{thm:optimal}, the only parameters still to consider
+have $1<\rho<3/2$ and either
+\[
+       5\le q\le34,\quad 0<\lambda<1,
+       \qquad\text{or}\qquad
+       q=4,\quad -1/3<\lambda<0 .
+\]
+One can further remove the large-degree and near-endpoint regions
+of that theorem. We do not know an example of a gap in the remaining
+ranges.
+
+There is a useful constraint on how a gap could occur. Fix one of
+these channels and vary $d$. By \cite[Theorems~59 and~60]{BPchecks},
+any nontrivial symmetric fixed law consists of an atom of mass
+$1-s(d)$ at $\mathbf u$ and an absolutely continuous part with
+density positive almost everywhere in the interior of the simplex.
+On compact degree intervals above the threshold, each extremal law
+is real analytic in total variation except at finitely many degrees.
+In particular the set
+\[
+        \{d>\lambda^{-2}:A_-(d,\lambda)<A_+(d,\lambda)\}
+\]
+is a finite union of nondegenerate intervals closed relative to
+$(\lambda^{-2},\infty)$, possibly empty. At each right endpoint the
+smaller law jumps on its right, and at each interior left endpoint
+the larger law jumps on its left. Thus it would suffice to rule out
+right jumps of the smaller law. Finiteness alone gives no estimate
+on the total length of the intervals.
+
+If the two accuracies differ, the location of the clean optimum
+between them becomes a separate question. Theorem~\ref{thm:converse}
+limits what a local algorithm can guarantee from an approximate frame.
+What could an algorithm learn by using the full graph to compute new
+vertex-dependent information? Another question is how large an edit
+budget the graph-only algorithm can tolerate as a function of the
+accuracy loss, especially near the Kesten--Stigum threshold.
+
+\clearpage
+\pdfbookmark[1]{References}{references}
+
+\begin{thebibliography}{99}
+
+\bibitem{BLM}
+C.~Bordenave, M.~Lelarge and L.~Massouli\'e.
+\href{https://arxiv.org/abs/1501.06087v2}{Non-backtracking spectrum of random graphs:
+community detection and non-regular Ramanujan graphs}.
+\emph{Annals of Probability} \textbf{46} (2018), 1--71.
+
+\bibitem{DdHS}
+J.~Ding, T.~d'Orsi, Y.~Hua and D.~Steurer.
+\href{https://proceedings.mlr.press/v195/hua23a.html}{Reaching Kesten--Stigum
+threshold in the stochastic block model under node corruptions}.
+\emph{Proceedings of COLT}, PMLR \textbf{195} (2023), 4044--4071.
+
+\bibitem{DHLS}
+J.~Ding, Y.~Hua, K.~Lindberg, D.~Steurer and A.~Storozhenko.
+\href{https://proceedings.mlr.press/v336/ding26b.html}{Rate-optimal community
+detection near the KS threshold via node-robust algorithms}.
+\emph{Proceedings of COLT}, PMLR \textbf{336} (2026), 1965--2037.
+
+\bibitem{DM}
+D.~Dong and T.~McKenzie.
+Bethe Hessian recovery through the Kesten--Stigum regime.
+\href{https://arxiv.org/abs/2610.41802}{arXiv:2610.41802} (2026).
+
+\bibitem{GP}
+Y.~Gu and Y.~Polyanskiy.
+\href{https://proceedings.mlr.press/v195/gu23a.html}{Uniqueness of BP fixed
+point for the Potts model and applications to community detection}.
+\emph{Proceedings of COLT}, PMLR \textbf{195} (2023), 837--884.
+
+\bibitem{Hopkins}
+S.~B.~Hopkins, Y.~Hua, S.~Mohanty, A.~Rajaraman and D.~Steurer.
+Optimal robust community detection.
+\href{https://arxiv.org/abs/2611.25157v1}{arXiv:2611.25157v1} (2026).
+
+\bibitem{JM}
+S.~Janson and E.~Mossel.
+\href{https://arxiv.org/abs/math/0406447}{Robust reconstruction on trees is
+determined by the second eigenvalue}.
+\emph{Annals of Probability} \textbf{32} (2004), 2630--2649.
+
+\bibitem{Lee}
+H.~Lee.
+Robust reconstruction on trees with a growing alphabet.
+\href{https://arxiv.org/abs/2609.33263}{arXiv:2609.33263} (2026).
+
+\bibitem{MNS}
+E.~Mossel, J.~Neeman and A.~Sly.
+\href{https://arxiv.org/abs/1309.1380}{Belief propagation, robust reconstruction
+and optimal recovery of block models}.
+\emph{Annals of Applied Probability} \textbf{26} (2016), 2211--2256.
+
+\bibitem{MSS}
+E.~Mossel, A.~Sly and Y.~Sohn.
+\href{https://arxiv.org/abs/2212.03362}{Exact phase transitions for stochastic
+block models and reconstruction on trees}.
+\emph{Annals of Probability} \textbf{53} (2025), 967--1018.
+
+\bibitem{BPchecks}
+\bpnote{Robust belief propagation from a nonbacktracking subspace}.
+Companion proofs and
+\checkfile{README.md}{verification package}, with
+\bprecords{recorded results}.
+GitHub, \texttt{Zhangsong-Li/Vibe-Mathing}, revision
+\href{https://github.com/Zhangsong-Li/Vibe-Mathing/tree/41148e81160f9d84bc88aee45c15a722eed27d34/Robust_Potts_BP/verification}{\texttt{41148e81160f}} (2026).
+
+\end{thebibliography}
+\end{document}
+
