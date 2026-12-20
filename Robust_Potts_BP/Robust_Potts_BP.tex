@@ -23,13 +23,13 @@
 \setlength{\emergencystretch}{2em}
 \raggedbottom
 
-\title{Robust belief propagation for the symmetric\\ stochastic block model}
+\title{\vspace{-1.8em}Robust belief propagation for the symmetric\\ stochastic block model}
 % Insert the author list and affiliations here.
 \author{}
 \date{}
 \begin{document}
 \maketitle
-\vspace{-2.5em}
+\vspace{-3em}
 \begin{abstract}
 How much accuracy do we lose in community detection if an adversary can
 change a small constant fraction of the edges? We study this question
@@ -47,8 +47,12 @@ disassortative communities, for every planted coloring, and for
 $q\ge35$ of either sign. Some of these results use computer-assisted
 proofs.
 
-The algorithm estimates the informative subspace of the nonbacktracking
-matrix and uses it to initialize belief propagation. A statistic of
+The key step is to prove that, in these regimes, the belief propagation
+(BP) recursion on the broadcast tree has a unique nontrivial symmetric
+fixed point. We then adapt the framework of Hopkins et al.~\cite{Hopkins}
+to obtain an optimal robust recovery algorithm. It estimates the
+informative subspace of the nonbacktracking matrix and uses it to
+initialize BP. A statistic of
 three branches at a vertex resolves the unknown rotation of the subspace.
 Given an approximate basis, the remaining algorithm is deterministic,
 runs in linear time, and attains the best possible guarantee for a
